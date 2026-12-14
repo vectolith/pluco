@@ -1,0 +1,176 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import { Loader2, SlidersHorizontal } from "lucide-react";
+import { ActiveChips, FilterRail } from "./filter-rail";
+import { ItemGrid } from "./item-card";
+import { Segmented, Toolbar } from "./toolbar";
+import { SweepTray } from "./sweep-tray";
+import { applyFilters, defaultFilters, priceExtent, traitFacets } from "@/lib/market/filters";
+import { compact, formatEth } from "@/lib/market/format";
+import { FilterState, StatusFilter } from "@/lib/market/types";
+import { useCatalog } from "@/lib/market/use-catalog";
+
+const PAGE_SIZE = 36;
+
+export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
+  const { loading, catalog, error } = useCatalog();
+  const [filters, setFilters] = useState<FilterState>({ ...defaultFilters(), query: initialQuery });
+  const [visible, setVisible] = useState(PAGE_SIZE);
+  const [railOpen, setRailOpen] = useState(false);
+  const [basket, setBasket] = useState<string[]>([]);
+
+  const items = catalog?.items ?? [];
+  const collections = catalog?.collections ?? [];
+
+  // Facets are built from everything, not the filtered set, so the rail never
+  // collapses to a single option after the first click.
+  const facets = useMemo(() => traitFacets(items, 8), [items]);
+
+  const categoryOptions = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of items) counts.set(item.category, (counts.get(item.category) ?? 0) + 1);
+    return [...counts.entries()]
+      .map(([key, count]) => ({ key, label: key, count }))
+      .sort((a, b) => b.count - a.count);
+  }, [items]);
+
+  const collectionOptions = useMemo(
+    () =>
+      collections
+        .map((collection) => ({ key: collection.key, label: collection.name, count: items.filter((item) => item.collectionKey === collection.key).length }))
+        .filter((option) => option.count > 0)
+        .sort((a, b) => b.count - a.count),
+    [collections, items]
+  );
+
+  const floors = useMemo(() => {
+    const map = new Map<string, number | null>();
+    for (const collection of collections.slice(0, 8)) map.set(collection.name, collection.floorEth);
+    return map;
+  }, [collections]);
+
+  const filtered = useMemo(() => applyFilters(items, filters), [items, filters]);
+  const extent = useMemo(() => priceExtent(filtered), [filtered]);
+  const selected = useMemo(() => filtered.filter((item) => basket.includes(item.id)), [filtered, basket]);
+
+  useEffect(() => { setVisible(PAGE_SIZE); }, [filters]);
+
+  function toggleBasket(id: string) {
+    setBasket((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
+  }
+
+  const listedCount = items.filter((item) => item.priceEth !== null).length;
+  const chainCount = catalog?.chainItems ?? 0;
+
+  if (loading) {
+    return (
+      <div className="flex items-center gap-3 border border-line bg-surface px-5 py-4 text-[13px] text-faint">
+        <Loader2 size={14} className="animate-spin" /> Reading the market from Base…
+      </div>
+    );
+  }
+
+  return (
+    <div className="pb-28">
+      <div className="mb-6 grid gap-px border border-line bg-line sm:grid-cols-4">
+        <div className="bg-surface px-4 py-3">
+          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Listed now</p>
+          <p className="num mt-1 text-[16px] text-paper">{compact(listedCount)}</p>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Lowest ask</p>
+          <p className="num mt-1 text-[16px] text-paper">{extent ? formatEth(extent.min) + " ETH" : "—"}</p>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Collections</p>
+          <p className="num mt-1 text-[16px] text-paper">{compact(collections.length)}</p>
+        </div>
+        <div className="bg-surface px-4 py-3">
+          <p className="text-[10px] uppercase tracking-[.18em] text-faint">On Base</p>
+          <p className="num mt-1 text-[16px] text-paper">{compact(chainCount)} items</p>
+        </div>
+      </div>
+
+      {error ? (
+        <p className="mb-5 border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
+          {error} Showing curated inventory until the chain read succeeds.
+        </p>
+      ) : null}
+
+      <div className="mb-4">
+        <Segmented<StatusFilter>
+          label="Listing status"
+          value={filters.status}
+          onChange={(status) => setFilters({ ...filters, status })}
+          options={[
+            { key: "all", label: "All", count: items.length },
+            { key: "buy-now", label: "Buy now", count: items.filter((item) => item.priceEth !== null).length },
+            { key: "unlisted", label: "Not listed", count: items.filter((item) => item.priceEth === null).length },
+          ]}
+        />
+      </div>
+
+      <div className="grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)]">
+        <div className={railOpen ? "block" : "hidden lg:block"}>
+          <FilterRail
+            filters={filters}
+            onChange={setFilters}
+            categories={categoryOptions}
+            collections={collectionOptions}
+            facets={facets}
+            floorByCollection={floors}
+          />
+        </div>
+
+        <div className="min-w-0">
+          <Toolbar
+            query={filters.query}
+            onQuery={(query) => setFilters({ ...filters, query })}
+            sort={filters.sort}
+            onSort={(sort) => setFilters({ ...filters, sort })}
+            resultCount={filtered.length}
+            totalCount={items.length}
+            filtersOpen={railOpen}
+            onToggleFilters={() => setRailOpen(!railOpen)}
+          />
+
+          <div className="pt-3">
+            <ActiveChips filters={filters} onChange={setFilters} />
+          </div>
+
+          {filtered.length === 0 ? (
+            <div className="mt-6 border border-line bg-surface p-10">
+              <p className="eyebrow">Nothing matches</p>
+              <h2 className="mt-3 text-[20px]">No items for this combination.</h2>
+              <p className="mt-2 max-w-[420px] text-[13px] leading-6 text-mute">Loosen a filter or clear the search. Floors and listings update as sellers change them on Base.</p>
+              <button type="button" onClick={() => setFilters(defaultFilters())} className="btn btn-secondary mt-5 text-[12px]">Reset filters</button>
+            </div>
+          ) : (
+            <>
+              <div className="mt-4">
+                <ItemGrid items={filtered.slice(0, visible)} selectedIds={new Set(basket)} onSelect={toggleBasket} />
+              </div>
+              {visible < filtered.length ? (
+                <div className="mt-6 flex items-center justify-center">
+                  <button type="button" onClick={() => setVisible(visible + PAGE_SIZE)} className="btn btn-secondary text-[12px]">
+                    Load {Math.min(PAGE_SIZE, filtered.length - visible)} more
+                  </button>
+                </div>
+              ) : null}
+            </>
+          )}
+
+          <p className="mt-6 flex items-center gap-2 text-[11px] leading-5 text-faint">
+            <SlidersHorizontal size={11} />
+            Items marked on Base are read from the marketplace contract; curated pieces are demo inventory.
+            <Link href="/collections" className="link-underline text-mute">Collections</Link>
+          </p>
+        </div>
+      </div>
+
+      <SweepTray items={selected} onClear={() => setBasket([])} onRemove={(id) => setBasket((current) => current.filter((value) => value !== id))} />
+    </div>
+  );
+}

@@ -7,14 +7,15 @@ import { Logo } from "./logo";
 import { WalletButton } from "./wallet-button";
 
 const left = [
-  ["Marketplace", "/marketplace"],
+  ["Explore", "/explore"],
+  ["Rankings", "/rankings"],
   ["Mint", "/mint"],
   ["Sell", "/sell"],
 ];
 
 const right = [
+  ["Activity", "/activity"],
   ["Protocol", "/protocol"],
-  ["About", "/about"],
 ];
 
 export function Navbar() {
