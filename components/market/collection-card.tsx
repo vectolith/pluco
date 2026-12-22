@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { CollectionSummary } from "@/lib/market/types";
-import { compact, formatEth, percent } from "@/lib/market/format";
+import { compact, formatEth } from "@/lib/market/format";
 import { cn } from "@/lib/cn";
 import { PriceSpark } from "./price-chart";
 
@@ -26,7 +26,7 @@ export function ChangeBadge({ value }: { value: number | null | undefined }) {
   return (
     <span className={cn("num text-[11.5px]", up ? "text-emerald-400" : "text-red-400")}>
       {up ? "▲ " : "▼ "}
-      {percent(Math.abs(value))}
+      {Math.abs(value).toFixed(1)}%
     </span>
   );
 }

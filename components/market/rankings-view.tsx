@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowDown, ArrowUp, Loader2 } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
-import { compact, formatEth, percent } from "@/lib/market/format";
+import { compact, formatEth } from "@/lib/market/format";
 import { CollectionSummary } from "@/lib/market/types";
 import { cn } from "@/lib/cn";
 
@@ -100,7 +100,7 @@ export function RankingsView() {
                 </td>
                 <td className="num px-4 py-3 text-right text-[12.5px] text-paper">{row.floorEth === null ? "—" : formatEth(row.floorEth) + " ETH"}</td>
                 <td className={cn("num px-4 py-3 text-right text-[12.5px]", change == null ? "text-faint" : change >= 0 ? "text-emerald-400" : "text-red-400")}>
-                  {change == null ? "—" : (change >= 0 ? "▲ " : "▼ ") + percent(Math.abs(change))}
+                  {change == null ? "—" : (change >= 0 ? "▲ " : "▼ ") + Math.abs(change).toFixed(1) + "%"}
                 </td>
                 <td className="num px-4 py-3 text-right text-[12.5px] text-body">{row.volumeEth == null ? "—" : formatEth(row.volumeEth) + " ETH"}</td>
                 <td className="num px-4 py-3 text-right text-[12.5px] text-body">{row.topOfferEth == null ? "—" : formatEth(row.topOfferEth) + " ETH"}</td>
