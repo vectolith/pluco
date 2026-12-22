@@ -5,6 +5,7 @@ import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion-provider";
 import { WalletProvider } from "@/components/wallet-provider";
+import { AccountGate } from "@/components/account-gate";
 
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -68,11 +69,13 @@ export default function RootLayout({
     <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body>
         <WalletProvider>
-          <MotionProvider>
-            <Navbar />
-            {children}
-            <Footer />
-          </MotionProvider>
+              <MotionProvider>
+                <AccountGate>
+                  <Navbar />
+                  {children}
+                  <Footer />
+                </AccountGate>
+              </MotionProvider>
         </WalletProvider>
       </body>
     </html>
