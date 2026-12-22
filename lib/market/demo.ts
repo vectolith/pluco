@@ -111,11 +111,11 @@ function priceHistory(seed: string, floor: number): { t: number; p: number }[] {
   const now = Math.floor(Date.now() / 1000);
   const points: { t: number; p: number }[] = [];
   let price = floor;
-  for (let i = 29; i >= 0; i -= 1) {
+  for (let i = 0; i < 30; i += 1) {
     points.push({ t: now - i * 86400, p: Number(price.toFixed(4)) });
-    price = Math.max(0.0001, price * (1 + (next() - 0.48) * 0.18));
+    price = Math.max(0.0001, price / (1 + (next() - 0.48) * 0.18));
   }
-  return points;
+  return points.reverse();
 }
 
 export function demoCollections(items: MarketItem[]): CollectionSummary[] {
