@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { Logo } from "./logo";
 import { WalletButton } from "./wallet-button";
+import { AccountBar } from "./account-bar";
 
 const left = [
   ["Explore", "/explore"],
@@ -51,9 +52,10 @@ export function Navbar() {
               </Link>
             ))}
           </nav>
-              <div className="hidden md:block">
-                <WalletButton />
-              </div>
+                  <div className="hidden items-center gap-4 md:flex">
+                    <AccountBar />
+                    <WalletButton />
+                  </div>
           <button
             aria-label="Toggle navigation"
             onClick={() => setOpen(!open)}
@@ -77,9 +79,12 @@ export function Navbar() {
                 {n}
               </Link>
             ))}
-                <div className="mt-3">
-                  <WalletButton />
-                </div>
+                    <div className="mt-3">
+                      <AccountBar />
+                    </div>
+                    <div className="mt-3">
+                      <WalletButton />
+                    </div>
           </nav>
         </div>
       )}

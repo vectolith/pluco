@@ -1,28 +1,46 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Lock } from "lucide-react";
-import { useWallet } from "./wallet-provider";
-import { WalletButtons } from "./wallet-buttons";
+import type { Session } from "@supabase/supabase-js";
+import { Lock, Loader2 } from "lucide-react";
 import { Logo } from "./logo";
+import { supabaseBrowser } from "@/lib/supabase";
+
+type Mode = "signin" | "signup";
 
 /**
- * Account gate: PLUCO is only usable with an account. A visitor who has not
- * signed in (connected a wallet, or a Reown email/social wallet) sees the
- * sign-in screen instead of the application. The session is restored from the
- * wallet provider, so a short splash avoids flashing the gate for returning
- * accounts. This is a client-side gate on a static export.
+ * Account gate: PLUCO is only usable with an account. Visitors who are not signed
+ * in see a simple email + password screen instead of the application. Sessions
+ * are handled by Supabase Auth.
  */
 export function AccountGate({ children }: { children: React.ReactNode }) {
-  const { account, error, connecting } = useWallet();
+  const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
+  const [mode, setMode] = useState<Mode>("signin");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setReady(true), 900);
-    return () => window.clearTimeout(timer);
+    const supabase = supabaseBrowser();
+    let live = true;
+    void supabase.auth.getSession().then(({ data }) => {
+      if (!live) return;
+      setSession(data.session);
+      setReady(true);
+    });
+    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+    });
+    return () => {
+      live = false;
+      sub.subscription.unsubscribe();
+    };
   }, []);
 
-  if (account) return <>{children}</>;
+  if (session) return <>{children}</>;
 
   if (!ready) {
     return (
@@ -30,6 +48,28 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
         <p className="eyebrow">Checking account…</p>
       </div>
     );
+  }
+
+  async function submit(event: React.FormEvent) {
+    event.preventDefault();
+    setBusy(true);
+    setError(null);
+    setMessage(null);
+    const supabase = supabaseBrowser();
+    const creds = { email: email.trim(), password };
+    const result =
+      mode === "signin"
+        ? await supabase.auth.signInWithPassword(creds)
+        : await supabase.auth.signUp(creds);
+    setBusy(false);
+    if (result.error) {
+      setError(result.error.message);
+      return;
+    }
+    if (mode === "signup" && !result.data.session) {
+      setMessage("Check your email to confirm your account, then sign in.");
+      setMode("signin");
+    }
   }
 
   return (
@@ -40,28 +80,74 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
         </div>
         <div className="mt-10 border border-line bg-surface p-8 sm:p-10">
           <p className="eyebrow flex items-center gap-2">
-            <Lock size={12} strokeWidth={1.75} /> Account required
+            <Lock size={12} strokeWidth={1.75} /> Your account
           </p>
-          <h1 className="mt-4 text-[28px] leading-[1.15]">Sign in to PLUCO.</h1>
+          <h1 className="mt-4 text-[28px] leading-[1.15]">
+            {mode === "signin" ? "Sign in to PLUCO." : "Create your account."}
+          </h1>
           <p className="mt-3 text-[13px] leading-6 text-mute">
-            PLUCO is account gated. Connect a wallet, or sign in with email or a
-            social account, to enter the marketplace.
+            {mode === "signin"
+              ? "Sign in with your email and password to enter the marketplace."
+              : "Create an account with your email and a password. It takes a second."}
           </p>
-          <WalletButtons className="mt-7" />
-          {connecting && (
+          <form onSubmit={submit} className="mt-7 grid gap-3">
+            <label className="grid gap-1.5 text-[12px] text-mute">
+              Email
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="focus-ring h-12 border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none placeholder:text-faint"
+                placeholder="you@example.com"
+              />
+            </label>
+            <label className="grid gap-1.5 text-[12px] text-mute">
+              Password
+              <input
+                type="password"
+                required
+                minLength={6}
+                autoComplete={mode === "signin" ? "current-password" : "new-password"}
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="focus-ring h-12 border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none placeholder:text-faint"
+                placeholder="At least 6 characters"
+              />
+            </label>
+            <button
+              type="submit"
+              disabled={busy}
+              className="focus-ring mt-2 flex h-12 items-center justify-center gap-2 bg-paper text-[13px] font-medium text-ink transition hover:bg-paper/90 disabled:opacity-60"
+            >
+              {busy && <Loader2 size={14} className="animate-spin" />}
+              {mode === "signin" ? "Sign in" : "Create account"}
+            </button>
+          </form>
+          {message && (
             <p role="status" className="mt-4 text-[12px] leading-6 text-mute">
-              Waiting for sign-in…
+              {message}
             </p>
           )}
-          {error && !connecting && (
+          {error && (
             <p role="alert" className="mt-4 text-[12px] leading-6 text-gold">
               {error}
             </p>
           )}
-          <p className="mt-6 border-t border-line pt-5 text-[12px] leading-6 text-faint">
-            Your account is the wallet or email wallet you sign in with. PLUCO
-            does not store a separate password.
-          </p>
+          <button
+            type="button"
+            onClick={() => {
+              setMode(mode === "signin" ? "signup" : "signin");
+              setError(null);
+              setMessage(null);
+            }}
+            className="focus-ring mt-6 border-t border-line pt-5 text-left text-[12px] leading-6 text-faint underline-offset-4 hover:text-paper hover:underline"
+          >
+            {mode === "signin"
+              ? "New to PLUCO? Create an account"
+              : "Already have an account? Sign in"}
+          </button>
         </div>
       </div>
     </main>
