@@ -2,8 +2,10 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Loader2, SlidersHorizontal } from "lucide-react";
 import { ActiveChips, FilterRail } from "./filter-rail";
+import { CollectionCard } from "./collection-card";
 import { ItemGrid } from "./item-card";
 import { Segmented, Toolbar } from "./toolbar";
 import { SweepTray } from "./sweep-tray";
@@ -16,7 +18,8 @@ const PAGE_SIZE = 36;
 
 export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
   const { loading, catalog, error } = useCatalog();
-  const [filters, setFilters] = useState<FilterState>({ ...defaultFilters(), query: initialQuery });
+  const searchParams = useSearchParams();
+  const [filters, setFilters] = useState<FilterState>({ ...defaultFilters(), query: initialQuery || searchParams.get("q") || "" });
   const [visible, setVisible] = useState(PAGE_SIZE);
   const [railOpen, setRailOpen] = useState(false);
   const [basket, setBasket] = useState<string[]>([]);
@@ -61,8 +64,16 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
     setBasket((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
   }
 
-  const listedCount = items.filter((item) => item.priceEth !== null).length;
-  const chainCount = catalog?.chainItems ?? 0;
+      const listedCount = items.filter((item) => item.priceEth !== null).length;
+      const chainCount = catalog?.chainItems ?? 0;
+      const trending = useMemo(
+        () =>
+          [...collections]
+            .filter((collection) => collection.floorEth !== null)
+            .sort((a, b) => (b.volumeEth ?? 0) - (a.volumeEth ?? 0) || (b.listedCount ?? 0) - (a.listedCount ?? 0))
+            .slice(0, 6),
+        [collections]
+      );
 
   if (loading) {
     return (
@@ -93,8 +104,25 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
         </div>
       </div>
 
-      {error ? (
-        <p className="mb-5 border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
+          {trending.length ? (
+            <section className="mb-8">
+              <div className="mb-3 flex items-end justify-between gap-4">
+                <div>
+                  <p className="eyebrow">Trending</p>
+                  <h2 className="mt-1 text-[20px]">Collections moving today</h2>
+                </div>
+                <Link href="/rankings" className="link-underline text-[12px] text-mute hover:text-paper">All rankings</Link>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                {trending.map((collection) => (
+                  <CollectionCard key={collection.key} collection={collection} />
+                ))}
+              </div>
+            </section>
+          ) : null}
+
+          {error ? (
+            <p className="mb-5 border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
           {error} Showing curated inventory until the chain read succeeds.
         </p>
       ) : null}

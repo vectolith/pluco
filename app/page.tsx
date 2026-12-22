@@ -2,6 +2,7 @@ import Image from "next/image";
 import { Reveal } from "@/components/reveal";
 import { Button } from "@/components/button";
 import { asset } from "@/lib/asset";
+import { TrendingStrip } from "@/components/market/trending-strip";
 
 const steps = [
   {
@@ -111,9 +112,11 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="wrap py-20 lg:py-24">
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
+          <TrendingStrip />
+
+          <section className="wrap py-20 lg:py-24">
+            <Reveal>
+              <div className="flex flex-wrap items-end justify-between gap-6">
             <h2 className="max-w-[520px] text-[28px] leading-[1.1] sm:text-[34px]">
               Three steps. In this order.
             </h2>

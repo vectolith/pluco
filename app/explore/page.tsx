@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { ExploreView } from "@/components/market/explore-view";
 
 export const metadata: Metadata = {
@@ -23,7 +24,9 @@ export default function ExplorePage() {
 
       <section className="px-5 py-7 sm:px-6">
         <div className="mx-auto max-w-[1180px]">
-          <ExploreView />
+              <Suspense fallback={null}>
+                <ExploreView />
+              </Suspense>
         </div>
       </section>
     </main>

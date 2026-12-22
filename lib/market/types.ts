@@ -48,6 +48,12 @@ export type CollectionSummary = {
   ownerCount: number | null;
   source: ItemSource;
   description: string;
+  /** Curated demo stats. Undefined for chain collections the contracts do not report on. */
+  volumeEth?: number | null;
+  floorChange7d?: number | null;
+  topOfferEth?: number | null;
+  /** Sample price history, oldest first. Demo only. */
+  priceHistory?: { t: number; p: number }[];
 };
 
 export type ActivityEvent = {
@@ -61,6 +67,21 @@ export type ActivityEvent = {
   to: string | null;
   /** Unix seconds, demo rows only. */
   at: number | null;
+  source: ItemSource;
+};
+
+/** A bid on a single token (itemId set) or on any token in a collection (itemId ""). */
+export type Offer = {
+  id: string;
+  /** Empty string means a collection-wide offer. */
+  itemId: string;
+  collectionKey: string;
+  collectionName: string;
+  tokenId: number | null;
+  priceEth: number;
+  from: string | null;
+  at: number | null;
+  expiresAt: number | null;
   source: ItemSource;
 };
 

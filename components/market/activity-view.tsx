@@ -30,7 +30,8 @@ export function ActivityView() {
         options={[
           { key: "all", label: "All", count: events.length },
           { key: "list", label: "Listings", count: events.filter((e) => e.kind === "list").length },
-          { key: "sale", label: "Sales", count: events.filter((e) => e.kind === "sale").length },
+              { key: "sale", label: "Sales", count: events.filter((e) => e.kind === "sale").length },
+              { key: "offer", label: "Offers", count: events.filter((e) => e.kind === "offer").length },
         ]}
       />
 

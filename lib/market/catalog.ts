@@ -9,9 +9,9 @@
  */
 
 import { ChainCollection, readListings, readRegistry } from "@/lib/onchain";
-import { demoActivity, demoCollections, demoItems } from "./demo";
+import { demoActivity, demoCollections, demoItems, demoOffers } from "./demo";
 import { withRarity } from "./rarity";
-import { ActivityEvent, CollectionSummary, MarketItem, Trait } from "./types";
+import { ActivityEvent, CollectionSummary, MarketItem, Offer, Trait } from "./types";
 
 const IPFS_GATEWAY = "https://ipfs.io/ipfs/";
 
@@ -65,6 +65,7 @@ export type Catalog = {
   items: MarketItem[];
   collections: CollectionSummary[];
   activity: ActivityEvent[];
+  offers: Offer[];
   chainItems: number;
   chainCollections: number;
   error: string | null;
@@ -112,6 +113,7 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       items: demo,
       collections: demoSummaries,
       activity: demoFeed,
+      offers: demoOffers(demo),
       chainItems: 0,
       chainCollections: 0,
       error: listingsResult.error ?? registryResult.error,
@@ -200,11 +202,12 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       source: "chain" as const,
     }));
 
-  return {
-    items: [...chainItems, ...demo],
-    collections: [...chainCollections, ...demoSummaries],
-    activity: [...chainFeed, ...demoFeed],
-    chainItems: chainItems.length,
+    return {
+      items: [...chainItems, ...demo],
+      collections: [...chainCollections, ...demoSummaries],
+      activity: [...chainFeed, ...demoFeed],
+      offers: demoOffers(demo),
+      chainItems: chainItems.length,
     chainCollections: chainCollections.length,
     error: registryResult.error ?? listingsResult.error,
   };

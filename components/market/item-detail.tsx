@@ -10,6 +10,7 @@ import { ethLabel, formatEth, shortAddress } from "@/lib/market/format";
 import { traitShare } from "@/lib/market/rarity";
 import { MarketItem } from "@/lib/market/types";
 import { ActivityTable } from "./activity-table";
+import { PriceSpark } from "./price-chart";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 import { basescanAddress } from "@/lib/onchain";
@@ -54,10 +55,41 @@ export function ItemDetail() {
     () => (item && catalog ? catalog.collections.find((row) => row.key === item.collectionKey) ?? null : null),
     [catalog, item]
   );
-  const events = useMemo(
-    () => (catalog && item ? catalog.activity.filter((event) => event.itemId === item.id) : []),
-    [catalog, item]
-  );
+      const events = useMemo(
+        () => (catalog && item ? catalog.activity.filter((event) => event.itemId === item.id) : []),
+        [catalog, item]
+      );
+      const offers = useMemo(
+        () =>
+          (catalog?.offers ?? []).filter(
+            (offer) => item && (offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey))
+          ),
+        [catalog, item]
+      );
+      const topOffer = useMemo(
+        () => (offers.length ? offers.reduce((best, offer) => (offer.priceEth > best.priceEth ? offer : best)) : null),
+        [offers]
+      );
+      const [offerValue, setOfferValue] = useState("");
+      const [offerStatus, setOfferStatus] = useState("");
+
+      function submitOffer(event: React.FormEvent) {
+        event.preventDefault();
+        const value = Number(offerValue);
+        if (!Number.isFinite(value) || value <= 0) {
+          setOfferStatus("Enter an offer in ETH first.");
+          return;
+        }
+        try {
+          const raw = localStorage.getItem("pluco.offers");
+          const list: { id: string; priceEth: number; at: number }[] = raw ? JSON.parse(raw) : [];
+          list.push({ id, priceEth: Number(value.toFixed(4)), at: Date.now() });
+          localStorage.setItem("pluco.offers", JSON.stringify(list));
+          setOfferStatus("Offer saved at " + value + " ETH. Onchain bids need the V2 offer book, which is not deployed yet.");
+        } catch {
+          setOfferStatus("Could not save the offer in this browser.");
+        }
+      }
 
   useEffect(() => { setNotice(""); }, [id]);
 
@@ -214,7 +246,54 @@ export function ItemDetail() {
             ) : null}
           </div>
 
-          <dl className="mt-4 divide-y divide-line border border-line text-[12px]">
+              <div className="mt-4 border border-line bg-surface p-4">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-[10px] uppercase tracking-[.18em] text-faint">Top offer</p>
+                  <p className="num text-[15px] text-paper">{topOffer ? formatEth(topOffer.priceEth) + " ETH" : "—"}</p>
+                </div>
+                {offers.length ? (
+                  <p className="mt-1 text-[11px] text-faint">
+                    {offers.length} {offers.length === 1 ? "offer" : "offers"}, incl. {offers.filter((offer) => offer.itemId === "").length} collection-wide
+                  </p>
+                ) : (
+                  <p className="mt-1 text-[11px] text-faint">No offers yet.</p>
+                )}
+                <form onSubmit={submitOffer} className="mt-3 flex gap-2">
+                  <input
+                    value={offerValue}
+                    onChange={(event) => setOfferValue(event.target.value)}
+                    inputMode="decimal"
+                    placeholder="Your offer in ETH"
+                    aria-label="Your offer in ETH"
+                    className="focus-ring min-w-0 flex-1 border border-line bg-ink px-2.5 py-2 text-[12px] text-paper placeholder:text-faint"
+                  />
+                  <button type="submit" className="btn-secondary text-[11.5px]">Make offer</button>
+                </form>
+                {offerStatus ? <p role="status" className="mt-2 text-[11px] leading-5 text-mute">{offerStatus}</p> : null}
+                {offers.length ? (
+                  <ul className="mt-3 divide-y divide-line border-t border-line text-[11.5px]">
+                    {[...offers].sort((a, b) => b.priceEth - a.priceEth).slice(0, 4).map((offer) => (
+                      <li key={offer.id} className="flex items-center justify-between gap-2 py-1.5">
+                        <span className="num text-paper">{formatEth(offer.priceEth)} ETH</span>
+                        <span className="truncate text-faint">
+                          {offer.itemId === "" ? "collection offer" : "token offer"} · {shortAddress(offer.from)}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </div>
+
+              {collection?.priceHistory && collection.priceHistory.length > 1 ? (
+                <div className="mt-4 border border-line bg-surface p-4">
+                  <div className="flex items-center justify-between gap-3">
+                    <p className="text-[10px] uppercase tracking-[.18em] text-faint">Price history · 30d</p>
+                    <PriceSpark points={collection.priceHistory} width={140} height={36} />
+                  </div>
+                </div>
+              ) : null}
+
+              <dl className="mt-4 divide-y divide-line border border-line text-[12px]">
             {[
               ["Contract", collection?.address ?? "Curated"],
               ["Token ID", String(item.tokenId)],
