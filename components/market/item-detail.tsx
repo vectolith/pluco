@@ -209,7 +209,7 @@ export function ItemDetail() {
             <div className="mt-4 flex flex-col gap-2">
               {item.priceEth === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
-                  Nothing is listed for this token. Offers are not supported by the V1 marketplace contract, so there is no bid button to fake.
+                  Nothing is listed for this token. Offers are recorded in this browser until the V2 offer book is onchain.
                 </p>
               ) : item.listingId === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
