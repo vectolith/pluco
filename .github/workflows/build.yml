@@ -17,7 +17,7 @@ jobs:
   build:
     name: Build (Node ${{ matrix.node-version }})
     # The lab's Ubuntu 26.04 LTS box (runner "gha"), not a GitHub-hosted VM.
-    runs-on: [self-hosted, linux, x64, ubuntu-26.04]
+    runs-on: ubuntu-latest
     timeout-minutes: 20
     strategy:
       fail-fast: false
