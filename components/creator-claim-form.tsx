@@ -9,7 +9,7 @@ import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
 const ABI = [
   "function nonces(address creator) view returns (uint256)",
   "function attest((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint256 nonce,uint64 deadline,uint64 validUntil) authorization,bytes signature) returns (bytes32)",
-  "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce)",
+  "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce,string evidenceURI)",
 ];
 
 const DOMAIN = { name: "PLUCO Creator Attestation", version: "1", chainId: BASE_MAINNET };
@@ -49,7 +49,7 @@ export function CreatorClaimForm() {
       setMessage("Enter a valid collection contract address."); return;
     }
     if (!statement.trim()) { setMessage("Describe the authorship claim."); return; }
-    if (!/^(https:\/\/|ipfs:\/\/|ar:\/\/)[^\\s]{1,504}$/.test(evidenceURI)) { setMessage("Provide an HTTPS, IPFS or Arweave evidence URI (maximum 512 characters)."); return; }
+    if (!/^(https:\/\/|ipfs:\/\/|ar:\/\/)[^\s]{1,504}$/.test(evidenceURI)) { setMessage("Provide an HTTPS, IPFS or Arweave evidence URI (maximum 512 characters)."); return; }
     if (contentHash && !/^0x[0-9a-fA-F]{64}$/.test(contentHash)) {
       setMessage("Content hash must be a 32-byte hex value."); return;
     }

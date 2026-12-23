@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
 import { CreatorClaimForm } from "@/components/creator-claim-form";
+import { CreatorClaimHistory } from "@/components/creator-claim-history";
 
 export const metadata: Metadata = {
   title: "Creator claims",
@@ -17,6 +18,7 @@ export default function CreatorClaimsPage() {
       />
       <section className="wrap py-14">
         <CreatorClaimForm />
+        <CreatorClaimHistory />
         <div className="mt-8 grid gap-6 border-t border-line pt-8 md:grid-cols-2">
           <div>
             <h2 className="text-lg font-semibold">What this records</h2>
