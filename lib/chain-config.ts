@@ -2,6 +2,7 @@ export type ChainConfig = {
   chainId: number;
   reownProjectId: string;
   originals: string;
+  originalsDeploymentTx?: string;
   registry: string;
   marketplace: string;
   marketplaceDeploymentTx?: string;
@@ -33,6 +34,7 @@ const FALLBACK: ChainConfig = {
   chainId: Number(process.env.NEXT_PUBLIC_VECTOLITH_CHAIN_ID || BASE_MAINNET),
   reownProjectId: process.env.NEXT_PUBLIC_REOWN_PROJECT_ID || "399fb0ee03b4e2afa8d1682f56a11788",
   originals: process.env.NEXT_PUBLIC_VECTOLITH_ART_CONTRACT || "0x1f49c091da217f73493a5b517f490865dbabe15d",
+  originalsDeploymentTx: process.env.NEXT_PUBLIC_VECTOLITH_ORIGINALS_DEPLOYMENT_TX || undefined,
   registry: process.env.NEXT_PUBLIC_VECTOLITH_REGISTRY || "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff",
   marketplace: process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE || "0x0bbdc74bd7144a32f29196753fd7727995df8e3c",
   marketplaceDeploymentTx: process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE_DEPLOYMENT_TX || undefined,
@@ -55,6 +57,7 @@ export function loadChainConfig(): Promise<ChainConfig> {
         reownProjectId: typeof file.reownProjectId === "string" && file.reownProjectId.trim()
           ? file.reownProjectId : FALLBACK.reownProjectId,
         originals: isAddress(file.originals) ? file.originals! : FALLBACK.originals,
+        originalsDeploymentTx: typeof file.originalsDeploymentTx === "string" && /^0x[0-9a-fA-F]{64}$/.test(file.originalsDeploymentTx) ? file.originalsDeploymentTx : FALLBACK.originalsDeploymentTx,
         registry: isAddress(file.registry) ? file.registry! : FALLBACK.registry,
         marketplace: isAddress(file.marketplace) ? file.marketplace! : FALLBACK.marketplace,
         marketplaceDeploymentTx: typeof file.marketplaceDeploymentTx === "string" && /^0x[0-9a-fA-F]{64}$/.test(file.marketplaceDeploymentTx) ? file.marketplaceDeploymentTx : FALLBACK.marketplaceDeploymentTx,

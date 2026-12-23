@@ -10,6 +10,7 @@ import { ethLabel, formatEth, shortAddress } from "@/lib/market/format";
 import { traitShare } from "@/lib/market/rarity";
 import { ActivityEvent, MarketItem } from "@/lib/market/types";
 import { readMarketActivity } from "@/lib/market/activity";
+import { OwnershipHistory } from "./ownership-history";
 import { ActivityTable } from "./activity-table";
 import { PriceSpark } from "./price-chart";
 import { useWallet } from "@/components/wallet-provider";
@@ -164,8 +165,10 @@ export function ItemDetail() {
             <div className="mt-3"><TraitGrid item={item} siblings={siblings} /></div>
           </div>
 
+          <OwnershipHistory collection={item.collectionKey} tokenId={item.tokenId} />
+
           <div className="mt-8">
-            <h2 className="text-[15px] font-medium">Activity</h2>
+            <h2 className="text-[15px] font-medium">Recent activity</h2>
             <div className="mt-3">
               {activityError ? <p className="mb-3 text-xs text-mute">{activityError}</p> : null}<ActivityTable events={events} empty="No recent onchain events for this token. See the full activity feed for older records." />
             </div>

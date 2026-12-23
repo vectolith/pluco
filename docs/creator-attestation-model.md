@@ -24,3 +24,8 @@ The activity feed verifies the deployed V1 marketplace creation transaction agai
 ### Evidence document format
 
 Before a wallet signature is requested, the browser fetches the supplied public evidence URI and verifies that its content contains the exact statement entered in the form. Plain-text documents must contain only that statement. JSON documents must include a string `statement` field. If an artwork content hash is supplied, the JSON document must also include a matching string `contentHash` field. The browser refuses to request a signature when the fetched document cannot be read or its statement/hash does not match. This checks document consistency, not the truth of the authorship claim. Public evidence URLs must allow browser CORS access and must not contain private information.
+
+
+## Token ownership history
+
+Item detail reads the current ERC-721 owner using `ownerOf`. For VECTOLITH Originals, it verifies the configured deployment transaction against the collection address and reads token-specific ERC-721 `Transfer` logs from Base in bounded 2,000-block windows. Other collections show the current `ownerOf` result when available but are not presented with historical transfers until their deployment source and indexing scope are verified. This prevents guessed ownership timelines.
