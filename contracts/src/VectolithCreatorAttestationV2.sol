@@ -43,6 +43,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         uint64 createdAt;
         uint64 validUntil;
         bool revoked;
+        bool superseded;
     }
 
     mapping(address creator => uint256 nonce) public nonces;
@@ -62,6 +63,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         string evidenceURI
     );
     event CreatorClaimRevoked(bytes32 indexed claimId, address indexed creator);
+    event CreatorClaimSuperseded(bytes32 indexed previousClaimId, bytes32 indexed newClaimId);
     event CreatorClaimReported(bytes32 indexed claimId, address indexed reporter, bytes32 reasonHash, string evidenceURI, uint64 reportedAt);
 
     error ZeroAddress();
@@ -115,7 +117,13 @@ contract VectolithCreatorAttestationV2 is EIP712 {
 
         nonces[authorization.creator] = authorization.nonce + 1;
         id = claimId(authorization.collection, authorization.tokenId, authorization.creator, authorization.nonce);
-        _latestClaimIds[keccak256(abi.encode(authorization.collection, authorization.tokenId, authorization.creator))] = id;
+        bytes32 key = keccak256(abi.encode(authorization.collection, authorization.tokenId, authorization.creator));
+        bytes32 previousId = _latestClaimIds[key];
+        if (previousId != bytes32(0)) {
+            _claims[previousId].superseded = true;
+            emit CreatorClaimSuperseded(previousId, id);
+        }
+        _latestClaimIds[key] = id;
         _claims[id] = Claim({
             collection: authorization.collection,
             tokenId: authorization.tokenId,
@@ -125,7 +133,8 @@ contract VectolithCreatorAttestationV2 is EIP712 {
             evidenceURI: authorization.evidenceURI,
             createdAt: uint64(block.timestamp),
             validUntil: authorization.validUntil,
-            revoked: false
+            revoked: false,
+            superseded: false
         });
 
         emit CreatorClaimed(
@@ -226,6 +235,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         Claim storage claim = _claims[id];
         return claim.createdAt != 0
             && !claim.revoked
+            && !claim.superseded
             && (claim.validUntil == 0 || block.timestamp < claim.validUntil);
     }
 

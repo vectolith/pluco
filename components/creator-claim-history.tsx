@@ -8,7 +8,7 @@ import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
 const ABI = [
   "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce,string evidenceURI)",
   "event CreatorClaimReported(bytes32 indexed claimId,address indexed reporter,bytes32 reasonHash,string evidenceURI,uint64 reportedAt)",
-  "function getClaim(address collection,uint256 tokenId,address creator) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
+  "function getClaim(address collection,uint256 tokenId,address creator) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked,bool superseded))",
   "function getClaimById(bytes32 id) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
   "function isActive(address collection,uint256 tokenId,address creator) view returns (bool)",
   "function isClaimActive(bytes32 id) view returns (bool)",
@@ -33,6 +33,7 @@ type ClaimRow = {
   validUntil: string;
   active: boolean | null;
   revoked: boolean | null;
+  superseded: boolean | null;
   blockNumber: number;
 };
 
@@ -153,9 +154,10 @@ async function readWindow(address: string, fromBlock: number, toBlock: number): 
         createdAt: Number(stored.createdAt ?? stored[6]) || createdAt,
         active,
         revoked: Boolean(stored.revoked ?? stored[8]),
+        superseded: Boolean(stored.superseded ?? stored[9]),
       };
     } catch {
-      return { ...event, createdAt, validUntil: "0", active: null, revoked: null };
+      return { ...event, createdAt, validUntil: "0", active: null, revoked: null, superseded: null };
     }
   }));
 
@@ -327,7 +329,7 @@ export function CreatorClaimHistory() {
           <article key={claim.id + ":" + claim.blockNumber} className="border border-line bg-surface p-5">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-xs uppercase tracking-[.16em] text-faint">Signed creator claim</p>
-              <span className="text-xs text-body">{claim.revoked === true ? "Revoked" : claim.active === true ? "Active" : claim.active === false ? "Expired or inactive" : "Status unavailable"}</span>
+              <span className="text-xs text-body">{claim.revoked === true ? "Revoked" : claim.superseded === true ? "Superseded" : claim.active === true ? "Active" : claim.active === false ? "Expired or inactive" : "Status unavailable"}</span>
             </div>
             <dl className="mt-4 grid gap-3 text-xs sm:grid-cols-2">
               <div><dt className="text-faint">Creator wallet</dt><dd className="mt-1 break-all font-mono">{claim.creator}</dd></div>

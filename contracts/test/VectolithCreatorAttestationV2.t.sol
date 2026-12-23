@@ -201,9 +201,6 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory first =
             _authorization(creator, 0, 0);
         bytes32 firstId = attestation.attest(first, _sign(first, creatorKey));
-        vm.prank(creator);
-        attestation.revoke(address(collection), 7);
-
         VectolithCreatorAttestationV2.ClaimAuthorization memory second =
             _authorization(creator, 0, 0);
         second.nonce = 1;
@@ -212,7 +209,8 @@ contract VectolithCreatorAttestationV2Test is Test {
 
         assertTrue(firstId != secondId);
         assertEq(attestation.claimId(address(collection), 7, creator), secondId);
-        assertTrue(attestation.getClaimById(firstId).revoked);
+        assertFalse(attestation.getClaimById(firstId).revoked);
+        assertTrue(attestation.getClaimById(firstId).superseded);
         assertFalse(attestation.isClaimActive(firstId));
         assertTrue(attestation.isClaimActive(secondId));
         assertEq(attestation.getClaimById(firstId).statementHash, statement);
