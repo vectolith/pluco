@@ -4,6 +4,7 @@ export type ChainConfig = {
   originals: string;
   registry: string;
   marketplace: string;
+  creatorAttestation?: string;
 };
 
 export const BASE_MAINNET = 8453;
@@ -17,7 +18,6 @@ export type Network = {
 };
 
 export function networkFor(_chainId?: number): Network {
-  // Base mainnet is the only network VECTOLITH runs on.
   return {
     name: "Base",
     short: "Base",
@@ -33,15 +33,11 @@ const FALLBACK: ChainConfig = {
   originals: process.env.NEXT_PUBLIC_VECTOLITH_ART_CONTRACT || "0x1f49c091da217f73493a5b517f490865dbabe15d",
   registry: process.env.NEXT_PUBLIC_VECTOLITH_REGISTRY || "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff",
   marketplace: process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE || "0x0bbdc74bd7144a32f29196753fd7727995df8e3c",
+  creatorAttestation: process.env.NEXT_PUBLIC_VECTOLITH_CREATOR_ATTESTATION || undefined,
 };
 
 let cached: Promise<ChainConfig> | null = null;
 
-/**
- * Runtime /config.json values override build-time fallbacks. This allows a
- * static deployment to update contract addresses without rebuilding, while
- * malformed or missing fields safely retain their fallback values.
- */
 export function loadChainConfig(): Promise<ChainConfig> {
   if (cached) return cached;
 
@@ -58,6 +54,9 @@ export function loadChainConfig(): Promise<ChainConfig> {
         originals: isAddress(file.originals) ? file.originals! : FALLBACK.originals,
         registry: isAddress(file.registry) ? file.registry! : FALLBACK.registry,
         marketplace: isAddress(file.marketplace) ? file.marketplace! : FALLBACK.marketplace,
+        creatorAttestation: isAddress(file.creatorAttestation)
+          ? file.creatorAttestation!
+          : FALLBACK.creatorAttestation && isAddress(FALLBACK.creatorAttestation) ? FALLBACK.creatorAttestation : undefined,
       };
     } catch {
       return FALLBACK;

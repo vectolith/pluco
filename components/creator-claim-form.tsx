@@ -1,0 +1,146 @@
+"use client";
+
+import { useState } from "react";
+import { BrowserProvider, Contract, isAddress, keccak256, toUtf8Bytes, ZeroHash } from "ethers";
+import { ExternalLink, Loader2 } from "lucide-react";
+import { useWallet } from "@/components/wallet-provider";
+import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
+
+const ABI = [
+  "function nonces(address creator) view returns (uint256)",
+  "function attest((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint256 nonce,uint64 deadline,uint64 validUntil) authorization,bytes signature) returns (bytes32)",
+  "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce)",
+];
+
+const DOMAIN = { name: "PLUCO Creator Attestation", version: "1", chainId: BASE_MAINNET };
+const TYPES = {
+  CreatorClaim: [
+    { name: "collection", type: "address" },
+    { name: "tokenId", type: "uint256" },
+    { name: "creator", type: "address" },
+    { name: "statementHash", type: "bytes32" },
+    { name: "contentHash", type: "bytes32" },
+    { name: "nonce", type: "uint256" },
+    { name: "deadline", type: "uint64" },
+    { name: "validUntil", type: "uint64" },
+  ],
+};
+
+const COLLECTION_WIDE = (1n << 256n) - 1n;
+
+export function CreatorClaimForm() {
+  const { account, provider, chainId, switchChain } = useWallet();
+  const [collection, setCollection] = useState("");
+  const [tokenId, setTokenId] = useState("");
+  const [statement, setStatement] = useState("");
+  const [contentHash, setContentHash] = useState("");
+  const [validDays, setValidDays] = useState("0");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  const [txHash, setTxHash] = useState("");
+
+  async function submit() {
+    setMessage("");
+    setTxHash("");
+    if (!account || !provider) { setMessage("Connect a wallet before submitting a creator claim."); return; }
+    if (!isAddress(collection) || collection === "0x0000000000000000000000000000000000000000") {
+      setMessage("Enter a valid collection contract address."); return;
+    }
+    if (!statement.trim()) { setMessage("Describe the authorship claim."); return; }
+    if (contentHash && !/^0x[0-9a-fA-F]{64}$/.test(contentHash)) {
+      setMessage("Content hash must be a 32-byte hex value."); return;
+    }
+    if (tokenId && !/^\d+$/.test(tokenId)) { setMessage("Token ID must be a non-negative integer."); return; }
+    const days = Number(validDays);
+    if (!Number.isInteger(days) || days < 0 || days > 3650) {
+      setMessage("Expiry must be between 0 and 3650 days."); return;
+    }
+
+    setBusy(true);
+    try {
+      const config = await loadChainConfig();
+      if (!config.creatorAttestation) {
+        throw new Error("Creator attestation is not deployed or configured on Base. No signature or transaction was sent.");
+      }
+      if (chainId !== BASE_MAINNET) await switchChain(BASE_MAINNET);
+      const wallet = new BrowserProvider(provider as never);
+      const signer = await wallet.getSigner();
+      const creator = await signer.getAddress();
+      const contract = new Contract(config.creatorAttestation, ABI, wallet);
+      const nonce = await contract.nonces(creator) as bigint;
+      const now = Math.floor(Date.now() / 1000);
+      const authorization = {
+        collection,
+        tokenId: tokenId ? BigInt(tokenId) : COLLECTION_WIDE,
+        creator,
+        statementHash: keccak256(toUtf8Bytes(statement.trim())),
+        contentHash: contentHash || ZeroHash,
+        nonce,
+        deadline: BigInt(now + 15 * 60),
+        validUntil: days === 0 ? 0n : BigInt(now + days * 86400),
+      };
+      const domain = { ...DOMAIN, verifyingContract: config.creatorAttestation };
+      const signature = await signer.signTypedData(domain, TYPES, authorization);
+      const tx = await contract.attest(authorization, signature);
+      setTxHash(String(tx.hash));
+      setMessage("Claim transaction submitted. Waiting for Base confirmation…");
+      const receipt = await tx.wait();
+      if (!receipt || receipt.status !== 1) throw new Error("The claim transaction was not confirmed successfully.");
+      setMessage("Creator claim confirmed on Base. This is a signed authorship claim, not independent proof of authorship.");
+    } catch (error) {
+      const code = (error as { code?: number } | null)?.code;
+      setMessage(code === 4001 ? "The wallet request was rejected." : error instanceof Error ? error.message : "Creator claim failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <section className="border border-line bg-surface p-6 sm:p-8">
+      <div className="max-w-2xl">
+        <p className="eyebrow">Creator attestation</p>
+        <h2 className="mt-3 text-2xl font-semibold">Make an authorship claim.</h2>
+        <p className="mt-3 text-sm leading-6 text-body">
+          Your wallet signs a scoped statement. A collection-wide claim applies to the collection; entering a token ID limits it to that existing ERC-721 token. A signature proves wallet authorization, not legal identity, copyright ownership or that the claim is true.
+        </p>
+      </div>
+
+      <div className="mt-8 grid gap-5 sm:grid-cols-2">
+        <label className="grid gap-2 text-sm sm:col-span-2">
+          <span>Collection contract</span>
+          <input value={collection} onChange={(event) => setCollection(event.target.value)} placeholder="0x…" spellCheck={false} className="min-w-0 border border-line bg-[#0b0b0b] px-4 py-3 font-mono text-xs outline-none focus:border-line-strong" />
+        </label>
+        <label className="grid gap-2 text-sm">
+          <span>Token ID <span className="text-faint">(optional; blank means collection-wide)</span></span>
+          <input value={tokenId} onChange={(event) => setTokenId(event.target.value)} inputMode="numeric" placeholder="Leave blank for collection-wide" className="min-w-0 border border-line bg-[#0b0b0b] px-4 py-3 text-sm outline-none focus:border-line-strong" />
+        </label>
+        <label className="grid gap-2 text-sm">
+          <span>Claim expiry</span>
+          <select value={validDays} onChange={(event) => setValidDays(event.target.value)} className="border border-line bg-[#0b0b0b] px-4 py-3 text-sm outline-none focus:border-line-strong">
+            <option value="0">No expiry</option><option value="30">30 days</option><option value="90">90 days</option><option value="365">1 year</option>
+          </select>
+        </label>
+        <label className="grid gap-2 text-sm sm:col-span-2">
+          <span>Authorship statement</span>
+          <textarea value={statement} onChange={(event) => setStatement(event.target.value)} rows={4} maxLength={2000} placeholder="I created the artwork in this collection…" className="resize-y border border-line bg-[#0b0b0b] px-4 py-3 text-sm leading-6 outline-none focus:border-line-strong" />
+          <span className="text-right text-[11px] text-faint">{statement.length}/2000</span>
+        </label>
+        <label className="grid gap-2 text-sm sm:col-span-2">
+          <span>Artwork content hash <span className="text-faint">(optional SHA-256 / bytes32)</span></span>
+          <input value={contentHash} onChange={(event) => setContentHash(event.target.value)} placeholder="0x followed by 64 hex characters" spellCheck={false} className="min-w-0 border border-line bg-[#0b0b0b] px-4 py-3 font-mono text-xs outline-none focus:border-line-strong" />
+        </label>
+      </div>
+
+      <div className="mt-6 border border-line bg-[#0b0b0b] p-4 text-xs leading-5 text-mute">
+        Connected wallet: <span className="font-mono text-paper">{account ?? "Not connected"}</span>
+        <br />Network: {chainId === BASE_MAINNET ? "Base mainnet" : chainId ? "Switch to Base before signing" : "Not connected"}
+        <br />Claims are public and permanent transaction history. Do not put private information in the statement.
+      </div>
+      <button type="button" disabled={busy} onClick={() => void submit()} className="mt-6 inline-flex min-h-11 items-center gap-2 border border-paper bg-paper px-5 py-3 text-sm font-medium text-black disabled:cursor-not-allowed disabled:opacity-50">
+        {busy ? <><Loader2 size={15} className="animate-spin" /> Processing…</> : "Sign and submit claim"}
+      </button>
+      {message ? <p role="status" className="mt-4 break-words text-sm leading-6 text-body">{message}</p> : null}
+      {txHash ? <a href={"https://basescan.org/tx/" + txHash} target="_blank" rel="noreferrer" className="mt-3 inline-flex items-center gap-2 text-sm underline underline-offset-4">View transaction <ExternalLink size={13} /></a> : null}
+    </section>
+  );
+}
