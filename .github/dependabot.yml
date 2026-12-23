@@ -24,8 +24,16 @@ updates:
     directory: /contracts
     schedule:
       interval: weekly
+    ignore:
+      # V1 is deployed and immutable; keep its npm compiler and OZ source aligned.
+      # Upgrade them only with a separately reviewed successor-contract release.
+      - dependency-name: "@openzeppelin/contracts"
+      - dependency-name: solc
   - package-ecosystem: gitsubmodule
     directory: /
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    ignore:
+      # This submodule is part of the deployed V1 source and must remain pinned.
+      - dependency-name: "contracts/lib/openzeppelin-contracts"
