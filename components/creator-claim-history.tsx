@@ -9,6 +9,7 @@ const ABI = [
   "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce,string evidenceURI)",
   "event CreatorClaimReported(bytes32 indexed claimId,address indexed reporter,bytes32 reasonHash,string evidenceURI,uint64 reportedAt)",
   "function getClaim(address collection,uint256 tokenId,address creator) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
+  "function getClaimById(bytes32 id) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
   "function isActive(address collection,uint256 tokenId,address creator) view returns (bool)",
   "function hasReported(bytes32 claimId,address reporter) view returns (bool)",
   "function reportClaim(bytes32 id,bytes32 reasonHash,string evidenceURI)",
@@ -42,6 +43,10 @@ type ReportRow = {
   evidenceURI: string;
   reportedAt: number;
   blockNumber: number;
+  claimCollection?: string;
+  claimTokenId?: string;
+  claimCreator?: string;
+  claimEvidenceURI?: string;
 };
 
 type WindowResult = { claims: ClaimRow[]; reports: ReportRow[] };
@@ -95,6 +100,22 @@ async function readWindow(address: string, fromBlock: number, toBlock: number): 
     }
   }
 
+  const enrichedReports = await Promise.all(reports.map(async (report): Promise<ReportRow> => {
+    try {
+      const claim = await contract.getClaimById(report.claimId);
+      if (BigInt(claim.createdAt ?? claim[6]) === BigInt(0)) return report;
+      return {
+        ...report,
+        claimCollection: String(claim.collection ?? claim[0]),
+        claimTokenId: BigInt(claim.tokenId ?? claim[1]).toString(),
+        claimCreator: String(claim.creator ?? claim[2]),
+        claimEvidenceURI: String(claim.evidenceURI ?? claim[5]),
+      };
+    } catch {
+      return report;
+    }
+  }));
+
   const claims = await Promise.all([...claimEvents.values()].map(async (event): Promise<ClaimRow> => {
     let createdAt = 0;
     try {
@@ -120,7 +141,7 @@ async function readWindow(address: string, fromBlock: number, toBlock: number): 
 
   claims.sort((a, b) => b.blockNumber - a.blockNumber);
   reports.sort((a, b) => b.blockNumber - a.blockNumber);
-  return { claims, reports };
+  return { claims, reports: enrichedReports };
 }
 
 function ReportForm({ claimId, contractAddress, onSubmitted }: {
@@ -302,6 +323,8 @@ export function CreatorClaimHistory() {
           <article key={report.id} className="border border-line bg-surface p-5">
             <p className="text-xs uppercase tracking-[.16em] text-faint">Community-submitted report · unreviewed</p>
             <p className="mt-3 break-all font-mono text-xs">Claim: {report.claimId}</p>
+            {report.claimCollection ? <p className="mt-2 break-all text-xs">Subject: {report.claimCollection} · Token {report.claimTokenId} · Creator {report.claimCreator}</p> : <p className="mt-2 text-xs text-faint">Claim details could not be resolved from the configured contract.</p>}
+            {report.claimEvidenceURI ? <a href={externalURI(report.claimEvidenceURI)} target="_blank" rel="noreferrer" className="mt-2 inline-block break-all text-xs underline underline-offset-4">Open original claim evidence</a> : null}
             <p className="mt-2 break-all font-mono text-xs">Reporter: {report.reporter}</p>
             <p className="mt-2 break-all font-mono text-xs">Reason digest: {report.reasonHash}</p>
             <a href={externalURI(report.evidenceURI)} target="_blank" rel="noreferrer" className="mt-3 inline-block break-all text-xs underline underline-offset-4">Open report evidence</a>

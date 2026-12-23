@@ -94,6 +94,11 @@ contract VectolithCreatorAttestationV2Test is Test {
         assertEq(stored.statementHash, statement);
         assertEq(stored.contentHash, content);
         assertEq(stored.evidenceURI, "https://evidence.example/creator-claim.json");
+        VectolithCreatorAttestationV2.Claim memory byId = attestation.getClaimById(id);
+        assertEq(byId.collection, address(collection));
+        assertEq(byId.tokenId, 7);
+        assertEq(byId.creator, creator);
+        assertEq(byId.evidenceURI, stored.evidenceURI);
         assertEq(stored.validUntil, 0);
         assertFalse(stored.revoked);
         assertTrue(attestation.isActive(address(collection), 7, creator));

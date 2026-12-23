@@ -197,6 +197,10 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         return _claims[claimId(collection, tokenId, creator)];
     }
 
+    function getClaimById(bytes32 id) external view returns (Claim memory) {
+        return _claims[id];
+    }
+
     function isActive(address collection, uint256 tokenId, address creator)
         external
         view
