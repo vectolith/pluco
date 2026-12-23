@@ -118,8 +118,9 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
         auth.tokenId = 8;
+        bytes memory signature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.TokenNotFound.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, signature);
     }
 
     function test_RejectsSignatureFromDifferentWallet() public {
