@@ -89,7 +89,7 @@ async function readWindow(address: string, fromBlock: number, toBlock: number): 
   });
   logs.sort((a, b) => a.blockNumber - b.blockNumber || a.index - b.index);
 
-  const claimEvents = new Map<string, Omit<ClaimRow, "createdAt" | "validUntil" | "active" | "revoked"> & { blockNumber: number }>();
+  const claimEvents = new Map<string, Omit<ClaimRow, "createdAt" | "validUntil" | "active" | "revoked" | "superseded"> & { blockNumber: number }>();
   const reports: ReportRow[] = [];
   const blockTimes = new Map<number, number>();
 
