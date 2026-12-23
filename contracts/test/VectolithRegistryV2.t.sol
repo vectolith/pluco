@@ -60,16 +60,16 @@ contract VectolithRegistryV2Test is Test {
         _register();
         VectolithRegistryV2.Collection memory item = registry.get(address(collection));
         assertEq(item.collection, address(collection));
-        assertEq(item.creator, controller);
+        assertEq(item.controller, controller);
         assertEq(item.name, "Verified collection");
         assertEq(item.metadataURI, "ipfs://collection");
         assertTrue(item.active);
-        assertEq(registry.creatorOf(address(collection)), controller);
+        assertEq(registry.controllerOf(address(collection)), controller);
         assertTrue(registry.isRegistered(address(collection)));
         assertTrue(registry.isActive(address(collection)));
     }
 
-    function test_RejectsOwnerlessCollectionInsteadOfInventingCreatorAttribution() public {
+    function test_RejectsOwnerlessCollectionInsteadOfInventingControllerAttribution() public {
         RegistryV2OwnerlessCollection ownerless = new RegistryV2OwnerlessCollection();
         vm.prank(stranger);
         vm.expectRevert(VectolithRegistryV2.InvalidOwnershipResponse.selector);
@@ -99,7 +99,7 @@ contract VectolithRegistryV2Test is Test {
         registry.register(address(0), "Zero", "Art", "");
     }
 
-    function test_OnlyRecordedCreatorCanUpdateMetadataOrStatus() public {
+    function test_OnlyRecordedControllerCanUpdateMetadataOrStatus() public {
         _register();
         vm.prank(stranger);
         vm.expectRevert(VectolithRegistryV2.CollectionControllerOnly.selector);
@@ -112,11 +112,11 @@ contract VectolithRegistryV2Test is Test {
         assertEq(registry.get(address(collection)).metadataURI, "ipfs://updated");
     }
 
-    function test_RegistryOwnerCanForceDelistButCannotRewriteCreator() public {
+    function test_RegistryOwnerCanForceDelistButCannotRewriteController() public {
         _register();
         registry.forceDelist(address(collection));
         assertFalse(registry.isActive(address(collection)));
-        assertEq(registry.creatorOf(address(collection)), controller);
+        assertEq(registry.controllerOf(address(collection)), controller);
     }
 
     function test_DuplicateRegistrationReverts() public {
