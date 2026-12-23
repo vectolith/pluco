@@ -152,7 +152,7 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         emit Withdrawn(msg.sender, amount);
     }
 
-    function setRegistry(VectolithRegistry registry_) external onlyOwner {
+    function setRegistry(VectolithRegistryV2 registry_) external onlyOwner {
         if (address(registry_) == address(0)) revert ZeroAddress();
         registry = registry_;
         emit RegistrySet(address(registry_));
