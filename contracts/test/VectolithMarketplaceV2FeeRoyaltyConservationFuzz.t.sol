@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
-import {VectolithRegistryV2} from "../src/VectolithRegistryV2V2.sol";
+import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
 import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
