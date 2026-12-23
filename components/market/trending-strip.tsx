@@ -31,11 +31,15 @@ export function TrendingStrip() {
           <Loader2 size={14} className="animate-spin" /> Loading collections…
         </div>
       ) : (
-        <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {collections.map((collection) => (
-            <CollectionCard key={collection.key} collection={collection} />
-          ))}
-        </div>
+        {collections.length === 0 ? (
+          <p className="mt-8 border border-line bg-surface px-5 py-6 text-sm text-mute">No registered collections with active marketplace listings are available yet.</p>
+        ) : (
+          <div className="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+            {collections.map((collection) => (
+              <CollectionCard key={collection.key} collection={collection} />
+            ))}
+          </div>
+        )}
       )}
     </section>
   );

@@ -50,6 +50,8 @@ export function RankingsView() {
     return <div className="flex items-center gap-3 text-[13px] text-faint"><Loader2 size={14} className="animate-spin" /> Ranking collections…</div>;
   }
 
+  if (!rows.length) return <p className="border border-line bg-surface px-5 py-8 text-sm text-mute">No registered collections are available from the Base registry yet. Rankings will appear when real collection and listing data exists.</p>;
+
   const headers: { key: SortField; label: string; numeric?: boolean }[] = [
     { key: "name", label: "Collection" },
     { key: "floor", label: "Floor", numeric: true },

@@ -168,7 +168,14 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
             <ActiveChips filters={filters} onChange={setFilters} />
           </div>
 
-          {filtered.length === 0 ? (
+          {items.length === 0 ? (
+            <div className="mt-6 border border-line bg-surface p-10">
+              <p className="eyebrow">Live marketplace</p>
+              <h2 className="mt-3 text-[20px]">No active listings on Base yet.</h2>
+              <p className="mt-2 max-w-[460px] text-[13px] leading-6 text-mute">PLUCO only shows listings read from the deployed marketplace contract. No sample tokens, prices or seller wallets are substituted.</p>
+              <div className="mt-5 flex flex-wrap gap-3"><Link href="/collections" className="btn btn-secondary text-[12px]">Browse registered collections</Link><Link href="/mint" className="btn text-[12px]">Mint a piece</Link></div>
+            </div>
+          ) : filtered.length === 0 ? (
             <div className="mt-6 border border-line bg-surface p-10">
               <p className="eyebrow">Nothing matches</p>
               <h2 className="mt-3 text-[20px]">No items for this combination.</h2>
