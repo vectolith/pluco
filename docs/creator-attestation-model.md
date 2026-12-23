@@ -63,3 +63,8 @@ Before writing or deploying a contract:
 6. Complete independent contract review and explicit release approval.
 
 V1 contracts and the configured Base deployment remain untouched. The V2 registry and marketplace remain undeployed. This specification does not authorize deployment, migration, or any claim that creator verification is already available.
+
+
+## Prototype status
+
+A non-deployed prototype now exists at `contracts/src/VectolithCreatorAttestationV2.sol`, with adversarial tests in `contracts/test/VectolithCreatorAttestationV2.t.sol`. It uses EIP-712 domain separation, per-creator nonces, a submit-by deadline, optional claim expiry, creator-only revocation, and a distinct claim ID per collection/token/creator tuple. Anyone can relay a valid creator signature. The contract emits claim events but does not provide onchain enumeration; a consumer-facing evidence view will require a reliable event indexer or equivalent discovery layer. The prototype is not independently audited, not deployed, and not connected to any UI badge.

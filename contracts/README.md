@@ -101,3 +101,8 @@ release approval before any deployment or migration.
 ## Consumer-facing attribution language
 
 The V2 registry records a **verified collection controller**: the wallet that demonstrated current collection-level administrative control when registering. This is not proof that the controller personally created every artwork or token in the collection. Consumer pages must not convert this signal into a "verified artist" or "verified creator" badge. Until a separate creator-attestation mechanism is implemented and independently reviewed, describe artist/creator identity as self-claimed or unverified where applicable. Do not imply legal identity verification from an onchain wallet signature.
+
+
+## Creator attestation V2 proposal
+
+`src/VectolithCreatorAttestationV2.sol` is an opt-in EIP-712 signed-claim prototype. It verifies that a creator wallet signed a scoped collection- or token-level claim, supports expiry and creator-controlled revocation, and permits competing claims to remain separately inspectable. It does **not** verify legal identity, copyright ownership or the truth of authorship. It is not deployed, is not integrated into consumer badges, and requires independent review before any release.
