@@ -26,7 +26,7 @@ const TYPES = {
   ],
 };
 
-const COLLECTION_WIDE = (1n << 256n) - 1n;
+const COLLECTION_WIDE = (BigInt(1) << BigInt(256)) - BigInt(1);
 
 export function CreatorClaimForm() {
   const { account, provider, chainId, switchChain } = useWallet();
@@ -77,7 +77,7 @@ export function CreatorClaimForm() {
         contentHash: contentHash || ZeroHash,
         nonce,
         deadline: BigInt(now + 15 * 60),
-        validUntil: days === 0 ? 0n : BigInt(now + days * 86400),
+        validUntil: days === 0 ? BigInt(0) : BigInt(now + days * 86400),
       };
       const domain = { ...DOMAIN, verifyingContract: config.creatorAttestation };
       const signature = await signer.signTypedData(domain, TYPES, authorization);

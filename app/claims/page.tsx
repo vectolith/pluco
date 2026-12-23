@@ -13,7 +13,7 @@ export default function CreatorClaimsPage() {
       <PageHero
         eyebrow="Attribution"
         title="Creator claims, with clear evidence boundaries."
-        body="PLUCO separates a creator's signed claim from collection control and independent review. A wallet signature records who authorized a statement; it does not establish legal identity or prove the statement is true."
+        body="PLUCO separates a creator&apos;s signed claim from collection control and independent review. A wallet signature records who authorized a statement; it does not establish legal identity or prove the statement is true."
       />
       <section className="wrap py-14">
         <CreatorClaimForm />
