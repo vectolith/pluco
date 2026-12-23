@@ -82,7 +82,8 @@ export type Offer = {
   from: string | null;
   at: number | null;
   expiresAt: number | null;
-  source: ItemSource;
+  /** "local" is an offer made in this browser through the account wallet. */
+  source: ItemSource | "local";
 };
 
 export type SortKey =

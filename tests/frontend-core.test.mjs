@@ -4,6 +4,7 @@ import { isTokenId, parseEth } from "../lib/chain-config.ts";
 import { accountList, announcedWallet, connectInjected, readChainId, subscribeInjected, switchToBase } from "../lib/injected-wallet.ts";
 import { validateAuthority } from "../lib/auth-config.ts";
 import { currentHostedSession, requestHostedSession } from "../lib/hosted-session.ts";
+import { addOffer, asMarketOffer, bestOffer, loadOffers, MAX_LOCAL_OFFERS, offersBy, offersForItem, parseOffers } from "../lib/market/offers.ts";
 
 test("account authentication rejects unsafe or unconfigured identity authorities", () => {
   assert.equal(validateAuthority("https://accounts.example/realms/pluco"), "https://accounts.example/realms/pluco");
@@ -182,4 +183,67 @@ test("a rejected or ineffective network switch never reports success", async () 
   const ineffective = { request: async ({ method }) => method === "eth_chainId" ? "0x1" : null };
   await assert.rejects(switchToBase(ineffective), /did not switch/);
   await assert.rejects(readChainId({ request: async () => "not a chain" }), /invalid network/);
+});
+
+test("local offers reject malformed rows and survive storage failures", () => {
+  assert.deepEqual(parseOffers(null), []);
+  assert.deepEqual(parseOffers("not json"), []);
+  assert.deepEqual(parseOffers(JSON.stringify({ itemId: "a:1" })), []);
+  const rows = parseOffers(JSON.stringify([
+    { id: "ok", itemId: "a:1", collectionKey: "a", collectionName: "A", tokenId: 1, priceEth: 0.5, from: "0xa", at: 5 },
+    { id: "bad-price", itemId: "a:1", collectionKey: "a", collectionName: "A", priceEth: 0, from: "0xa" },
+    { id: "bad-from", itemId: "a:1", collectionKey: "a", collectionName: "A", priceEth: 1, from: "" },
+    { id: "no-key", itemId: "a:1", collectionKey: "", collectionName: "A", priceEth: 1, from: "0xa" },
+  ]));
+  assert.deepEqual(rows.map((row) => row.id), ["ok"]);
+  const broken = { getItem: () => { throw new Error("denied"); }, setItem: () => { throw new Error("denied"); } };
+  assert.deepEqual(loadOffers(broken), []);
+  assert.deepEqual(loadOffers(null), []);
+  assert.equal(addOffer(broken, { collectionKey: "a", collectionName: "A", priceEth: 1, from: "0xa" })?.length, 1);
+});
+
+test("a wallet's offer replaces its earlier offer on the same item or collection", () => {
+  const store = new Map();
+  const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+  assert.equal(addOffer(storage, { collectionKey: "", collectionName: "A", priceEth: 1, from: "0xa" }), null);
+  assert.equal(addOffer(storage, { collectionKey: "a", collectionName: "A", priceEth: -1, from: "0xa" }), null);
+  assert.equal(addOffer(storage, { collectionKey: "a", collectionName: "A", priceEth: 1, from: " " }), null);
+  addOffer(storage, { collectionKey: "a", collectionName: "A", itemId: "a:1", tokenId: 1, priceEth: 1.23456, from: "0xAbC", at: 10 });
+  addOffer(storage, { collectionKey: "a", collectionName: "A", itemId: "a:1", tokenId: 1, priceEth: 2, from: "0xaBc", at: 11 });
+  addOffer(storage, { collectionKey: "a", collectionName: "A", itemId: "a:1", tokenId: 1, priceEth: 3, from: "0xdef", at: 12 });
+  addOffer(storage, { collectionKey: "a", collectionName: "A", priceEth: 0.25, from: "0xabc", at: 13 });
+  const saved = loadOffers(storage);
+  assert.equal(saved.length, 3);
+  assert.equal(saved.find((offer) => offer.from === "0xdef").priceEth, 3);
+  assert.equal(saved.find((offer) => offer.from === "0xAbC" && offer.itemId === "a:1").priceEth, 2);
+  assert.equal(saved.find((offer) => offer.from === "0xabc" && offer.itemId === "").priceEth, 0.25);
+  assert.equal(saved.find((offer) => offer.from === "0xabc" && offer.itemId === "").tokenId, null);
+});
+
+test("item and collection offers are read per item, best offer and per wallet", () => {
+  const store = new Map();
+  const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+  addOffer(storage, { collectionKey: "a", collectionName: "A", itemId: "a:1", tokenId: 1, priceEth: 0.4, from: "0xA", at: 1 });
+  addOffer(storage, { collectionKey: "a", collectionName: "A", priceEth: 0.9, from: "0xB", at: 2 });
+  addOffer(storage, { collectionKey: "b", collectionName: "B", priceEth: 9, from: "0xC", at: 3 });
+  const offers = loadOffers(storage);
+  const forItem = offersForItem(offers, "a:1", "a");
+  assert.equal(forItem.length, 2);
+  assert.equal(bestOffer(forItem).priceEth, 0.9);
+  assert.equal(bestOffer([]), null);
+  assert.deepEqual(offersBy(offers, "0xa").map((offer) => offer.priceEth), [0.4]);
+  assert.deepEqual(offersBy(offers, "0xmissing"), []);
+  assert.equal(asMarketOffer(forItem[0]).source, "local");
+});
+
+test("the local offer book is capped to the most recent offers", () => {
+  const store = new Map();
+  const storage = { getItem: (key) => store.get(key) ?? null, setItem: (key, value) => store.set(key, value) };
+  let last;
+  for (let i = 0; i < MAX_LOCAL_OFFERS + 5; i += 1) {
+    last = addOffer(storage, { collectionKey: "a", collectionName: "A", itemId: "a:" + i, tokenId: i, priceEth: 1, from: "0xabc", at: i });
+  }
+  assert.equal(last.length, MAX_LOCAL_OFFERS);
+  assert.equal(loadOffers(storage).length, MAX_LOCAL_OFFERS);
+  assert.equal(loadOffers(storage)[0].itemId, "a:5");
 });

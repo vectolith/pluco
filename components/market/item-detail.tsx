@@ -8,7 +8,8 @@ import { ArrowUpRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
 import { ethLabel, formatEth, shortAddress } from "@/lib/market/format";
 import { traitShare } from "@/lib/market/rarity";
-import { MarketItem } from "@/lib/market/types";
+import { MarketItem, Offer } from "@/lib/market/types";
+import { addOffer, asMarketOffer, loadOffers } from "@/lib/market/offers";
 import { ActivityTable } from "./activity-table";
 import { PriceSpark } from "./price-chart";
 import { useWallet } from "@/components/wallet-provider";
@@ -45,6 +46,11 @@ export function ItemDetail() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
+  const [localOffers, setLocalOffers] = useState<Offer[]>([]);
+
+  useEffect(() => {
+    setLocalOffers(loadOffers(typeof window === "undefined" ? null : window.localStorage).map(asMarketOffer));
+  }, []);
 
   const item = useMemo(() => catalog?.items.find((row) => row.id === id) ?? null, [catalog, id]);
   const siblings = useMemo(
@@ -59,13 +65,18 @@ export function ItemDetail() {
         () => (catalog && item ? catalog.activity.filter((event) => event.itemId === item.id) : []),
         [catalog, item]
       );
-      const offers = useMemo(
-        () =>
-          (catalog?.offers ?? []).filter(
-            (offer) => item && (offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey))
-          ),
-        [catalog, item]
-      );
+          const offers = useMemo(
+            () =>
+              item
+                ? [
+                    ...(catalog?.offers ?? []).filter(
+                      (offer) => offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey)
+                    ),
+                    ...localOffers.filter((offer) => offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey)),
+                  ]
+                : [],
+            [catalog, item, localOffers]
+          );
       const topOffer = useMemo(
         () => (offers.length ? offers.reduce((best, offer) => (offer.priceEth > best.priceEth ? offer : best)) : null),
         [offers]
@@ -73,23 +84,34 @@ export function ItemDetail() {
       const [offerValue, setOfferValue] = useState("");
       const [offerStatus, setOfferStatus] = useState("");
 
-      function submitOffer(event: React.FormEvent) {
-        event.preventDefault();
-        const value = Number(offerValue);
-        if (!Number.isFinite(value) || value <= 0) {
-          setOfferStatus("Enter an offer in ETH first.");
-          return;
-        }
-        try {
-          const raw = localStorage.getItem("pluco.offers");
-          const list: { id: string; priceEth: number; at: number }[] = raw ? JSON.parse(raw) : [];
-          list.push({ id, priceEth: Number(value.toFixed(4)), at: Date.now() });
-          localStorage.setItem("pluco.offers", JSON.stringify(list));
-          setOfferStatus("Offer saved at " + value + " ETH. Onchain bids need the V2 offer book, which is not deployed yet.");
-        } catch {
-          setOfferStatus("Could not save the offer in this browser.");
-        }
-      }
+          function submitOffer(event: React.FormEvent) {
+            event.preventDefault();
+            if (!item) return;
+            const value = Number(offerValue);
+            if (!Number.isFinite(value) || value <= 0) {
+              setOfferStatus("Enter an offer in ETH first.");
+              return;
+            }
+            if (!account) {
+              setOfferStatus("Connect your wallet to make an offer.");
+              return;
+            }
+            const next = addOffer(typeof window === "undefined" ? null : window.localStorage, {
+              itemId: item.id,
+              collectionKey: item.collectionKey,
+              collectionName: item.collectionName,
+              tokenId: item.tokenId,
+              priceEth: value,
+              from: account,
+            });
+            if (!next) {
+              setOfferStatus("Enter an offer in ETH first.");
+              return;
+            }
+            setLocalOffers(next.map(asMarketOffer));
+            setOfferValue("");
+            setOfferStatus("Offer saved at " + value + " ETH from " + shortAddress(account) + ". Onchain bids need the V2 offer book, which is not deployed yet.");
+          }
 
   useEffect(() => { setNotice(""); }, [id]);
 
@@ -275,9 +297,10 @@ export function ItemDetail() {
                     {[...offers].sort((a, b) => b.priceEth - a.priceEth).slice(0, 4).map((offer) => (
                       <li key={offer.id} className="flex items-center justify-between gap-2 py-1.5">
                         <span className="num text-paper">{formatEth(offer.priceEth)} ETH</span>
-                        <span className="truncate text-faint">
-                          {offer.itemId === "" ? "collection offer" : "token offer"} · {shortAddress(offer.from)}
-                        </span>
+                            <span className="truncate text-faint">
+                              {offer.itemId === "" ? "collection offer" : "token offer"} · {offer.from ? shortAddress(offer.from) : "—"}
+                              {offer.source === "local" ? " · yours" : ""}
+                            </span>
                       </li>
                     ))}
                   </ul>
