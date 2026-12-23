@@ -144,6 +144,7 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       name: meta.name ?? (registered?.name || listing.collectionName) + " #" + listing.tokenId,
       image: meta.image,
       priceEth: price,
+      priceWei: listing.priceWei,
       listingId: listing.listingId,
       seller: listing.seller,
       traits: meta.traits,

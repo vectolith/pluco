@@ -90,6 +90,7 @@ export function demoItems(): MarketItem[] {
         name: collection.name + " #" + tokenId,
         image: null,
         priceEth: price,
+        priceWei: null,
         listingId: null,
         seller: listed ? "0x" + hash(collection.slug + tokenId).toString(16).padStart(8, "0") + "demo" : null,
         traits,

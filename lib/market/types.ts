@@ -20,8 +20,10 @@ export type MarketItem = {
   tokenId: number;
   name: string;
   image: string | null;
-  /** Cheapest active listing for this token, in ETH. Null when unlisted. */
+  /** Cheapest active listing for display, in ETH. Null when unlisted. */
   priceEth: number | null;
+  /** Exact onchain listing amount in wei. Null for demo inventory or unlisted tokens. */
+  priceWei: string | null;
   listingId: number | null;
   seller: string | null;
   traits: Trait[];

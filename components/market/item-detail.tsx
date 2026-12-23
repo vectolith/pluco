@@ -116,7 +116,7 @@ export function ItemDetail() {
   useEffect(() => { setNotice(""); }, [id]);
 
   async function buy() {
-    if (!item || item.listingId === null || item.priceEth === null) return;
+    if (!item || item.listingId === null || item.priceWei === null) return;
     if (!provider || !account) { setNotice("Connect a wallet to buy this piece."); return; }
     setBusy(true);
     setNotice("");
@@ -136,7 +136,7 @@ export function ItemDetail() {
         from: account,
         to: config.marketplace,
         data,
-        value: "0x" + BigInt(Math.round(item.priceEth * 1e18)).toString(16),
+        value: "0x" + BigInt(item.priceWei).toString(16),
       };
       await provider.request({ method: "eth_call", params: [tx, "latest"] });
       const sent = await signer.sendTransaction(tx);
