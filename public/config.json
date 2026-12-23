@@ -4,5 +4,6 @@
   "registry": "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff",
   "marketplace": "0x0bbdc74bd7144a32f29196753fd7727995df8e3c",
   "reownProjectId": "399fb0ee03b4e2afa8d1682f56a11788",
-  "creatorAttestationDeploymentBlock": null
+  "creatorAttestationDeploymentBlock": null,
+  "marketplaceDeploymentTx": "0x033edeeb4b1ccd930b2518a8da3eae020e7b016aa0d159b86aa1d0fa8ef0c28a"
 }

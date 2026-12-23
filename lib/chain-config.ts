@@ -4,6 +4,7 @@ export type ChainConfig = {
   originals: string;
   registry: string;
   marketplace: string;
+  marketplaceDeploymentTx?: string;
   creatorAttestation?: string;
   creatorAttestationDeploymentBlock?: number;
 };
@@ -34,6 +35,7 @@ const FALLBACK: ChainConfig = {
   originals: process.env.NEXT_PUBLIC_VECTOLITH_ART_CONTRACT || "0x1f49c091da217f73493a5b517f490865dbabe15d",
   registry: process.env.NEXT_PUBLIC_VECTOLITH_REGISTRY || "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff",
   marketplace: process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE || "0x0bbdc74bd7144a32f29196753fd7727995df8e3c",
+  marketplaceDeploymentTx: process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE_DEPLOYMENT_TX || undefined,
   creatorAttestation: process.env.NEXT_PUBLIC_VECTOLITH_CREATOR_ATTESTATION || undefined,
 };
 
@@ -55,6 +57,7 @@ export function loadChainConfig(): Promise<ChainConfig> {
         originals: isAddress(file.originals) ? file.originals! : FALLBACK.originals,
         registry: isAddress(file.registry) ? file.registry! : FALLBACK.registry,
         marketplace: isAddress(file.marketplace) ? file.marketplace! : FALLBACK.marketplace,
+        marketplaceDeploymentTx: typeof file.marketplaceDeploymentTx === "string" && /^0x[0-9a-fA-F]{64}$/.test(file.marketplaceDeploymentTx) ? file.marketplaceDeploymentTx : FALLBACK.marketplaceDeploymentTx,
         creatorAttestationDeploymentBlock: Number.isSafeInteger(file.creatorAttestationDeploymentBlock) && Number(file.creatorAttestationDeploymentBlock) >= 0 ? Number(file.creatorAttestationDeploymentBlock) : undefined,
         creatorAttestation: isAddress(file.creatorAttestation)
           ? file.creatorAttestation!

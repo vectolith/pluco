@@ -63,7 +63,7 @@ export type ActivityEvent = {
   kind: "list" | "sale" | "mint" | "cancel" | "offer";
   itemId: string;
   collectionName: string;
-  tokenId: number;
+  tokenId: number | string;
   priceEth: number | null;
   from: string | null;
   to: string | null;

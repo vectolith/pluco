@@ -8,6 +8,7 @@ import { cn } from "@/lib/cn";
 
 const KIND_LABEL: Record<ActivityEvent["kind"], string> = {
   list: "List",
+  update: "Price update",
   sale: "Sale",
   mint: "Mint",
   cancel: "Cancel",

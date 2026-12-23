@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ActivityView } from "@/components/market/activity-view";
 
-export const metadata: Metadata = { title: "Activity", description: "Every listing and sale event on PLUCO Network." };
+export const metadata: Metadata = { title: "Activity", description: "Onchain listing, price-update, delisting and sale events from the deployed Base marketplace." };
 
 export default function ActivityPage() {
   return (

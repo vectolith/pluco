@@ -14,3 +14,8 @@ Creator authorizations bind an evidence-document URI as an EIP-712 string field.
 Any wallet may publish one public dispute notice per claim using `reportClaim`. The notice contains a reason digest and an evidence URI. It does not deactivate the claim, adjudicate the allegation, or imply that PLUCO has reviewed it. Reports are immutable public allegations and the reporter pays the transaction fee. The product must label them as community-submitted reports, not findings.
 
 The contract remains an undeployed proposal. No address or deployment block is configured. Public history must remain unavailable until an independently reviewed deployment and its actual deployment block are supplied.
+
+
+## Live marketplace activity
+
+The activity feed verifies the deployed V1 marketplace creation transaction against the configured marketplace address, derives the deployment block from its mined receipt, and reads actual `Listed`, `PriceUpdated`, `Delisted`, and `Sold` event logs from Base in bounded 2,000-block windows. It resolves collection names from the collection contracts and timestamps from the mined blocks. It does not infer historical sales from currently active listings. The deployment transaction hash is copied from the checked-in Base deployment manifest; no block number is guessed.
