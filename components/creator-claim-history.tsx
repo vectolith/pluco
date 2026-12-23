@@ -295,7 +295,7 @@ export function CreatorClaimHistory() {
             </dl>
             <a href={externalURI(claim.evidenceURI)} target="_blank" rel="noreferrer" className="mt-4 inline-block break-all text-xs underline underline-offset-4">Open creator evidence document</a>
             <p className="mt-3 text-[11px] leading-5 text-faint">A wallet signature records authorization of a claim. It does not independently verify identity, authorship or copyright.</p>
-            <ReportForm claimId={claim.id} contractAddress={configuration.address} onSubmitted={() => setRefresh((value) => value + 1)} />
+            <ReportForm claimId={claim.id} contractAddress={configuration.address!} onSubmitted={() => setRefresh((value) => value + 1)} />
           </article>
         ))}
         {reports.map((report) => (
@@ -314,7 +314,7 @@ export function CreatorClaimHistory() {
           <button type="button" disabled={olderLoading} onClick={() => void loadOlder()} className="border border-line px-4 py-3 text-xs disabled:opacity-50">{olderLoading ? "Loading older records…" : "Load older onchain records"}</button>
         </div>
       ) : null}
-      <p className="mt-5 text-[11px] leading-5 text-faint">This view reads the configured contract's event logs directly from Base RPC in bounded 2,000-block windows. Reports are allegations, not moderation decisions or verified findings.</p>
+      <p className="mt-5 text-[11px] leading-5 text-faint">This view reads the configured contract&apos;s event logs directly from Base RPC in bounded 2,000-block windows. Reports are allegations, not moderation decisions or verified findings.</p>
     </section>
   );
 }
