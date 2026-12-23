@@ -8,7 +8,7 @@ import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
 
 const ABI = [
   "function nonces(address creator) view returns (uint256)",
-  "function attest((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint256 nonce,uint64 deadline,uint64 validUntil) authorization,bytes signature) returns (bytes32)",
+  "function attest((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint256 nonce,uint64 deadline,uint64 validUntil) authorization,bytes signature) returns (bytes32)",
   "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce)",
 ];
 
@@ -20,6 +20,7 @@ const TYPES = {
     { name: "creator", type: "address" },
     { name: "statementHash", type: "bytes32" },
     { name: "contentHash", type: "bytes32" },
+    { name: "evidenceURI", type: "string" },
     { name: "nonce", type: "uint256" },
     { name: "deadline", type: "uint64" },
     { name: "validUntil", type: "uint64" },
@@ -34,6 +35,7 @@ export function CreatorClaimForm() {
   const [tokenId, setTokenId] = useState("");
   const [statement, setStatement] = useState("");
   const [contentHash, setContentHash] = useState("");
+  const [evidenceURI, setEvidenceURI] = useState("");
   const [validDays, setValidDays] = useState("0");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -47,6 +49,7 @@ export function CreatorClaimForm() {
       setMessage("Enter a valid collection contract address."); return;
     }
     if (!statement.trim()) { setMessage("Describe the authorship claim."); return; }
+    if (!/^(https:\/\/|ipfs:\/\/|ar:\/\/)[^\\s]{1,504}$/.test(evidenceURI)) { setMessage("Provide an HTTPS, IPFS or Arweave evidence URI (maximum 512 characters)."); return; }
     if (contentHash && !/^0x[0-9a-fA-F]{64}$/.test(contentHash)) {
       setMessage("Content hash must be a 32-byte hex value."); return;
     }
@@ -75,6 +78,7 @@ export function CreatorClaimForm() {
         creator,
         statementHash: keccak256(toUtf8Bytes(statement.trim())),
         contentHash: contentHash || ZeroHash,
+        evidenceURI,
         nonce,
         deadline: BigInt(now + 15 * 60),
         validUntil: days === 0 ? BigInt(0) : BigInt(now + days * 86400),
@@ -101,7 +105,7 @@ export function CreatorClaimForm() {
         <p className="eyebrow">Creator attestation</p>
         <h2 className="mt-3 text-2xl font-semibold">Make an authorship claim.</h2>
         <p className="mt-3 text-sm leading-6 text-body">
-          Your wallet signs a scoped statement. A collection-wide claim applies to the collection; entering a token ID limits it to that existing ERC-721 token. A signature proves wallet authorization, not legal identity, copyright ownership or that the claim is true.
+          Your wallet signs a scoped statement and an evidence-document URI. A collection-wide claim applies to the collection; entering a token ID limits it to that existing ERC-721 token. A signature proves wallet authorization, not legal identity, copyright ownership or that the claim is true.
         </p>
       </div>
 
@@ -124,6 +128,10 @@ export function CreatorClaimForm() {
           <span>Authorship statement</span>
           <textarea value={statement} onChange={(event) => setStatement(event.target.value)} rows={4} maxLength={2000} placeholder="I created the artwork in this collection…" className="resize-y border border-line bg-[#0b0b0b] px-4 py-3 text-sm leading-6 outline-none focus:border-line-strong" />
           <span className="text-right text-[11px] text-faint">{statement.length}/2000</span>
+        </label>
+        <label className="grid gap-2 text-sm sm:col-span-2">
+          <span>Evidence document URI <span className="text-faint">(required: HTTPS, IPFS or Arweave)</span></span>
+          <input value={evidenceURI} onChange={(event) => setEvidenceURI(event.target.value)} placeholder="ipfs://… or https://…" spellCheck={false} maxLength={512} className="min-w-0 border border-line bg-[#0b0b0b] px-4 py-3 font-mono text-xs outline-none focus:border-line-strong" />
         </label>
         <label className="grid gap-2 text-sm sm:col-span-2">
           <span>Artwork content hash <span className="text-faint">(optional SHA-256 / bytes32)</span></span>

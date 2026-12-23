@@ -5,3 +5,12 @@
 The consumer route `/claims` provides a real wallet-connected submission flow for the deployed attestation ABI. It constructs the EIP-712 payload using the connected Base account, reads the creator nonce from the configured contract, signs the exact typed payload, submits `attest`, waits for a successful receipt, and links to the Base transaction. It supports collection-wide claims and token-scoped claims, optional content digests and optional expiry.
 
 The route deliberately reports the feature as unavailable until `NEXT_PUBLIC_VECTOLITH_CREATOR_ATTESTATION` or `creatorAttestation` in runtime `/config.json` contains a valid address. No address is invented and no V2 contract is deployed by this change. The contract must be independently reviewed and deployed before consumers can submit claims. The flow does not yet provide an indexed public claims history or independent evidence review; those remain separate release gates.
+
+
+## Evidence references and public dispute notices
+
+Creator authorizations bind an evidence-document URI as an EIP-712 string field. The contract accepts HTTPS, IPFS, or Arweave URI schemes, rejects whitespace/control characters, and caps the URI at 512 bytes. The URI should resolve to a public evidence document containing the exact authorship statement; the statement hash in the signed authorization can be checked against that text. A URI is a pointer, not a guarantee that its contents will remain available or are truthful.
+
+Any wallet may publish one public dispute notice per claim using `reportClaim`. The notice contains a reason digest and an evidence URI. It does not deactivate the claim, adjudicate the allegation, or imply that PLUCO has reviewed it. Reports are immutable public allegations and the reporter pays the transaction fee. The product must label them as community-submitted reports, not findings.
+
+The contract remains an undeployed proposal. No address or deployment block is configured. Public history must remain unavailable until an independently reviewed deployment and its actual deployment block are supplied.

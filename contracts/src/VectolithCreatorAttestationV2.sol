@@ -18,7 +18,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
     uint256 public constant COLLECTION_WIDE = type(uint256).max;
 
     bytes32 private constant CLAIM_TYPEHASH = keccak256(
-        "CreatorClaim(address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint256 nonce,uint64 deadline,uint64 validUntil)"
+        "CreatorClaim(address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint256 nonce,uint64 deadline,uint64 validUntil)"
     );
 
     struct ClaimAuthorization {
@@ -27,6 +27,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         address creator;
         bytes32 statementHash;
         bytes32 contentHash;
+        string evidenceURI;
         uint256 nonce;
         uint64 deadline;
         uint64 validUntil;
@@ -38,6 +39,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         address creator;
         bytes32 statementHash;
         bytes32 contentHash;
+        string evidenceURI;
         uint64 createdAt;
         uint64 validUntil;
         bool revoked;
@@ -45,6 +47,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
 
     mapping(address creator => uint256 nonce) public nonces;
     mapping(bytes32 claimId => Claim claim) private _claims;
+    mapping(bytes32 claimId => mapping(address reporter => bool reported)) public hasReported;
 
     event CreatorClaimed(
         bytes32 indexed claimId,
@@ -54,15 +57,20 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         bytes32 statementHash,
         bytes32 contentHash,
         uint64 validUntil,
-        uint256 nonce
+        uint256 nonce,
+        string evidenceURI
     );
     event CreatorClaimRevoked(bytes32 indexed claimId, address indexed creator);
+    event CreatorClaimReported(bytes32 indexed claimId, address indexed reporter, bytes32 reasonHash, string evidenceURI, uint64 reportedAt);
 
     error ZeroAddress();
     error NotContract();
     error NotERC721();
     error TokenNotFound();
     error EmptyStatement();
+    error InvalidEvidenceURI();
+    error InvalidReport();
+    error AlreadyReported();
     error InvalidNonce(uint256 expected, uint256 provided);
     error SignatureExpired();
     error ClaimExpired();
@@ -90,6 +98,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
             revert TokenNotFound();
         }
         if (authorization.statementHash == bytes32(0)) revert EmptyStatement();
+        if (!_validEvidenceURI(authorization.evidenceURI)) revert InvalidEvidenceURI();
         if (authorization.nonce != nonces[authorization.creator]) {
             revert InvalidNonce(nonces[authorization.creator], authorization.nonce);
         }
@@ -111,6 +120,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
             creator: authorization.creator,
             statementHash: authorization.statementHash,
             contentHash: authorization.contentHash,
+            evidenceURI: authorization.evidenceURI,
             createdAt: uint64(block.timestamp),
             validUntil: authorization.validUntil,
             revoked: false
@@ -124,8 +134,20 @@ contract VectolithCreatorAttestationV2 is EIP712 {
             authorization.statementHash,
             authorization.contentHash,
             authorization.validUntil,
-            authorization.nonce
+            authorization.nonce,
+            authorization.evidenceURI
         );
+    }
+
+    /// @notice Publish a paid-by-reporter, public dispute notice against an existing claim.
+    /// @dev A report is an allegation, not a finding. It never changes claim activity.
+    function reportClaim(bytes32 id, bytes32 reasonHash, string calldata evidenceURI) external {
+        if (_claims[id].createdAt == 0 || reasonHash == bytes32(0) || !_validEvidenceURI(evidenceURI)) {
+            revert InvalidReport();
+        }
+        if (hasReported[id][msg.sender]) revert AlreadyReported();
+        hasReported[id][msg.sender] = true;
+        emit CreatorClaimReported(id, msg.sender, reasonHash, evidenceURI, uint64(block.timestamp));
     }
 
     /// @notice Revoke the caller's own claim. No collection controller or admin can do this.
@@ -158,6 +180,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
                     authorization.creator,
                     authorization.statementHash,
                     authorization.contentHash,
+                    keccak256(bytes(authorization.evidenceURI)),
                     authorization.nonce,
                     authorization.deadline,
                     authorization.validUntil
@@ -183,6 +206,27 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         return claim.createdAt != 0
             && !claim.revoked
             && (claim.validUntil == 0 || block.timestamp < claim.validUntil);
+    }
+
+    function _validEvidenceURI(string calldata uri) private pure returns (bool) {
+        bytes memory value = bytes(uri);
+        if (value.length < 8 || value.length > 512) return false;
+        bool supported = _startsWith(value, bytes("https://"))
+            || _startsWith(value, bytes("ipfs://"))
+            || _startsWith(value, bytes("ar://"));
+        if (!supported) return false;
+        for (uint256 i; i < value.length; ++i) {
+            if (uint8(value[i]) <= 0x20 || uint8(value[i]) == 0x7f) return false;
+        }
+        return true;
+    }
+
+    function _startsWith(bytes memory value, bytes memory prefix) private pure returns (bool) {
+        if (value.length < prefix.length) return false;
+        for (uint256 i; i < prefix.length; ++i) {
+            if (value[i] != prefix[i]) return false;
+        }
+        return true;
     }
 
     function _supportsERC721(address collection) private view returns (bool) {

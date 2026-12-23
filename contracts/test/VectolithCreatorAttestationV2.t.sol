@@ -64,6 +64,7 @@ contract VectolithCreatorAttestationV2Test is Test {
             creator: signer,
             statementHash: statement,
             contentHash: content,
+            evidenceURI: "https://evidence.example/creator-claim.json",
             nonce: nonce,
             deadline: uint64(block.timestamp + 1 days),
             validUntil: validUntil
@@ -92,6 +93,7 @@ contract VectolithCreatorAttestationV2Test is Test {
         assertEq(stored.creator, creator);
         assertEq(stored.statementHash, statement);
         assertEq(stored.contentHash, content);
+        assertEq(stored.evidenceURI, "https://evidence.example/creator-claim.json");
         assertEq(stored.validUntil, 0);
         assertFalse(stored.revoked);
         assertTrue(attestation.isActive(address(collection), 7, creator));
@@ -229,6 +231,49 @@ contract VectolithCreatorAttestationV2Test is Test {
             _authorization(address(0), 0, 0);
         vm.expectRevert(VectolithCreatorAttestationV2.ZeroAddress.selector);
         attestation.attest(auth, bytes(""));
+    }
+
+    function test_EvidenceURIIsBoundToCreatorSignature() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
+        bytes memory signature = _sign(auth, creatorKey);
+        auth.evidenceURI = "ipfs://bafybeigdyrzt";
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidSignature.selector);
+        attestation.attest(auth, signature);
+    }
+
+    function test_RejectsUnsupportedEvidenceURI() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
+        auth.evidenceURI = "javascript:alert(1)";
+        bytes memory signature = _sign(auth, creatorKey);
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
+        attestation.attest(auth, signature);
+    }
+
+    function test_RejectsEvidenceURIWithWhitespace() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
+        auth.evidenceURI = "https://example.com/private evidence.json";
+        bytes memory signature = _sign(auth, creatorKey);
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
+        attestation.attest(auth, signature);
+    }
+
+    function test_ReportIsRecordedButDoesNotDeactivateClaim() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
+        bytes32 id = attestation.attest(auth, _sign(auth, creatorKey));
+        vm.prank(relayer);
+        attestation.reportClaim(id, keccak256("possible impersonation"), "https://evidence.example/report.json");
+        assertTrue(attestation.hasReported(id, relayer));
+        assertTrue(attestation.isActive(address(collection), 7, creator));
+    }
+
+    function test_ReporterCannotSubmitDuplicateReportForClaim() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
+        bytes32 id = attestation.attest(auth, _sign(auth, creatorKey));
+        vm.startPrank(relayer);
+        attestation.reportClaim(id, keccak256("possible impersonation"), "https://evidence.example/report.json");
+        vm.expectRevert(VectolithCreatorAttestationV2.AlreadyReported.selector);
+        attestation.reportClaim(id, keccak256("second report"), "https://evidence.example/second.json");
+        vm.stopPrank();
     }
 
     function test_RejectsEmptyStatementHash() public {

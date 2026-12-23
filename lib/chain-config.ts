@@ -5,6 +5,7 @@ export type ChainConfig = {
   registry: string;
   marketplace: string;
   creatorAttestation?: string;
+  creatorAttestationDeploymentBlock?: number;
 };
 
 export const BASE_MAINNET = 8453;
@@ -54,6 +55,7 @@ export function loadChainConfig(): Promise<ChainConfig> {
         originals: isAddress(file.originals) ? file.originals! : FALLBACK.originals,
         registry: isAddress(file.registry) ? file.registry! : FALLBACK.registry,
         marketplace: isAddress(file.marketplace) ? file.marketplace! : FALLBACK.marketplace,
+        creatorAttestationDeploymentBlock: Number.isSafeInteger(file.creatorAttestationDeploymentBlock) && Number(file.creatorAttestationDeploymentBlock) >= 0 ? Number(file.creatorAttestationDeploymentBlock) : undefined,
         creatorAttestation: isAddress(file.creatorAttestation)
           ? file.creatorAttestation!
           : FALLBACK.creatorAttestation && isAddress(FALLBACK.creatorAttestation) ? FALLBACK.creatorAttestation : undefined,
