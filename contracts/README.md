@@ -73,3 +73,26 @@ The Base V1 contracts are deployed and immutable. Keep their source and manifest
 ## V2 successor proposals
 
 `src/VectolithMarketplaceV2.sol` and `src/VectolithOriginalsV2.sol` are separate, non-deployed successor contracts. Their 26 adversarial tests are included in the full `forge test` suite. The marketplace suite covers royalty/fee settlement boundaries, malformed or reverting EIP-2981 interfaces, ERC-165 failures, safe NFT delivery to contract buyers and zero-address controls. The originals suite covers pull-payment accounting, treasury failure behavior, zero-address controls, sale/price/wallet gates, provenance immutability and royalty compatibility. See [`docs/marketplace-v2-security-hardening.md`](../docs/marketplace-v2-security-hardening.md). These contracts do not alter V1 or authorize deployment/migration.
+
+
+## V2 verified collection directory
+
+`src/VectolithRegistryV2.sol` is a separately deployed successor proposal. Unlike V1,
+it requires a contract to expose both ERC-721 and ERC-721 Metadata interfaces and to
+return a valid, non-zero `owner()` controller. Registration is accepted only from
+that current controller. Ownerless collections are deliberately rejected rather than
+assigning an arbitrary registrant a misleading verified identity.
+
+The registry records the verified collection controller at registration time. This
+is evidence of collection-level administrative control, **not proof of authorship
+of every token or artwork**. Consumer surfaces must label this as a verified
+collection controller, not as an independently verified artist. The recorded
+controller remains the registry identity if the collection later transfers its
+`owner()`; re-registration is not supported. A future creator-attestation system
+would need a separate, explicit proof model.
+
+`VectolithMarketplaceV2.sol` now accepts `VectolithRegistryV2`, so V2 marketplace
+eligibility uses the stricter registry. The V1 registry, marketplace, collection,
+deployment manifest and their deployed Base addresses remain unchanged. V2 remains
+undeployed and must pass the full contract suite, deployment review, and explicit
+release approval before any deployment or migration.
