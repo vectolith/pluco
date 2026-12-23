@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
-import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
 import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 
 /// @title VectolithCreatorAttestationV2
@@ -12,6 +12,7 @@ import {IERC165} from "@openzeppelin/contracts/utils/introspection/IERC165.sol";
 ///      This contract is a non-deployed successor proposal and has no admin override.
 contract VectolithCreatorAttestationV2 is EIP712 {
     bytes4 private constant ERC721_INTERFACE_ID = 0x80ac58cd;
+    bytes4 private constant ERC1271_MAGIC_VALUE = 0x1626ba7e;
 
     /// @notice Use this token ID to scope a claim to the collection as a whole.
     uint256 public constant COLLECTION_WIDE = type(uint256).max;
@@ -60,6 +61,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
     error ZeroAddress();
     error NotContract();
     error NotERC721();
+    error TokenNotFound();
     error EmptyStatement();
     error InvalidNonce(uint256 expected, uint256 provided);
     error SignatureExpired();
@@ -74,6 +76,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
     /// @notice Submit a claim authorized by the creator's EIP-712 signature.
     /// @dev Anyone may relay a signed claim. Claims are keyed by collection, token ID,
     ///      and creator, so competing creator claims remain separately inspectable.
+    ///      Token-scoped claims require the token to exist at submission time.
     function attest(ClaimAuthorization calldata authorization, bytes calldata signature)
         external
         returns (bytes32 id)
@@ -83,6 +86,9 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         }
         if (authorization.collection.code.length == 0) revert NotContract();
         if (!_supportsERC721(authorization.collection)) revert NotERC721();
+        if (authorization.tokenId != COLLECTION_WIDE && !_tokenExists(authorization.collection, authorization.tokenId)) {
+            revert TokenNotFound();
+        }
         if (authorization.statementHash == bytes32(0)) revert EmptyStatement();
         if (authorization.nonce != nonces[authorization.creator]) {
             revert InvalidNonce(nonces[authorization.creator], authorization.nonce);
@@ -93,7 +99,9 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         }
 
         bytes32 digest = claimDigest(authorization);
-        if (ECDSA.recover(digest, signature) != authorization.creator) revert InvalidSignature();
+        if (!SignatureChecker.isValidSignatureNow(authorization.creator, digest, signature)) {
+            revert InvalidSignature();
+        }
 
         nonces[authorization.creator] = authorization.nonce + 1;
         id = claimId(authorization.collection, authorization.tokenId, authorization.creator);
@@ -187,5 +195,17 @@ contract VectolithCreatorAttestationV2 is EIP712 {
             supported := mload(add(result, 32))
         }
         return supported == 1;
+    }
+
+    function _tokenExists(address collection, uint256 tokenId) private view returns (bool) {
+        (bool ok, bytes memory result) = collection.staticcall(
+            abi.encodeWithSignature("ownerOf(uint256)", tokenId)
+        );
+        if (!ok || result.length != 32) return false;
+        uint256 ownerWord;
+        assembly {
+            ownerWord := mload(add(result, 32))
+        }
+        return ownerWord != 0 && ownerWord >> 160 == 0;
     }
 }
