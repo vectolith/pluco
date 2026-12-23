@@ -32,7 +32,7 @@ export const metadata: Metadata = {
     siteName: "PLUCO",
     title: "PLUCO | Discover, collect and sell art on Base",
     description:
-      "An open art market on Base. Anyone can register a collection, mint a piece or buy one.",
+      "Discover digital art, explore collections, and collect or sell artwork on Base.",
     url: "/",
     images: [
       {
@@ -47,7 +47,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "PLUCO | Mint, buy and sell art on Base",
     description:
-      "An open art market on Base. Anyone can register a collection, mint a piece or buy one.",
+      "Discover digital art, explore collections, and collect or sell artwork on Base.",
     images: ["/og/pluco.png"],
   },
   alternates: { canonical: "/" },
