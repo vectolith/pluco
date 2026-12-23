@@ -2,7 +2,7 @@
 pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
-import {VectolithRegistry} from "../src/VectolithRegistry.sol";
+import {VectolithRegistryV2} from "../src/VectolithRegistryV2V2.sol";
 import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
@@ -12,12 +12,12 @@ contract MarketplaceRegistryReplacementTest is Test {
     address internal buyer = makeAddr("buyer");
     address internal treasury = makeAddr("treasury");
     VectolithOriginals internal art;
-    VectolithRegistry internal registry;
+    VectolithRegistryV2 internal registry;
     VectolithMarketplaceV2 internal market;
     uint256 internal constant PRICE = 1 ether;
 
     function setUp() public {
-        registry = new VectolithRegistry(address(this));
+        registry = new VectolithRegistryV2(address(this));
         art = new VectolithOriginals("Art","ART",5,0,0,artist,artist,treasury,0);
         market = new VectolithMarketplaceV2(address(this),registry,treasury,250);
         vm.prank(artist); art.ownerMint(seller,"ipfs://item");
@@ -32,7 +32,7 @@ contract MarketplaceRegistryReplacementTest is Test {
 
     function test_ReplacementRegistryWithoutCollectionDisablesSale() public {
         uint256 id=_list();
-        VectolithRegistry replacement=new VectolithRegistry(address(this));
+        VectolithRegistryV2 replacement=new VectolithRegistryV2(address(this));
         market.setRegistry(replacement);
         vm.prank(buyer); vm.expectRevert(VectolithMarketplaceV2.NotRegistered.selector);
         market.buy{value:PRICE}(id);
@@ -41,7 +41,7 @@ contract MarketplaceRegistryReplacementTest is Test {
 
     function test_ReplacementRegistryRegistrationRestoresSale() public {
         uint256 id=_list();
-        VectolithRegistry replacement=new VectolithRegistry(address(this));
+        VectolithRegistryV2 replacement=new VectolithRegistryV2(address(this));
         vm.prank(artist); replacement.register(address(art),"Art","Art","");
         market.setRegistry(replacement);
         vm.prank(buyer); market.buy{value:PRICE}(id);
@@ -51,7 +51,7 @@ contract MarketplaceRegistryReplacementTest is Test {
 
     function test_InactiveCollectionInReplacementRegistryBlocksPurchase() public {
         uint256 id=_list();
-        VectolithRegistry replacement=new VectolithRegistry(address(this));
+        VectolithRegistryV2 replacement=new VectolithRegistryV2(address(this));
         vm.prank(artist); replacement.register(address(art),"Art","Art","");
         vm.prank(artist); replacement.setActive(address(art),false);
         market.setRegistry(replacement);
@@ -61,7 +61,7 @@ contract MarketplaceRegistryReplacementTest is Test {
 
     function test_ChangingRegistryBackRestoresOriginalRegistryEligibility() public {
         uint256 id=_list();
-        VectolithRegistry replacement=new VectolithRegistry(address(this));
+        VectolithRegistryV2 replacement=new VectolithRegistryV2(address(this));
         market.setRegistry(replacement);
         market.setRegistry(registry);
         vm.prank(buyer); market.buy{value:PRICE}(id);
