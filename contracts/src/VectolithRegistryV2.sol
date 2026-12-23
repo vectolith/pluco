@@ -11,14 +11,14 @@ interface ICollectionOwner {
 /// @title VectolithRegistryV2
 /// @notice Consumer-facing collection directory with explicit controller attribution.
 /// @dev V1 remains deployed and unchanged. V2 rejects ownerless collections because
-///      an arbitrary registrant cannot be presented as a verified creator/controller.
+///      an arbitrary registrant cannot be presented as a verified controller/controller.
 contract VectolithRegistryV2 is Ownable {
     bytes4 private constant ERC721_INTERFACE_ID = 0x80ac58cd;
     bytes4 private constant ERC721_METADATA_INTERFACE_ID = 0x5b5e139f;
 
     struct Collection {
         address collection;
-        address creator;
+        address controller;
         string name;
         string category;
         string metadataURI;
@@ -28,9 +28,9 @@ contract VectolithRegistryV2 is Ownable {
 
     mapping(address => Collection) private _collections;
     address[] private _all;
-    mapping(address => address[]) private _byCreator;
+    mapping(address => address[]) private _byController;
 
-    event CollectionRegistered(address indexed collection, address indexed creator, string name, string category);
+    event CollectionRegistered(address indexed collection, address indexed controller, string name, string category);
     event CollectionStatusChanged(address indexed collection, bool active);
     event CollectionMetadataUpdated(address indexed collection, string metadataURI);
 
@@ -47,7 +47,7 @@ contract VectolithRegistryV2 is Ownable {
     constructor(address owner_) Ownable(owner_) {}
 
     /// @notice Register a collection only when the caller is its current owner().
-    /// @dev The recorded creator is the verified collection controller at registration.
+    /// @dev The recorded controller is the verified collection controller at registration.
     ///      It is not a claim of authorship of every token in the collection.
     function register(
         address collection,
@@ -78,7 +78,7 @@ contract VectolithRegistryV2 is Ownable {
 
         _collections[collection] = Collection({
             collection: collection,
-            creator: controller,
+            controller: controller,
             name: name,
             category: category,
             metadataURI: metadataURI,
@@ -86,7 +86,7 @@ contract VectolithRegistryV2 is Ownable {
             active: true
         });
         _all.push(collection);
-        _byCreator[controller].push(collection);
+        _byController[controller].push(collection);
 
         emit CollectionRegistered(collection, controller, name, category);
         return true;
@@ -95,7 +95,7 @@ contract VectolithRegistryV2 is Ownable {
     function setActive(address collection, bool active) external {
         Collection storage item = _collections[collection];
         if (item.collection == address(0)) revert NotFound(collection);
-        if (item.creator != msg.sender && owner() != msg.sender) revert CollectionControllerOnly();
+        if (item.controller != msg.sender && owner() != msg.sender) revert CollectionControllerOnly();
         item.active = active;
         emit CollectionStatusChanged(collection, active);
     }
@@ -103,7 +103,7 @@ contract VectolithRegistryV2 is Ownable {
     function setMetadataURI(address collection, string calldata metadataURI) external {
         Collection storage item = _collections[collection];
         if (item.collection == address(0)) revert NotFound(collection);
-        if (item.creator != msg.sender) revert CollectionControllerOnly();
+        if (item.controller != msg.sender) revert CollectionControllerOnly();
         item.metadataURI = metadataURI;
         emit CollectionMetadataUpdated(collection, metadataURI);
     }
@@ -120,16 +120,16 @@ contract VectolithRegistryV2 is Ownable {
         return _collections[collection].collection != address(0) && _collections[collection].active;
     }
 
-    function creatorOf(address collection) external view returns (address) {
-        return _collections[collection].creator;
+    function controllerOf(address collection) external view returns (address) {
+        return _collections[collection].controller;
     }
 
     function collectionCount() external view returns (uint256) {
         return _all.length;
     }
 
-    function collectionsByCreator(address creator) external view returns (address[] memory) {
-        return _byCreator[creator];
+    function collectionsByController(address controller) external view returns (address[] memory) {
+        return _byController[controller];
     }
 
     /// @notice Paged read, newest first. Bounds avoid offset + limit overflow.
