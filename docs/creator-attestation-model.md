@@ -32,3 +32,8 @@ Item detail reads the current ERC-721 owner using `ownerOf`. For VECTOLITH Origi
 
 
 Report evidence documents follow the same public-document constraints. Plain text must equal the submitted report reason after trimming; JSON documents must include a string `reason` field with that exact text. The browser verifies this before asking the wallet to submit the report transaction. This prevents a mismatched pointer from being submitted through the official UI, but does not establish that an allegation is true.
+
+
+### Versioned claim identifiers
+
+Each signed claim receives a unique identifier derived from its collection, token scope, creator wallet and creator nonce. Reattesting after revocation creates a new claim record instead of overwriting the earlier one. Reports reference the exact versioned claim ID, so a later claim cannot silently replace the subject of an earlier report. The three-argument `claimId` view returns the latest version for a tuple; `getClaimById` retrieves a specific immutable version.

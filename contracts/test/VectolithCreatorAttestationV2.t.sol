@@ -183,6 +183,7 @@ contract VectolithCreatorAttestationV2Test is Test {
             _authorization(creator, 0, 0);
         attestation.attest(auth, _sign(auth, creatorKey));
         vm.prank(creator);
+        vm.prank(creator);
         attestation.revoke(address(collection), 7);
         assertFalse(attestation.isActive(address(collection), 7, creator));
         assertTrue(attestation.getClaim(address(collection), 7, creator).revoked);

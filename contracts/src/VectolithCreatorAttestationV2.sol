@@ -47,6 +47,7 @@ contract VectolithCreatorAttestationV2 is EIP712 {
 
     mapping(address creator => uint256 nonce) public nonces;
     mapping(bytes32 claimId => Claim claim) private _claims;
+    mapping(bytes32 claimKey => bytes32 latestId) private _latestClaimIds;
     mapping(bytes32 claimId => mapping(address reporter => bool reported)) public hasReported;
 
     event CreatorClaimed(
@@ -113,7 +114,8 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         }
 
         nonces[authorization.creator] = authorization.nonce + 1;
-        id = claimId(authorization.collection, authorization.tokenId, authorization.creator);
+        id = claimId(authorization.collection, authorization.tokenId, authorization.creator, authorization.nonce);
+        _latestClaimIds[keccak256(abi.encode(authorization.collection, authorization.tokenId, authorization.creator))] = id;
         _claims[id] = Claim({
             collection: authorization.collection,
             tokenId: authorization.tokenId,
@@ -161,12 +163,22 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         emit CreatorClaimRevoked(id, msg.sender);
     }
 
+    /// @notice Returns the latest claim ID for a collection/token/creator tuple.
     function claimId(address collection, uint256 tokenId, address creator)
+        public
+        view
+        returns (bytes32)
+    {
+        return _latestClaimIds[keccak256(abi.encode(collection, tokenId, creator))];
+    }
+
+    /// @notice Returns a unique claim ID for a specific creator nonce/version.
+    function claimId(address collection, uint256 tokenId, address creator, uint256 nonce)
         public
         pure
         returns (bytes32)
     {
-        return keccak256(abi.encode(collection, tokenId, creator));
+        return keccak256(abi.encode(collection, tokenId, creator, nonce));
     }
 
     /// @notice Digest helper for wallets preparing a creator authorization.
