@@ -82,8 +82,9 @@ contract VectolithCreatorAttestationV2Test is Test {
     function test_RejectsSignatureFromDifferentWallet() public {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
+        bytes memory signature = _sign(auth, otherCreatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.InvalidSignature.selector);
-        attestation.attest(auth, _sign(auth, otherCreatorKey));
+        attestation.attest(auth, signature);
     }
 
     function test_RejectsReplayedNonce() public {
@@ -102,8 +103,9 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
         auth.deadline = 999;
+        bytes memory signature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.SignatureExpired.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, signature);
     }
 
     function test_ExpiredClaimIsNotActive() public {
@@ -120,8 +122,9 @@ contract VectolithCreatorAttestationV2Test is Test {
         vm.warp(1_000);
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 999);
+        bytes memory signature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.ClaimExpired.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, signature);
     }
 
     function test_CreatorCanRevokeOwnClaim() public {
@@ -172,8 +175,9 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
         auth.collection = address(wrong);
+        bytes memory signature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.NotERC721.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, signature);
     }
 
     function test_RejectsZeroCreator() public {
@@ -187,7 +191,8 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
         auth.statementHash = bytes32(0);
+        bytes memory signature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.EmptyStatement.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, signature);
     }
 }
