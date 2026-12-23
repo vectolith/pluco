@@ -167,7 +167,7 @@ contract VectolithMarketplaceV2Test is Test {
 
     function test_RevertWhen_RegistrySetterUsesZeroAddress() public {
         vm.expectRevert(VectolithMarketplaceV2.ZeroAddress.selector);
-        market.setRegistry(VectolithRegistry(address(0)));
+        market.setRegistry(VectolithRegistryV2(address(0)));
     }
 
     function test_RevertWhen_TreasurySetterUsesZeroAddress() public {
