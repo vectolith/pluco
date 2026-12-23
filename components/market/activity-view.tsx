@@ -50,7 +50,7 @@ export function ActivityView() {
       ) : null}
 
       <p className="mt-6 text-[11px] leading-5 text-faint">
-        Chain rows come from the marketplace listing index. Timestamps are not stored by the V1 contract, so those rows show a dash rather than a guessed time. Sales appear once a purchase is indexed.
+        Historical listing, sale and offer events are not yet indexed for the deployed V1 marketplace. This feed stays empty rather than converting current listings into fake historical events.
       </p>
     </div>
   );

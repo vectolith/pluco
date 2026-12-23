@@ -123,7 +123,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
 
           {error ? (
             <p className="mb-5 border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
-          {error} Showing curated inventory until the chain read succeeds.
+          {error} Live inventory is unavailable until the Base read succeeds. No sample inventory is substituted.
         </p>
       ) : null}
 
@@ -192,7 +192,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
 
           <p className="mt-6 flex items-center gap-2 text-[11px] leading-5 text-faint">
             <SlidersHorizontal size={11} />
-            Items marked on Base are read from the marketplace contract; curated pieces are demo inventory.
+            Only active listings and registered collections read from Base are shown. Historical sales and offers are not fabricated.
             <Link href="/collections" className="link-underline text-mute">Collections</Link>
           </p>
         </div>

@@ -9,7 +9,6 @@
  */
 
 import { ChainCollection, readListings, readRegistry } from "@/lib/onchain";
-import { demoActivity, demoCollections, demoItems, demoOffers } from "./demo";
 import { withRarity } from "./rarity";
 import { ActivityEvent, CollectionSummary, MarketItem, Offer, Trait } from "./types";
 
@@ -79,7 +78,7 @@ function summarize(
   address: string | null,
   artist: string | null,
   description: string,
-  source: "chain" | "demo",
+  source: "chain",
   itemCount: number | null
 ): CollectionSummary {
   const prices = items.map((item) => item.priceEth).filter((p): p is number => p !== null);
@@ -98,22 +97,18 @@ function summarize(
   };
 }
 
-/** Live catalog. Returns demo inventory alongside whatever the chain holds. */
+/** Live catalog. Only registered collections and active listings read from Base are included. */
 export async function loadCatalog(limit = 220): Promise<Catalog> {
-  const demo = demoItems();
-  const demoSummaries = demoCollections(demo);
-  const demoFeed = demoActivity(demo);
-
   const [registryResult, listingsResult] = await Promise.all([readRegistry(0, 48), readListings(limit)]);
   const registry: ChainCollection[] = registryResult.data;
   const listings = listingsResult.data;
 
   if (!registry.length && !listings.length) {
     return {
-      items: demo,
-      collections: demoSummaries,
-      activity: demoFeed,
-      offers: demoOffers(demo),
+      items: [],
+      collections: [],
+      activity: [],
+      offers: [],
       chainItems: 0,
       chainCollections: 0,
       error: listingsResult.error ?? registryResult.error,
@@ -188,27 +183,12 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
     );
   }
 
-  const chainFeed: ActivityEvent[] = chainItems
-    .filter((item) => item.priceEth !== null)
-    .map((item) => ({
-      id: "chain-list-" + item.id,
-      kind: "list" as const,
-      itemId: item.id,
-      collectionName: item.collectionName,
-      tokenId: item.tokenId,
-      priceEth: item.priceEth,
-      from: item.seller,
-      to: null,
-      at: null,
-      source: "chain" as const,
-    }));
-
-    return {
-      items: [...chainItems, ...demo],
-      collections: [...chainCollections, ...demoSummaries],
-      activity: [...chainFeed, ...demoFeed],
-      offers: demoOffers(demo),
-      chainItems: chainItems.length,
+  return {
+    items: chainItems,
+    collections: chainCollections,
+    activity: [],
+    offers: [],
+    chainItems: chainItems.length,
     chainCollections: chainCollections.length,
     error: registryResult.error ?? listingsResult.error,
   };

@@ -18,7 +18,7 @@ export function TrendingStrip() {
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">Trending</p>
-          <h2 className="mt-3 text-[28px] leading-[1.1] sm:text-[34px]">Collections moving today.</h2>
+          <h2 className="mt-3 text-[28px] leading-[1.1] sm:text-[34px]">Active collections.</h2>
         </div>
         <div className="flex gap-4 text-[12.5px]">
           <Link href="/explore" className="link-underline text-body hover:text-paper">Explore all items</Link>
