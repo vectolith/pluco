@@ -165,7 +165,7 @@ export function OwnershipHistory({ collection, tokenId }: { collection: string; 
           {state.fromBlock > state.deploymentBlock ? <button type="button" disabled={olderLoading} onClick={() => void loadOlder()} className="mt-4 border border-line px-3 py-2 text-xs disabled:opacity-50">{olderLoading ? "Loading…" : "Load older ownership events"}</button> : null}
         </>
       ) : !loading && !error ? (
-        <p className="mt-3 text-xs leading-5 text-mute">Current ownership was read from the collection contract. PLUCO currently indexes full transfer history only for VECTOLITH Originals; this collection's historical transfers are not yet indexed here.</p>
+        <p className="mt-3 text-xs leading-5 text-mute">Current ownership was read from the collection contract. PLUCO currently indexes full transfer history only for VECTOLITH Originals; this collection&apos;s historical transfers are not yet indexed here.</p>
       ) : null}
     </section>
   );
