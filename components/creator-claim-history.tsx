@@ -11,6 +11,7 @@ const ABI = [
   "function getClaim(address collection,uint256 tokenId,address creator) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
   "function getClaimById(bytes32 id) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
   "function isActive(address collection,uint256 tokenId,address creator) view returns (bool)",
+  "function isClaimActive(bytes32 id) view returns (bool)",
   "function hasReported(bytes32 claimId,address reporter) view returns (bool)",
   "function reportClaim(bytes32 id,bytes32 reasonHash,string evidenceURI)",
 ];
@@ -143,8 +144,8 @@ async function readWindow(address: string, fromBlock: number, toBlock: number): 
         blockTimes.set(event.blockNumber, block?.timestamp ?? 0);
       }
       createdAt = blockTimes.get(event.blockNumber) ?? 0;
-      const stored = await contract.getClaim(event.collection, BigInt(event.tokenId), event.creator);
-      const active = Boolean(await contract.isActive(event.collection, BigInt(event.tokenId), event.creator));
+      const stored = await contract.getClaimById(event.id);
+      const active = Boolean(await contract.isClaimActive(event.id));
       return {
         ...event,
         evidenceURI: String(stored.evidenceURI ?? stored[5]),

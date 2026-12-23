@@ -218,7 +218,12 @@ contract VectolithCreatorAttestationV2 is EIP712 {
         view
         returns (bool)
     {
-        Claim storage claim = _claims[claimId(collection, tokenId, creator)];
+        return isClaimActive(claimId(collection, tokenId, creator));
+    }
+
+    /// @notice Returns the current activity status for one exact versioned claim.
+    function isClaimActive(bytes32 id) public view returns (bool) {
+        Claim storage claim = _claims[id];
         return claim.createdAt != 0
             && !claim.revoked
             && (claim.validUntil == 0 || block.timestamp < claim.validUntil);

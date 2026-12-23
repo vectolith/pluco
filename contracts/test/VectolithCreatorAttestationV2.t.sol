@@ -198,6 +198,29 @@ contract VectolithCreatorAttestationV2Test is Test {
         attestation.revoke(address(collection), 7);
     }
 
+    function test_ReattestationCreatesNewVersionAndPreservesPreviousClaim() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory first =
+            _authorization(creator, 0, 0);
+        bytes32 firstId = attestation.attest(first, _sign(first, creatorKey));
+        vm.prank(creator);
+        attestation.revoke(address(collection), 7);
+
+        VectolithCreatorAttestationV2.ClaimAuthorization memory second =
+            _authorization(creator, 0, 0);
+        second.nonce = 1;
+        second.statementHash = keccak256("updated authorship statement");
+        bytes32 secondId = attestation.attest(second, _sign(second, creatorKey));
+
+        assertTrue(firstId != secondId);
+        assertEq(attestation.claimId(address(collection), 7, creator), secondId);
+        assertTrue(attestation.getClaimById(firstId).revoked);
+        assertFalse(attestation.isClaimActive(firstId));
+        assertTrue(attestation.isClaimActive(secondId));
+        assertEq(attestation.getClaimById(firstId).statementHash, statement);
+        assertEq(attestation.getClaimById(secondId).statementHash, second.statementHash);
+        assertTrue(attestation.isActive(address(collection), 7, creator));
+    }
+
     function test_CompetingCreatorClaimsRemainDistinct() public {
         VectolithCreatorAttestationV2.ClaimAuthorization memory first =
             _authorization(creator, 0, 0);
