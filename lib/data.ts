@@ -1,12 +1,27 @@
-export type Collection={slug:string;name:string;creator:string;category:string;description:string;members:string;accent:string;featured?:boolean;image?:string;external?:string};
-export const collections:Collection[]=[
-{slug:"aeryn",name:"AERYN GEM MT",creator:"VECTOLITH",category:"Trading Cards · Base",description:"Graded-card artwork issued on Base. Five pieces exist today, each one a single slab with its own grade and print side.",members:"5 on Base · ETH",accent:"from-white/[.16] via-[#131313] to-ink",featured:true,image:"/aeryn/1.jpg",external:"https://opensea.io/collection/aeryn-gem-mt-10-slab-552734664"},
-{slug:"emerald-syndicate",name:"Emerald Syndicate",creator:"VECTOLITH",category:"Digital Art",description:"A study in permanence, status and digital belonging.",members:"Demo · 4.2K members",accent:"from-white/[.18] via-surface-2 to-ink",featured:true},
-{slug:"neon-archives",name:"Neon Archives",creator:"Nia Vale",category:"Photography",description:"Fragments of imagined cities preserved onchain.",members:"Demo · 2.8K members",accent:"from-white/[.10] via-[#111] to-white/[.06]"},
-{slug:"phantom-atelier",name:"Phantom Atelier",creator:"Morrow House",category:"Fashion",description:"Digital couture for identity beyond the physical.",members:"Demo · 1.9K members",accent:"from-white/[.22] via-[#161616] to-ink"},
-{slug:"sonic-relics",name:"Sonic Relics",creator:"Ayo Frequency",category:"Music",description:"Limited sound artifacts and intimate member sessions.",members:"Demo · 3.1K members",accent:"from-white/[.16] via-black to-white/[.08]"},
-{slug:"arcadian-pass",name:"Arcadian Pass",creator:"Arcadian Guild",category:"Membership",description:"A cultural membership built around access and participation.",members:"Demo · 5.0K members",accent:"from-white/[.14] via-white/[.06] to-ink"},
-{slug:"monoliths",name:"Monoliths",creator:"K. Obsidian",category:"Generative",description:"Algorithmic monuments shaped by rarity and restraint.",members:"Demo · 1.4K members",accent:"from-white/[.12] via-[#101010] to-ink"}
+export type Collection = {
+  slug: string;
+  name: string;
+  creator: string;
+  category: string;
+  description: string;
+  members: string;
+  accent: string;
+  featured?: boolean;
+  image?: string;
+  external?: string;
+};
+
+// No editorial collection profiles are published yet. Live Base registry data is
+// rendered separately by LiveCollections and is the source of truth.
+export const collections: Collection[] = [];
+
+export const creators = [
+  {
+    name: "PLUCO",
+    role: "Digital artist · Base",
+    works: "Creator profile",
+    accent: "from-white/25 to-ink",
+    image: "/brand/pluco-white.png",
+    href: "https://opensea.io/pluco",
+  },
 ];
-export const creators=[{name:"PLUCO",role:"Digital artist · Base",works:"Creator profile",accent:"from-white/25 to-ink",image:"/brand/pluco-white.png",href:"https://opensea.io/pluco"}];
-export const communities=[{name:"The Emerald Room",meta:"Demo community",copy:"Private conversations, studio notes and holder-only gatherings."},{name:"Archive Walkers",meta:"Demo community",copy:"A collective exploring digital memory and imagined cities."},{name:"Atelier Circle",meta:"Demo community",copy:"Fashion, identity and collaborative collector experiences."}];
