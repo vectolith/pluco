@@ -16,8 +16,8 @@ const signals = [
   },
   {
     title: "Creator-claimed",
-    status: "Current presentation",
-    body: "A creator name or profile may be associated with a collection. Unless a separate proof is shown, treat that attribution as a claim rather than an independently verified fact.",
+    status: "V2 proposal · not deployed",
+    body: "The proposed V2 attestation contract lets a wallet submit a scoped, signed authorship statement with a public evidence reference. The signature proves wallet authorization only; it does not establish identity or authorship.",
   },
   {
     title: "Independent review",
@@ -61,6 +61,7 @@ export default function VerificationPage() {
               Review the collection, token details, seller wallet, contract address and transaction on Base. Check the creator’s public channels independently. Onchain ownership records a token transfer; it does not by itself establish copyright or guarantee value.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
+              <Button href="/claims">Creator claims</Button>
               <Button href="/marketplace">Browse the marketplace</Button>
               <Button href="/protocol" variant="secondary">How PLUCO works</Button>
             </div>

@@ -16,6 +16,7 @@ const left = [
 
 const right = [
   ["Activity", "/activity"],
+  ["Trust", "/verification"],
   ["How it works", "/protocol"],
 ];
 

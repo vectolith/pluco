@@ -27,6 +27,40 @@ const TYPES = {
   ],
 };
 
+function resolveEvidenceURI(uri: string): string {
+  if (uri.startsWith("ipfs://")) return "https://ipfs.io/ipfs/" + uri.slice(7);
+  if (uri.startsWith("ar://")) return "https://arweave.net/" + uri.slice(5);
+  return uri;
+}
+
+async function verifyEvidenceDocument(uri: string, statement: string, contentHash: string): Promise<void> {
+  const response = await fetch(resolveEvidenceURI(uri), { cache: "no-store" });
+  if (!response.ok) throw new Error("The public evidence document could not be fetched. Check the URI and public CORS access.");
+  const declaredLength = Number(response.headers.get("content-length") || "0");
+  if (declaredLength > 1_000_000) throw new Error("Evidence document exceeds the 1 MB verification limit.");
+  const body = await response.text();
+  if (body.length > 1_000_000) throw new Error("Evidence document exceeds the 1 MB verification limit.");
+
+  let documentStatement = body;
+  let documentContentHash = "";
+  try {
+    const parsed = JSON.parse(body) as Record<string, unknown>;
+    if (typeof parsed.statement === "string") documentStatement = parsed.statement;
+    if (typeof parsed.contentHash === "string") documentContentHash = parsed.contentHash;
+  } catch {
+    // Plain-text evidence documents use their complete text as the statement.
+  }
+
+  const expectedStatementHash = keccak256(toUtf8Bytes(statement.trim()));
+  const observedStatementHash = keccak256(toUtf8Bytes(documentStatement.trim()));
+  if (observedStatementHash !== expectedStatementHash) {
+    throw new Error("The evidence document statement does not match the statement you entered.");
+  }
+  if (contentHash && documentContentHash.toLowerCase() !== contentHash.toLowerCase()) {
+    throw new Error("The evidence document must include a matching contentHash field when an artwork hash is supplied.");
+  }
+}
+
 const COLLECTION_WIDE = (BigInt(1) << BigInt(256)) - BigInt(1);
 
 export function CreatorClaimForm() {
@@ -61,6 +95,8 @@ export function CreatorClaimForm() {
 
     setBusy(true);
     try {
+      setMessage("Verifying the public evidence document…");
+      await verifyEvidenceDocument(evidenceURI, statement, contentHash);
       const config = await loadChainConfig();
       if (!config.creatorAttestation) {
         throw new Error("Creator attestation is not deployed or configured on Base. No signature or transaction was sent.");
@@ -131,6 +167,7 @@ export function CreatorClaimForm() {
         </label>
         <label className="grid gap-2 text-sm sm:col-span-2">
           <span>Evidence document URI <span className="text-faint">(required: HTTPS, IPFS or Arweave)</span></span>
+          <span className="text-[11px] leading-5 text-faint">The public document must contain the exact statement text. If you enter an artwork hash, include the same value in its JSON contentHash field. PLUCO checks this before asking your wallet to sign.</span>
           <input value={evidenceURI} onChange={(event) => setEvidenceURI(event.target.value)} placeholder="ipfs://… or https://…" spellCheck={false} maxLength={512} className="min-w-0 border border-line bg-[#0b0b0b] px-4 py-3 font-mono text-xs outline-none focus:border-line-strong" />
         </label>
         <label className="grid gap-2 text-sm sm:col-span-2">

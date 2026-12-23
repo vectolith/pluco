@@ -19,3 +19,8 @@ The contract remains an undeployed proposal. No address or deployment block is c
 ## Live marketplace activity
 
 The activity feed verifies the deployed V1 marketplace creation transaction against the configured marketplace address, derives the deployment block from its mined receipt, and reads actual `Listed`, `PriceUpdated`, `Delisted`, and `Sold` event logs from Base in bounded 2,000-block windows. It resolves collection names from the collection contracts and timestamps from the mined blocks. It does not infer historical sales from currently active listings. The deployment transaction hash is copied from the checked-in Base deployment manifest; no block number is guessed.
+
+
+### Evidence document format
+
+Before a wallet signature is requested, the browser fetches the supplied public evidence URI and verifies that its content contains the exact statement entered in the form. Plain-text documents must contain only that statement. JSON documents must include a string `statement` field. If an artwork content hash is supplied, the JSON document must also include a matching string `contentHash` field. The browser refuses to request a signature when the fetched document cannot be read or its statement/hash does not match. This checks document consistency, not the truth of the authorship claim. Public evidence URLs must allow browser CORS access and must not contain private information.
