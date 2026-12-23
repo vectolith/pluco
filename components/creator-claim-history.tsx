@@ -9,7 +9,7 @@ const ABI = [
   "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce,string evidenceURI)",
   "event CreatorClaimReported(bytes32 indexed claimId,address indexed reporter,bytes32 reasonHash,string evidenceURI,uint64 reportedAt)",
   "function getClaim(address collection,uint256 tokenId,address creator) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked,bool superseded))",
-  "function getClaimById(bytes32 id) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked))",
+  "function getClaimById(bytes32 id) view returns ((address collection,uint256 tokenId,address creator,bytes32 statementHash,bytes32 contentHash,string evidenceURI,uint64 createdAt,uint64 validUntil,bool revoked,bool superseded))",
   "function isActive(address collection,uint256 tokenId,address creator) view returns (bool)",
   "function isClaimActive(bytes32 id) view returns (bool)",
   "function hasReported(bytes32 claimId,address reporter) view returns (bool)",
