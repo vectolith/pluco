@@ -78,7 +78,7 @@ export function LiveListings({ max = 24, filter = "All" }: { max?: number; filte
     {notice ? <div role="status" className="mt-5 border border-line bg-surface px-4 py-3 text-sm break-all">{notice}{notice.startsWith("Transaction submitted: ") ? <a className="link-underline ml-2" href={"https://basescan.org/tx/" + notice.split(": ")[1]} target="_blank" rel="noreferrer">View transaction</a> : null}</div> : null}
     {visibleRows.length === 0 ? <p className="mt-8 border border-line px-5 py-6 text-sm text-mute">No listings in this category.</p> : <ul className="mt-8 divide-y divide-line border border-line">
       {visibleRows.map((row) => <li key={row.listingId} className="flex flex-wrap items-center gap-4 px-5 py-4">
-        <div className="min-w-[180px] flex-1"><p className="text-[13px] font-medium text-paper">{row.collectionName}</p><p className="mt-1 font-mono text-[11px] text-faint">#{row.tokenId} · seller {shortAddress(row.seller)} · {row.category || "Uncategorized"}</p></div>
+        <div className="min-w-[180px] flex-1"><Link href={"/items/view/?id=" + encodeURIComponent(row.collection.toLowerCase() + ":" + row.tokenId)} className="text-[13px] font-medium text-paper hover:underline">{row.collectionName} · #{row.tokenId}</Link><p className="mt-1 font-mono text-[11px] text-faint">seller {shortAddress(row.seller)} · {row.category || "Uncategorized"}</p></div>
         <p className="num text-[13px] text-paper">{row.priceEth} ETH</p>
         <div className="flex flex-wrap items-center gap-3">
           <button disabled={busyId !== null} onClick={() => void send("buy", row)} className="btn text-[12px] disabled:opacity-50">{busyId === row.listingId ? <Loader2 size={13} className="animate-spin" /> : "Buy"}</button>

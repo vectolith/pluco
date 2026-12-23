@@ -8,8 +8,8 @@ import { ArrowUpRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
 import { ethLabel, formatEth, shortAddress } from "@/lib/market/format";
 import { traitShare } from "@/lib/market/rarity";
-import { MarketItem, Offer } from "@/lib/market/types";
-import { addOffer, asMarketOffer, loadOffers } from "@/lib/market/offers";
+import { ActivityEvent, MarketItem } from "@/lib/market/types";
+import { readMarketActivity } from "@/lib/market/activity";
 import { ActivityTable } from "./activity-table";
 import { PriceSpark } from "./price-chart";
 import { useWallet } from "@/components/wallet-provider";
@@ -46,11 +46,6 @@ export function ItemDetail() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [copied, setCopied] = useState(false);
-  const [localOffers, setLocalOffers] = useState<Offer[]>([]);
-
-  useEffect(() => {
-    setLocalOffers(loadOffers(typeof window === "undefined" ? null : window.localStorage).map(asMarketOffer));
-  }, []);
 
   const item = useMemo(() => catalog?.items.find((row) => row.id === id) ?? null, [catalog, id]);
   const siblings = useMemo(
@@ -61,57 +56,24 @@ export function ItemDetail() {
     () => (item && catalog ? catalog.collections.find((row) => row.key === item.collectionKey) ?? null : null),
     [catalog, item]
   );
-      const events = useMemo(
-        () => (catalog && item ? catalog.activity.filter((event) => event.itemId === item.id) : []),
-        [catalog, item]
-      );
-          const offers = useMemo(
-            () =>
-              item
-                ? [
-                    ...(catalog?.offers ?? []).filter(
-                      (offer) => offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey)
-                    ),
-                    ...localOffers.filter((offer) => offer.itemId === item.id || (offer.itemId === "" && offer.collectionKey === item.collectionKey)),
-                  ]
-                : [],
-            [catalog, item, localOffers]
-          );
-      const topOffer = useMemo(
-        () => (offers.length ? offers.reduce((best, offer) => (offer.priceEth > best.priceEth ? offer : best)) : null),
-        [offers]
-      );
-      const [offerValue, setOfferValue] = useState("");
-      const [offerStatus, setOfferStatus] = useState("");
+  const [events, setEvents] = useState<ActivityEvent[]>([]);
+  const [activityError, setActivityError] = useState("");
+  const itemId = item?.id;
 
-          function submitOffer(event: React.FormEvent) {
-            event.preventDefault();
-            if (!item) return;
-            const value = Number(offerValue);
-            if (!Number.isFinite(value) || value <= 0) {
-              setOfferStatus("Enter an offer in ETH first.");
-              return;
-            }
-            if (!account) {
-              setOfferStatus("Connect your wallet to make an offer.");
-              return;
-            }
-            const next = addOffer(typeof window === "undefined" ? null : window.localStorage, {
-              itemId: item.id,
-              collectionKey: item.collectionKey,
-              collectionName: item.collectionName,
-              tokenId: item.tokenId,
-              priceEth: value,
-              from: account,
-            });
-            if (!next) {
-              setOfferStatus("Enter an offer in ETH first.");
-              return;
-            }
-            setLocalOffers(next.map(asMarketOffer));
-            setOfferValue("");
-            setOfferStatus("Offer saved at " + value + " ETH from " + shortAddress(account) + ". Onchain bids need the V2 offer book, which is not deployed yet.");
-          }
+  useEffect(() => {
+    if (!itemId) return;
+    let live = true;
+    void readMarketActivity().then((page) => {
+      if (!live) return;
+      setEvents(page.events.filter((event) => event.itemId === itemId));
+      setActivityError("");
+    }).catch((cause: unknown) => {
+      if (!live) return;
+      setEvents([]);
+      setActivityError(cause instanceof Error ? cause.message : "Recent onchain activity is unavailable.");
+    });
+    return () => { live = false; };
+  }, [itemId]);
 
   useEffect(() => { setNotice(""); }, [id]);
 
@@ -205,7 +167,7 @@ export function ItemDetail() {
           <div className="mt-8">
             <h2 className="text-[15px] font-medium">Activity</h2>
             <div className="mt-3">
-              <ActivityTable events={events} empty="No events recorded for this token." />
+              {activityError ? <p className="mb-3 text-xs text-mute">{activityError}</p> : null}<ActivityTable events={events} empty="No recent onchain events for this token. See the full activity feed for older records." />
             </div>
           </div>
         </div>
@@ -231,7 +193,7 @@ export function ItemDetail() {
             <div className="mt-4 flex flex-col gap-2">
               {item.priceEth === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
-                  Nothing is listed for this token. Offers are recorded in this browser until the V2 offer book is onchain.
+                  Nothing is listed for this token. Offers are unavailable until the V2 offer book is deployed; browser-local entries are not market bids.
                 </p>
               ) : item.listingId === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
@@ -269,42 +231,8 @@ export function ItemDetail() {
           </div>
 
               <div className="mt-4 border border-line bg-surface p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[10px] uppercase tracking-[.18em] text-faint">Top offer</p>
-                  <p className="num text-[15px] text-paper">{topOffer ? formatEth(topOffer.priceEth) + " ETH" : "—"}</p>
-                </div>
-                {offers.length ? (
-                  <p className="mt-1 text-[11px] text-faint">
-                    {offers.length} {offers.length === 1 ? "offer" : "offers"}, incl. {offers.filter((offer) => offer.itemId === "").length} collection-wide
-                  </p>
-                ) : (
-                  <p className="mt-1 text-[11px] text-faint">No offers yet.</p>
-                )}
-                <form onSubmit={submitOffer} className="mt-3 flex gap-2">
-                  <input
-                    value={offerValue}
-                    onChange={(event) => setOfferValue(event.target.value)}
-                    inputMode="decimal"
-                    placeholder="Your offer in ETH"
-                    aria-label="Your offer in ETH"
-                    className="focus-ring min-w-0 flex-1 border border-line bg-ink px-2.5 py-2 text-[12px] text-paper placeholder:text-faint"
-                  />
-                  <button type="submit" className="btn-secondary text-[11.5px]">Make offer</button>
-                </form>
-                {offerStatus ? <p role="status" className="mt-2 text-[11px] leading-5 text-mute">{offerStatus}</p> : null}
-                {offers.length ? (
-                  <ul className="mt-3 divide-y divide-line border-t border-line text-[11.5px]">
-                    {[...offers].sort((a, b) => b.priceEth - a.priceEth).slice(0, 4).map((offer) => (
-                      <li key={offer.id} className="flex items-center justify-between gap-2 py-1.5">
-                        <span className="num text-paper">{formatEth(offer.priceEth)} ETH</span>
-                            <span className="truncate text-faint">
-                              {offer.itemId === "" ? "collection offer" : "token offer"} · {offer.from ? shortAddress(offer.from) : "—"}
-                              {offer.source === "local" ? " · yours" : ""}
-                            </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                <p className="text-[10px] uppercase tracking-[.18em] text-faint">Offers</p>
+                <p className="mt-2 text-[12px] leading-5 text-mute">Onchain offers are not available yet. The V2 offer book has not been deployed, so PLUCO does not display browser-local entries as bids.</p>
               </div>
 
               {collection?.priceHistory && collection.priceHistory.length > 1 ? (
