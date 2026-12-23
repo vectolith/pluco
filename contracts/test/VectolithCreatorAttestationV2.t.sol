@@ -267,6 +267,22 @@ contract VectolithCreatorAttestationV2Test is Test {
         attestation.attest(auth, signature);
     }
 
+    function test_RejectsSchemeOnlyEvidenceURIs() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
+            _authorization(creator, 0, 0);
+        auth.evidenceURI = "https://";
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
+        attestation.attest(auth, _sign(auth, creatorKey));
+
+        auth.evidenceURI = "ipfs://";
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
+        attestation.attest(auth, _sign(auth, creatorKey));
+
+        auth.evidenceURI = "ar://";
+        vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
+        attestation.attest(auth, _sign(auth, creatorKey));
+    }
+
     function test_RejectsUnsupportedEvidenceURI() public {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth = _authorization(creator, 0, 0);
         auth.evidenceURI = "javascript:alert(1)";

@@ -241,11 +241,19 @@ contract VectolithCreatorAttestationV2 is EIP712 {
 
     function _validEvidenceURI(string calldata uri) private pure returns (bool) {
         bytes memory value = bytes(uri);
-        if (value.length < 8 || value.length > 512) return false;
-        bool supported = _startsWith(value, bytes("https://"))
-            || _startsWith(value, bytes("ipfs://"))
-            || _startsWith(value, bytes("ar://"));
-        if (!supported) return false;
+        if (value.length > 512) return false;
+        bool https = _startsWith(value, bytes("https://"));
+        bool ipfs = _startsWith(value, bytes("ipfs://"));
+        bool arweave = _startsWith(value, bytes("ar://"));
+        if (https) {
+            if (value.length <= 8 || value[8] == "/" || value[8] == "?" || value[8] == "#") return false;
+        } else if (ipfs) {
+            if (value.length <= 7 || value[7] == "/") return false;
+        } else if (arweave) {
+            if (value.length <= 5 || value[5] == "/") return false;
+        } else {
+            return false;
+        }
         for (uint256 i; i < value.length; ++i) {
             if (uint8(value[i]) <= 0x20 || uint8(value[i]) == 0x7f) return false;
         }
