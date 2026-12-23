@@ -196,7 +196,7 @@ export default function HomePage() {
             <h2 className="text-[26px] leading-[1.15] sm:text-[32px]">
               Open to everyone.
               <br />
-              Owned by its collectors.
+              Made for creators and collectors.
             </h2>
             <p className="mt-3 max-w-[420px] text-[13px] leading-6 text-mute">
               No gatekeeper and no application form. Creators can bring a collection to PLUCO and collectors can discover it.

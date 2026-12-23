@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { PageHero } from "@/components/page-hero";
-import { Verified } from "@/components/verified";
 import { Reveal } from "@/components/reveal";
 import Image from "next/image";
 import { asset } from "@/lib/asset";
@@ -17,9 +16,9 @@ export default function CreatorsPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Creator"
+        eyebrow="Featured profile"
         title="VECTOLITH."
-        body="One name, everywhere the work is minted or listed. Nothing else attached to it."
+        body="Artwork and public channels associated with the VECTOLITH name. A profile helps collectors explore the work; it is not independent proof of authorship or legal identity."
       />
       <section className="px-5 pb-24 pt-16 sm:px-6 sm:pt-20">
         <div className="mx-auto max-w-[1132px]">
@@ -36,14 +35,12 @@ export default function CreatorsPage() {
                       />
                     </div>
                 <div className="flex flex-col p-8 sm:p-10">
-                  <p className="text-[11px] uppercase tracking-[.28em] text-faint">Creator name</p>
+                  <p className="text-[11px] uppercase tracking-[.28em] text-faint">Featured profile</p>
                   <h2 className="mt-4 flex items-center gap-3 text-4xl font-semibold tracking-tight sm:text-5xl">
                     <span className="leading-none">VECTOLITH</span>
-                    <Verified size={26} />
                   </h2>
                   <p className="mt-5 max-w-xl text-[15px] leading-7 text-body">
-                    Digital artwork published on Base. Every mint, listing and sale is signed by this
-                    name and nothing else — no studio, no alias.
+                    Artwork associated with the VECTOLITH name. This page links to public channels and onchain activity; creator attribution remains a claim unless separately reviewed.
                   </p>
                   <dl className="mt-8 grid grid-cols-2 gap-y-5 border-t border-line pt-6 text-sm sm:grid-cols-3">
                     <div>

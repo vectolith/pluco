@@ -16,7 +16,7 @@ const left = [
 
 const right = [
   ["Activity", "/activity"],
-  ["Protocol", "/protocol"],
+  ["How it works", "/protocol"],
 ];
 
 export function Navbar() {

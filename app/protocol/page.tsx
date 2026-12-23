@@ -3,7 +3,7 @@ import { PageHero } from "@/components/page-hero";
 import { ProtocolStats } from "@/components/protocol-stats";
 import { Button } from "@/components/button";
 
-export const metadata: Metadata = { title: "Protocol" };
+export const metadata: Metadata = { title: "How it works" };
 
 const REGISTRY = process.env.NEXT_PUBLIC_VECTOLITH_REGISTRY || "";
 const MARKETPLACE = process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE || "";
@@ -36,17 +36,17 @@ const layers = [
 
 const steps = [
   ["Deploy", "Deploy a collection from contracts/art, or point the registry at one you already own."],
-  ["Register", "Call register(collection, name, category, metadataURI) from the artist wallet."],
-  ["List", "Approve the marketplace for the token, then list(collection, tokenId, price)."],
+  ["Register", "Register the collection through its controlling wallet and review the details before confirming."],
+  ["List", "Approve the marketplace for the piece, choose a price, and confirm the listing in your wallet."],
 ];
 
 export default function ProtocolPage() {
   return (
     <main>
       <PageHero
-        eyebrow="Protocol"
-        title="Art is the first thing on the chain, not the product."
-        body="VECTOLITH is being built as a network, and a network is only real when something runs on it. This is the first layer: an open art protocol on Base that anyone can plug into."
+        eyebrow="How it works"
+        title="Discover, collect, and sell art on Base."
+        body="PLUCO connects artwork, collections, wallets and onchain settlement in one consumer marketplace. The details below explain what happens behind each action."
       />
 
       <section className="wrap py-14">
@@ -81,8 +81,8 @@ export default function ProtocolPage() {
 
       <section className="border-t border-line bg-surface">
         <div className="wrap py-20">
-          <p className="eyebrow">For artists</p>
-          <h2 className="mt-4 text-[28px] leading-[1.12] sm:text-[36px]">Three calls to come onchain.</h2>
+          <p className="eyebrow">For creators</p>
+          <h2 className="mt-4 text-[28px] leading-[1.12] sm:text-[36px]">Three steps to bring a collection to PLUCO.</h2>
           <div className="mt-12 grid gap-px border-y border-line bg-paper/[.06] md:grid-cols-3">
             {steps.map(([t, d], i) => (
               <div key={t} className="bg-surface p-8">

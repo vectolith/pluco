@@ -4,7 +4,6 @@ import { PageHero } from "@/components/page-hero";
 import { Button } from "@/components/button";
 import { Reveal } from "@/components/reveal";
 import { asset } from "@/lib/asset";
-import { VerifiedName } from "@/components/verified";
 
 export const metadata: Metadata = {
   title: "AERYN GEM MT",
@@ -134,7 +133,7 @@ export default function AerynPage() {
             </div>
             <div className="flex justify-between gap-6 border-b border-line pb-4">
               <dt className="text-faint">Creator</dt>
-              <dd><VerifiedName name="VECTOLITH" /></dd>
+              <dd>VECTOLITH <span className="text-xs text-faint">(creator-claimed)</span></dd>
             </div>
             <div className="flex justify-between gap-6 border-b border-line pb-4">
               <dt className="text-faint">Contract</dt>

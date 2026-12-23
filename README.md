@@ -90,7 +90,7 @@ PLUCO is designed around the actions people come here to take: discover artwork,
 - **Wallet connection** on Base mainnet only (chain 8453): connect a supported wallet, scan a WalletConnect QR code, or use a supported hosted wallet. No separate PLUCO account is currently required.
 - **Wallet ownership** remains with the user. Wallet access is provided through supported wallet standards and Reown; it is not a separate PLUCO identity or account service.
 - **Responsive** from 360px to wide desktop, with a single shared content frame across pages
-- Consumer pages: collections, creators, marketplace, explore, mint, sell, verification, dashboard, community, about, contact and legal. Protocol details are supporting transparency.
+- Consumer pages: collections, creators, marketplace, explore, mint, sell, attribution and trust, activity, community, about, contact and legal. Protocol details are supporting transparency.
 - SEO: per-page titles, Open Graph and Twitter metadata, canonical URLs, `sitemap.xml` and `robots.txt`
 
 Wallet connection supports account and network management. The seller and buyer workflows include transaction simulation/preflight, approval and settlement submission, confirmation handling, and transaction-status feedback. These frontend flows do not establish independent security of the deployed contracts; see the deployment and contract review notes above.

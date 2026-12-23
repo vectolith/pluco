@@ -11,13 +11,13 @@ export default function MarketplacePage() {
       <PageHero
         eyebrow="Marketplace"
         title="One market, every collection."
-        body="Listings settle onchain through the VECTOLITH marketplace on Base. The seller keeps the token until it sells. Royalty support depends on the collection and settlement contract; the protocol fee is fixed in the contract."
+        body="Listings settle onchain through the PLUCO marketplace on Base. The seller keeps the token until it sells. Royalty support depends on the collection and settlement contract; the protocol fee is fixed in the contract."
       />
       <section className="wrap py-16">
         <LiveListings max={100} />
         <div className="mt-10 flex flex-wrap gap-3">
           <Button href="/mint">Mint a piece</Button>
-          <Button href="/protocol" variant="secondary">Protocol status</Button>
+          <Button href="/protocol" variant="secondary">How it works</Button>
         </div>
       </section>
     </main>
