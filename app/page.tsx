@@ -7,26 +7,26 @@ import { TrendingStrip } from "@/components/market/trending-strip";
 const steps = [
   {
     n: "01",
-    title: "Create an account",
-    copy: "Connect an installed wallet, scan a WalletConnect QR code, or use a hosted email or social wallet.",
+    title: "Connect a wallet",
+    copy: "Connect a wallet you control, scan a WalletConnect QR code, or choose a supported hosted wallet. No separate PLUCO account is required.",
   },
   {
     n: "02",
-    title: "Mint or list",
-    copy: "Create a piece on Base, or list work you already own with a price in ETH.",
+    title: "Create or list art",
+    copy: "Create a collection and mint a piece, or offer artwork you already own to collectors for ETH.",
   },
   {
     n: "03",
-    title: "Get paid",
-    copy: "Sellers are paid onchain the moment a sale settles. Nothing is held back.",
+    title: "Receive payment",
+    copy: "When a sale settles, payment is sent onchain to the seller. PLUCO does not hold a seller balance.",
   },
 ];
 
 const facts = [
   ["Chain", "Base"],
   ["Settlement", "ETH"],
-  ["Registry fee", "0"],
-  ["Market fee", "2.5%"],
+  ["Collection registration", "Free"],
+  ["Marketplace fee", "2.5%"],
 ];
 
 const fees = [
@@ -48,8 +48,8 @@ const reasons = [
   },
   {
     k: "03",
-    t: "Standard contracts",
-    d: "ERC-721 and EIP-2981 royalties. Any Base-native wallet, indexer or marketplace already reads it.",
+    t: "Portable ownership",
+    d: "Your collectible is recorded on Base and can be viewed with compatible wallets and services.",
   },
 ];
 
@@ -94,7 +94,7 @@ export default function HomePage() {
           <Reveal>
             <div className="border border-line bg-surface">
               <p className="border-b border-line px-5 py-4 text-[11px] uppercase tracking-[.2em] text-mute">
-                Protocol
+                PLUCO at a glance
               </p>
               <dl>
                 {facts.map(([k, v]) => (
@@ -121,7 +121,7 @@ export default function HomePage() {
               Three steps. In this order.
             </h2>
             <p className="max-w-[320px] text-[13px] leading-6 text-mute">
-              The product is deliberately small. Everything else lives in the protocol.
+              A straightforward place to discover art, collect pieces, and sell work you own.
             </p>
           </div>
         </Reveal>
@@ -149,8 +149,8 @@ export default function HomePage() {
             balance, no withdrawal step.
           </p>
           <div className="mt-8">
-            <Button href="/protocol" variant="secondary">
-              Read the protocol
+            <Button href="/about" variant="secondary">
+              About PLUCO
             </Button>
           </div>
         </Reveal>
@@ -196,11 +196,10 @@ export default function HomePage() {
             <h2 className="text-[26px] leading-[1.15] sm:text-[32px]">
               Open to everyone.
               <br />
-              Owned by the artists.
+              Owned by its collectors.
             </h2>
             <p className="mt-3 max-w-[420px] text-[13px] leading-6 text-mute">
-              No gatekeeper and no application form. Register a collection and it is live on the
-              network.
+              No gatekeeper and no application form. Creators can bring a collection to PLUCO and collectors can discover it.
             </p>
           </div>
           <div className="flex flex-wrap gap-3">

@@ -1,4 +1,4 @@
-# VECTOLITH Art Protocol
+# PLUCO Art Contracts
 
 Open art protocol for Vectolith, designed for Base. Art is the first product surface;
 the wider network, wallet and indexer are separate roadmap components. The deployment manifest is stored at `art/deployments/base.json`. CI now verifies its Base mainnet transaction receipts, deployed bytecode, ownership and treasury state, fee settings, supply, mint price, registry status and EIP-2981 royalty configuration through the public Base RPC. The last recorded verification run (44363495200) reported that all three deployed executable runtimes matched the normalized Foundry artifacts after compiler metadata and constructor immutable slots were accounted for. The current CI workflow rechecks this after every contract-related change. The immutable supply, mint price and max-per-wallet values are read from chain and checked against the manifest. An internal pre-audit review is recorded in [`docs/SECURITY_REVIEW_NOTES.md`](../docs/SECURITY_REVIEW_NOTES.md); it identifies sale-availability, NFT delivery, admin configuration and collection-attribution risks for remediation or explicit acceptance in a future deployment. It is not an independent audit. Explorer verified-source status and an independent contract security review remain outstanding.
@@ -96,3 +96,8 @@ eligibility uses the stricter registry. The V1 registry, marketplace, collection
 deployment manifest and their deployed Base addresses remain unchanged. V2 remains
 undeployed and must pass the full contract suite, deployment review, and explicit
 release approval before any deployment or migration.
+
+
+## Consumer-facing attribution language
+
+The V2 registry records a **verified collection controller**: the wallet that demonstrated current collection-level administrative control when registering. This is not proof that the controller personally created every artwork or token in the collection. Consumer pages must not convert this signal into a "verified artist" or "verified creator" badge. Until a separate creator-attestation mechanism is implemented and independently reviewed, describe artist/creator identity as self-claimed or unverified where applicable. Do not imply legal identity verification from an onchain wallet signature.

@@ -6,7 +6,7 @@
 
 **Live:** Not independently verified. The deployment workflow publishes the static site to this repository's own `gh-pages` branch.
 
-VECTOLITH is an open art market on Base: anyone can register a collection, mint a piece or buy one. This repository is the marketing site and product surface built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Framer Motion, exported as a fully static site.
+PLUCO is a consumer-facing art marketplace on Base. Creators can bring collections and mint work; collectors can discover pieces, connect a wallet, and buy directly. This repository contains the product experience, built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Framer Motion, exported as a fully static site. It is not a developer platform or integration tool.
 
 PLUCO Network is a Vectolith product and a standalone protocol and marketplace. It owns its website, smart contracts, deployment configuration, treasury and registry controls, and release lifecycle. It does not require VaultETH, Velnor, Blud, Models by Vectolith or any other Vectolith product. Wallet connections and marketplace integrations remain optional and use supported external standards.
 
@@ -80,13 +80,17 @@ scripts/              deploy.sh, the Pages publish wrapper
 Foundry is the canonical way to compile, test and deploy; the node scripts in
 `contracts/` remain for ABI export and ethers-based deploys.
 
+## Consumer experience
+
+PLUCO is designed around the actions people come here to take: discover artwork, understand a collection, connect a wallet, mint or list a piece, and complete a purchase. Contract and chain details are available as supporting transparency, not as the primary product experience. Wallet connection is not the same thing as creating a PLUCO account.
+
 ## Features
 
 - **Light and dark themes** driven by `prefers-color-scheme`, no toggle required and no flash on load
-- **Wallet connection** on Base mainnet only (chain 8453): injected wallets via EIP-6963/EIP-1193, plus Reown for WalletConnect QR and hosted email/social wallets.
-- **Wallet access** via injected EIP-6963/EIP-1193 wallets or Reown WalletConnect QR and hosted email/social wallets. These wallet sessions are not a separate PLUCO user-account system.
+- **Wallet connection** on Base mainnet only (chain 8453): connect a supported wallet, scan a WalletConnect QR code, or use a supported hosted wallet. No separate PLUCO account is currently required.
+- **Wallet ownership** remains with the user. Wallet access is provided through supported wallet standards and Reown; it is not a separate PLUCO identity or account service.
 - **Responsive** from 360px to wide desktop, with a single shared content frame across pages
-- Editorial pages: collections, creators, marketplace, explore, mint, sell, protocol, verification, dashboard, community, brand, about, contact, legal
+- Consumer pages: collections, creators, marketplace, explore, mint, sell, verification, dashboard, community, about, contact and legal. Protocol details are supporting transparency.
 - SEO: per-page titles, Open Graph and Twitter metadata, canonical URLs, `sitemap.xml` and `robots.txt`
 
 Wallet connection supports account and network management. The seller and buyer workflows include transaction simulation/preflight, approval and settlement submission, confirmation handling, and transaction-status feedback. These frontend flows do not establish independent security of the deployed contracts; see the deployment and contract review notes above.

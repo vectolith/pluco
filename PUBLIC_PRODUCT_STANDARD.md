@@ -8,7 +8,7 @@
 
 Vectolith products are built for use by their intended public audiences. They are not assumed to be private prototypes or internal-only tools. Public consumption does not, by itself, mean that a source repository, service endpoint, dataset, or operational system must be publicly exposed. Repository visibility and deployment exposure must be deliberate security decisions.
 
-Pluco is an independent digital-ownership protocol and marketplace. It owns its website, contracts, chain configuration, deployment records, registry, marketplace logic, treasury controls and release lifecycle. It must operate without another Vectolith product. Wallet connectivity uses supported external standards and remains optional; no Vectolith wallet or agent is required.
+Pluco is an independent, consumer-facing digital art marketplace for creators and collectors. Its primary product surfaces are artwork discovery, collection and creator pages, wallet connection, minting, listing, purchasing, ownership and transaction history. It is not a developer tool, SDK-first platform, API product or protocol-integration dashboard. Contract and chain details exist to make the consumer product transparent and trustworthy, not to define its audience. Pluco owns its website, contracts, chain configuration, deployment records, registry, marketplace logic, treasury controls and release lifecycle. It must operate without another Vectolith product. Wallet connectivity uses supported external standards and remains optional; no Vectolith wallet or agent is required.
 
 This standard is a required engineering baseline, not a claim that the repository already satisfies every requirement. Compliance must be established through implementation, tests, and review.
 
@@ -33,6 +33,8 @@ A release must not be represented as production-ready until the applicable gates
 - Publish a vulnerability-reporting route and maintain a security response process.
 
 ### 3. Accessibility and usability
+- Optimize primary journeys for non-technical creators and collectors. Explain wallet, network, gas, listing, royalty and transaction concepts in plain language at the point of use.
+- Keep developer and contract diagnostics out of ordinary consumer flows; expose technical details only where they help a user make an informed decision.
 - Provide clear navigation, understandable language, visible focus, keyboard operation where relevant, sufficient contrast, and screen-reader semantics.
 - Respect reduced-motion and platform accessibility settings.
 - Make forms, validation, permissions, destructive actions, and recovery understandable.
