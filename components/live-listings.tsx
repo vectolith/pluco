@@ -22,6 +22,7 @@ export function LiveListings({ max = 24, filter = "All" }: { max?: number; filte
   const [state, setState] = useState<{ loading: boolean; configured: boolean; rows: ChainListing[]; error: string | null }>({ loading: true, configured: true, rows: [], error: null });
   const [busyId, setBusyId] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+  const [transactionHash, setTransactionHash] = useState("");
   const [priceInputs, setPriceInputs] = useState<Record<number, string>>({});
   const [localFilter, setLocalFilter] = useState(filter);
 
@@ -35,7 +36,7 @@ export function LiveListings({ max = 24, filter = "All" }: { max?: number; filte
 
   async function send(method: "buy" | "cancel" | "updatePrice", row: ChainListing, price?: string) {
     if (!provider || !account) { setNotice("Connect your wallet to continue."); return; }
-    setBusyId(row.listingId); setNotice("");
+    setBusyId(row.listingId); setNotice(""); setTransactionHash("");
     try {
       const config = await loadChainConfig();
       if (!config.marketplace || config.chainId !== BASE_MAINNET) throw new Error("Marketplace configuration is not valid for Base.");
@@ -55,8 +56,10 @@ export function LiveListings({ max = 24, filter = "All" }: { max?: number; filte
       const tx = { from: account, to: config.marketplace, data, value };
       await provider.request({ method: "eth_call", params: [tx, "latest"] });
       const sent = await signer.sendTransaction(tx);
-      setNotice("Transaction submitted: " + sent.hash);
-      await sent.wait();
+      setTransactionHash(sent.hash);
+      setNotice("Transaction submitted.");
+      const receipt = await sent.wait();
+      if (!receipt || receipt.status !== 1) throw new Error("Marketplace transaction was not confirmed successfully.");
       setNotice(method === "buy" ? "Purchase confirmed." : method === "cancel" ? "Listing cancellation confirmed." : "Price update confirmed.");
       await refresh();
     } catch (err) {
@@ -75,7 +78,7 @@ export function LiveListings({ max = 24, filter = "All" }: { max?: number; filte
       {filters.map((f) => <button key={f} onClick={() => setLocalFilter(f)} className={"rounded-full border px-3.5 py-1.5 text-[12px] " + (localFilter === f ? "border-line-strong bg-paper/[.06] text-paper" : "border-line text-mute")} aria-pressed={localFilter === f}>{f}</button>)}
       <p className="ml-auto num text-[12px] text-faint">{visibleRows.length} shown · {state.rows.length} active</p>
     </div>
-    {notice ? <div role="status" className="mt-5 border border-line bg-surface px-4 py-3 text-sm break-all">{notice}{notice.startsWith("Transaction submitted: ") ? <a className="link-underline ml-2" href={"https://basescan.org/tx/" + notice.split(": ")[1]} target="_blank" rel="noreferrer">View transaction</a> : null}</div> : null}
+    {notice ? <div role="status" className="mt-5 border border-line bg-surface px-4 py-3 text-sm break-all">{notice}{transactionHash ? <a className="link-underline ml-2" href={"https://basescan.org/tx/" + transactionHash} target="_blank" rel="noreferrer">View transaction</a> : null}</div> : null}
     {visibleRows.length === 0 ? <p className="mt-8 border border-line px-5 py-6 text-sm text-mute">No listings in this category.</p> : <ul className="mt-8 divide-y divide-line border border-line">
       {visibleRows.map((row) => <li key={row.listingId} className="flex flex-wrap items-center gap-4 px-5 py-4">
         <div className="min-w-[180px] flex-1"><Link href={"/items/view/?id=" + encodeURIComponent(row.collection.toLowerCase() + ":" + row.tokenId)} className="text-[13px] font-medium text-paper hover:underline">{row.collectionName} · #{row.tokenId}</Link><p className="mt-1 font-mono text-[11px] text-faint">seller {shortAddress(row.seller)} · {row.category || "Uncategorized"}</p></div>

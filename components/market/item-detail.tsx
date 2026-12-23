@@ -46,6 +46,8 @@ export function ItemDetail() {
   const { account, provider, switchChain } = useWallet();
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
+  const [transactionHash, setTransactionHash] = useState("");
+  const [purchaseComplete, setPurchaseComplete] = useState(false);
   const [copied, setCopied] = useState(false);
 
   const item = useMemo(() => catalog?.items.find((row) => row.id === id) ?? null, [catalog, id]);
@@ -76,13 +78,14 @@ export function ItemDetail() {
     return () => { live = false; };
   }, [itemId]);
 
-  useEffect(() => { setNotice(""); }, [id]);
+  useEffect(() => { setNotice(""); setTransactionHash(""); setPurchaseComplete(false); }, [id]);
 
   async function buy() {
     if (!item || item.listingId === null || item.priceWei === null) return;
     if (!provider || !account) { setNotice("Connect a wallet to buy this piece."); return; }
     setBusy(true);
     setNotice("");
+    setTransactionHash("");
     try {
       const config = await loadChainConfig();
       if (!config.marketplace || config.chainId !== BASE_MAINNET) throw new Error("Marketplace configuration is not valid for Base.");
@@ -103,8 +106,11 @@ export function ItemDetail() {
       };
       await provider.request({ method: "eth_call", params: [tx, "latest"] });
       const sent = await signer.sendTransaction(tx);
-      setNotice("Transaction submitted: " + sent.hash);
-      await sent.wait();
+      setTransactionHash(sent.hash);
+      setNotice("Transaction submitted.");
+      const receipt = await sent.wait();
+      if (!receipt || receipt.status !== 1) throw new Error("Purchase transaction was not confirmed successfully.");
+      setPurchaseComplete(true);
       setNotice("Purchase confirmed.");
     } catch (err) {
       const code = (err as { code?: number }).code;
@@ -203,8 +209,8 @@ export function ItemDetail() {
                   Curated inventory — this piece is not onchain, so it cannot be bought with a transaction.
                 </p>
               ) : (
-                <button type="button" onClick={() => void buy()} disabled={busy} className="btn justify-center text-[12.5px] disabled:opacity-50">
-                  {busy ? <Loader2 size={14} className="animate-spin" /> : "Buy now"}
+                <button type="button" onClick={() => void buy()} disabled={busy || purchaseComplete} className="btn justify-center text-[12.5px] disabled:opacity-50">
+                  {busy ? <Loader2 size={14} className="animate-spin" /> : purchaseComplete ? "Purchased" : "Buy now"}
                 </button>
               )}
               <div className="flex gap-2">
@@ -226,9 +232,7 @@ export function ItemDetail() {
             {notice ? (
               <p role="status" className="mt-3 break-all border border-line px-3 py-2 text-[11.5px] leading-5 text-body">
                 {notice}
-                {notice.startsWith("Transaction submitted: ") ? (
-                  <a className="link-underline ml-1.5 text-paper" href={"https://basescan.org/tx/" + notice.split(": ")[1]} target="_blank" rel="noreferrer">View</a>
-                ) : null}
+                {transactionHash ? <a className="link-underline ml-1.5 text-paper" href={"https://basescan.org/tx/" + transactionHash} target="_blank" rel="noreferrer">View transaction</a> : null}
               </p>
             ) : null}
           </div>
