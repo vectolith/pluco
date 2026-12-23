@@ -60,7 +60,7 @@ export type CollectionSummary = {
 
 export type ActivityEvent = {
   id: string;
-  kind: "list" | "sale" | "mint" | "cancel" | "offer";
+  kind: "list" | "sale" | "mint" | "cancel" | "offer" | "update";
   itemId: string;
   collectionName: string;
   tokenId: number | string;
