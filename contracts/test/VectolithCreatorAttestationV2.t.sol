@@ -2,17 +2,36 @@
 pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {VectolithCreatorAttestationV2} from "../src/VectolithCreatorAttestationV2.sol";
 
 contract CreatorAttestationMockERC721 {
     function supportsInterface(bytes4 interfaceId) external pure returns (bool) {
         return interfaceId == 0x01ffc9a7 || interfaceId == 0x80ac58cd;
     }
+
+    function ownerOf(uint256 tokenId) external pure returns (address) {
+        require(tokenId == 7, "nonexistent token");
+        return address(0xBEEF);
+    }
 }
 
 contract CreatorAttestationNotERC721 {
     function supportsInterface(bytes4) external pure returns (bool) {
         return false;
+    }
+}
+
+contract CreatorAttestation1271Wallet {
+    address public immutable signer;
+
+    constructor(address signer_) {
+        signer = signer_;
+    }
+
+    function isValidSignature(bytes32 digest, bytes calldata signature) external view returns (bytes4) {
+        if (ECDSA.recover(digest, signature) == signer) return 0x1626ba7e;
+        return 0xffffffff;
     }
 }
 
@@ -77,6 +96,30 @@ contract VectolithCreatorAttestationV2Test is Test {
         assertFalse(stored.revoked);
         assertTrue(attestation.isActive(address(collection), 7, creator));
         assertEq(attestation.nonces(creator), 1);
+    }
+
+    function test_ContractCreatorWalletCanAuthorizeViaERC1271() public {
+        CreatorAttestation1271Wallet wallet = new CreatorAttestation1271Wallet(creator);
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
+            _authorization(address(wallet), 0, 0);
+        attestation.attest(auth, _sign(auth, creatorKey));
+        assertTrue(attestation.isActive(address(collection), 7, address(wallet)));
+    }
+
+    function test_CollectionWideClaimDoesNotRequireTokenIdToExist() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
+            _authorization(creator, 0, 0);
+        auth.tokenId = attestation.COLLECTION_WIDE();
+        attestation.attest(auth, _sign(auth, creatorKey));
+        assertTrue(attestation.isActive(address(collection), attestation.COLLECTION_WIDE(), creator));
+    }
+
+    function test_RejectsTokenScopedClaimForNonexistentToken() public {
+        VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
+            _authorization(creator, 0, 0);
+        auth.tokenId = 8;
+        vm.expectRevert(VectolithCreatorAttestationV2.TokenNotFound.selector);
+        attestation.attest(auth, _sign(auth, creatorKey));
     }
 
     function test_RejectsSignatureFromDifferentWallet() public {
