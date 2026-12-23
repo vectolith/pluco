@@ -82,12 +82,12 @@ Foundry is the canonical way to compile, test and deploy; the node scripts in
 
 ## Consumer experience
 
-PLUCO is designed around the actions people come here to take: discover artwork, understand a collection, connect a wallet, mint or list a piece, and complete a purchase. Contract and chain details are available as supporting transparency, not as the primary product experience. Wallet connection is not the same thing as creating a PLUCO account.
+PLUCO is designed around the actions people come here to take: discover artwork, understand a collection, connect a wallet, mint or list a piece, and complete a purchase. Contract and chain details are available as supporting transparency, not as the primary product experience. PLUCO uses Supabase Auth for email/password accounts; wallet connection is a separate step and does not automatically link or authenticate the wallet.
 
 ## Features
 
 - **Light and dark themes** driven by `prefers-color-scheme`, no toggle required and no flash on load
-- **Wallet connection** on Base mainnet only (chain 8453): connect a supported wallet, scan a WalletConnect QR code, or use a supported hosted wallet. No separate PLUCO account is currently required.
+- **Wallet connection** on Base mainnet only (chain 8453): connect a supported wallet, scan a WalletConnect QR code, or use a supported hosted wallet. PLUCO account access uses email/password authentication; connecting a wallet is a separate step.
 - **Wallet ownership** remains with the user. Wallet access is provided through supported wallet standards and Reown; it is not a separate PLUCO identity or account service.
 - **Responsive** from 360px to wide desktop, with a single shared content frame across pages
 - Consumer pages: collections, creators, marketplace, explore, mint, sell, attribution and trust, activity, community, about, contact and legal. Protocol details are supporting transparency.
@@ -95,7 +95,7 @@ PLUCO is designed around the actions people come here to take: discover artwork,
 
 Wallet connection supports account and network management. The seller and buyer workflows include transaction simulation/preflight, approval and settlement submission, confirmation handling, and transaction-status feedback. These frontend flows do not establish independent security of the deployed contracts; see the deployment and contract review notes above.
 
-Reown provides WalletConnect QR and hosted email/social wallet access; those features remain dependent on the configured Reown project and are wallet access, not an independent PLUCO identity service. There is no separate application account server, PostgreSQL-backed user database, or verified SIWE sign-in in this static site. Disconnecting an injected wallet clears the local session but does not revoke its site permissions.
+PLUCO account sign-in is handled by Supabase Auth using email and password. The account session and wallet session are separate: the current product does not implement verified SIWE sign-in or cryptographic wallet-to-account linking. Reown provides WalletConnect QR and hosted email/social wallet access; those wallet sessions remain dependent on the configured Reown project. Disconnecting an injected wallet clears the local wallet session but does not revoke its site permissions.
 
 ## Requirements
 

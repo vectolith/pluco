@@ -7,18 +7,18 @@ import { TrendingStrip } from "@/components/market/trending-strip";
 const steps = [
   {
     n: "01",
-    title: "Connect a wallet",
-    copy: "Connect a wallet you control, scan a WalletConnect QR code, or choose a supported hosted wallet. No separate PLUCO account is required.",
+    title: "Create your account",
+    copy: "Sign up with email and password to enter PLUCO. Your PLUCO account and your crypto wallet are separate."
   },
   {
     n: "02",
-    title: "Create or list art",
-    copy: "Create a collection and mint a piece, or offer artwork you already own to collectors for ETH.",
+    title: "Connect your wallet",
+    copy: "Connect a wallet you control, scan a WalletConnect QR code, or choose a supported hosted wallet. PLUCO never asks for your recovery phrase."
   },
   {
     n: "03",
-    title: "Receive payment",
-    copy: "When a sale settles, payment is sent onchain to the seller. PLUCO does not hold a seller balance.",
+    title: "Discover and trade",
+    copy: "Browse collections, mint artwork, or list pieces you own. Purchases and seller payments settle on Base in ETH."
   },
 ];
 
@@ -78,7 +78,7 @@ export default function HomePage() {
               </h1>
               <p className="mt-7 max-w-[520px] text-[15px] leading-7 text-body">
                 VECTOLITH is a registry and marketplace on Base. Register a collection, mint a piece,
-                set a price — or buy one. No gatekeeper, no application, no account.
+                set a price — or buy one. Create a PLUCO account, connect your wallet, and explore art on Base. Creators do not need to apply for approval to get started.
               </p>
             </Reveal>
             <Reveal>

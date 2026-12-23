@@ -35,9 +35,9 @@ const layers = [
 ];
 
 const steps = [
-  ["Deploy", "Deploy a collection from contracts/art, or point the registry at one you already own."],
-  ["Register", "Register the collection through its controlling wallet and review the details before confirming."],
-  ["List", "Approve the marketplace for the piece, choose a price, and confirm the listing in your wallet."],
+  ["Create", "Start a collection and choose its name, artwork details and mint settings."],
+  ["Publish", "Review the collection details and confirm the onchain registration from the controlling wallet."],
+  ["Collect or sell", "Collectors can buy listed pieces. Owners can approve a piece, set a price and offer it for sale."],
 ];
 
 export default function ProtocolPage() {
