@@ -271,16 +271,19 @@ contract VectolithCreatorAttestationV2Test is Test {
         VectolithCreatorAttestationV2.ClaimAuthorization memory auth =
             _authorization(creator, 0, 0);
         auth.evidenceURI = "https://";
+        bytes memory httpsSignature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, httpsSignature);
 
         auth.evidenceURI = "ipfs://";
+        bytes memory ipfsSignature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, ipfsSignature);
 
         auth.evidenceURI = "ar://";
+        bytes memory arweaveSignature = _sign(auth, creatorKey);
         vm.expectRevert(VectolithCreatorAttestationV2.InvalidEvidenceURI.selector);
-        attestation.attest(auth, _sign(auth, creatorKey));
+        attestation.attest(auth, arweaveSignature);
     }
 
     function test_RejectsUnsupportedEvidenceURI() public {
