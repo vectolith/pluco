@@ -29,3 +29,6 @@ Before a wallet signature is requested, the browser fetches the supplied public 
 ## Token ownership history
 
 Item detail reads the current ERC-721 owner using `ownerOf`. For VECTOLITH Originals, it verifies the configured deployment transaction against the collection address and reads token-specific ERC-721 `Transfer` logs from Base in bounded 2,000-block windows. Other collections show the current `ownerOf` result when available but are not presented with historical transfers until their deployment source and indexing scope are verified. This prevents guessed ownership timelines.
+
+
+Report evidence documents follow the same public-document constraints. Plain text must equal the submitted report reason after trimming; JSON documents must include a string `reason` field with that exact text. The browser verifies this before asking the wallet to submit the report transaction. This prevents a mismatched pointer from being submitted through the official UI, but does not establish that an allegation is true.

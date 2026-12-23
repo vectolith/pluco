@@ -57,6 +57,25 @@ function externalURI(uri: string): string {
   return uri;
 }
 
+async function verifyReportEvidence(uri: string, reason: string): Promise<void> {
+  const response = await fetch(externalURI(uri), { cache: "no-store" });
+  if (!response.ok) throw new Error("The public report document could not be fetched. Check its URI and CORS access.");
+  const declaredLength = Number(response.headers.get("content-length") || "0");
+  if (declaredLength > 1_000_000) throw new Error("Report document exceeds the 1 MB verification limit.");
+  const body = await response.text();
+  if (body.length > 1_000_000) throw new Error("Report document exceeds the 1 MB verification limit.");
+  let documentReason = body;
+  try {
+    const parsed = JSON.parse(body) as Record<string, unknown>;
+    if (typeof parsed.reason === "string") documentReason = parsed.reason;
+  } catch {
+    // Plain-text report documents use their complete text as the reason.
+  }
+  if (keccak256(toUtf8Bytes(documentReason.trim())) !== keccak256(toUtf8Bytes(reason.trim()))) {
+    throw new Error("The public report document does not contain the exact report reason you entered.");
+  }
+}
+
 async function readWindow(address: string, fromBlock: number, toBlock: number): Promise<WindowResult> {
   const provider = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
   const contract = new Contract(address, ABI, provider);
@@ -165,6 +184,8 @@ function ReportForm({ claimId, contractAddress, onSubmitted }: {
     }
     setBusy(true);
     try {
+      setMessage("Verifying public report evidence…");
+      await verifyReportEvidence(evidenceURI, reason);
       if (chainId !== BASE_MAINNET) await switchChain(BASE_MAINNET);
       const wallet = new BrowserProvider(provider as never);
       const signer = await wallet.getSigner();
@@ -199,6 +220,7 @@ function ReportForm({ claimId, contractAddress, onSubmitted }: {
         </label>
         <label className="grid gap-2 text-xs">
           <span>Public report document URI</span>
+          <span className="text-[11px] leading-5 text-faint">The document must contain the exact reason text in a JSON reason field or as plain text. PLUCO checks it before submitting the report.</span>
           <input value={evidenceURI} onChange={(event) => setEvidenceURI(event.target.value)} maxLength={512} placeholder="https://… or ipfs://…" className="border border-line bg-[#0b0b0b] px-3 py-2 font-mono text-xs outline-none" />
         </label>
         <p className="text-[11px] leading-5 text-faint">Submitting writes a permanent public transaction and costs Base network gas. Reports do not deactivate claims and are not reviewed or adjudicated by this contract.</p>
