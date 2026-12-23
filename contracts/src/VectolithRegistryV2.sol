@@ -11,7 +11,7 @@ interface ICollectionOwner {
 /// @title VectolithRegistryV2
 /// @notice Consumer-facing collection directory with explicit controller attribution.
 /// @dev V1 remains deployed and unchanged. V2 rejects ownerless collections because
-///      an arbitrary registrant cannot be presented as a verified controller/controller.
+///      an arbitrary registrant cannot be presented as a verified collection controller.
 contract VectolithRegistryV2 is Ownable {
     bytes4 private constant ERC721_INTERFACE_ID = 0x80ac58cd;
     bytes4 private constant ERC721_METADATA_INTERFACE_ID = 0x5b5e139f;
