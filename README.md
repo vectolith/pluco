@@ -1,4 +1,4 @@
-# PLUCO Network — The NFT Ownership Protocol by Vectolith
+# PLUCO Network — Digital Art Marketplace on Base
 
 [![Build check](https://github.com/vectolith/pluco-network/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/vectolith/pluco-network/actions/workflows/build.yml)
 [![Deploy](https://github.com/vectolith/pluco-network/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/vectolith/pluco-network/actions/workflows/deploy.yml)
@@ -45,7 +45,7 @@ That setting alone does not establish that live contract reads are valid.
 
 ## Tests
 
-132 Foundry tests: 69 tests for deployed V1 behavior and 63 tests across separate, non-deployed V2 successor proposals:
+142 Foundry tests across deployed V1 behavior and separate, non-deployed V2 successor proposals:
 
 ```bash
 cd contracts && forge test
@@ -88,7 +88,7 @@ PLUCO is designed around the actions people come here to take: discover artwork,
 
 - **Light and dark themes** driven by `prefers-color-scheme`, no toggle required and no flash on load
 - **Wallet connection** on Base mainnet only (chain 8453): connect a supported wallet, scan a WalletConnect QR code, or use a supported hosted wallet. PLUCO account access uses email/password authentication; connecting a wallet is a separate step.
-- **Wallet ownership** remains with the user. Wallet access is provided through supported wallet standards and Reown; it is not a separate PLUCO identity or account service.
+- **Separate sessions**: the PLUCO email/password account and connected crypto wallet are separate. Connecting a wallet does not sign the user into the PLUCO account.
 - **Responsive** from 360px to wide desktop, with a single shared content frame across pages
 - Consumer pages: collections, creators, marketplace, explore, mint, sell, attribution and trust, activity, community, about, contact and legal. Protocol details are supporting transparency.
 - SEO: per-page titles, Open Graph and Twitter metadata, canonical URLs, `sitemap.xml` and `robots.txt`

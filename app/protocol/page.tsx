@@ -63,7 +63,7 @@ export default function ProtocolPage() {
             <div>
               <p className="eyebrow">Architecture</p>
               <h2 className="mt-4 max-w-[560px] text-[28px] leading-[1.12] sm:text-[36px]">
-                Four contracts. No gatekeeper.
+                How collections, sales and payments fit together.
               </h2>
             </div>
           </div>

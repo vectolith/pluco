@@ -70,23 +70,20 @@ export default function HomePage() {
                     style={{ filter: "var(--logo-filter)" }}
                     className="mb-8 w-full max-w-[280px] sm:mb-10 sm:max-w-[360px]"
               />
-              <p className="eyebrow">Open art protocol · Base</p>
+              <p className="eyebrow">Art marketplace · Base</p>
               <h1 className="mt-5 text-[36px] leading-[1.12] sm:text-[52px] sm:leading-[1.1] lg:text-[58px]">
                 A market for art,
                 <br />
                 open to anyone.
               </h1>
               <p className="mt-7 max-w-[520px] text-[15px] leading-7 text-body">
-                VECTOLITH is a registry and marketplace on Base. Register a collection, mint a piece,
-                set a price — or buy one. Create a PLUCO account, connect your wallet, and explore art on Base. Creators do not need to apply for approval to get started.
+                PLUCO is an art marketplace on Base. Discover collections, collect pieces, or bring your own work to a growing community of creators and collectors. Create a PLUCO account, connect your wallet, and explore art on Base. Creators do not need to apply for approval to get started.
               </p>
             </Reveal>
             <Reveal>
               <div className="mt-9 flex flex-wrap gap-3">
-                <Button href="/mint">Start minting</Button>
-                <Button href="/marketplace" variant="secondary">
-                  Browse marketplace
-                </Button>
+                <Button href="/marketplace">Browse marketplace</Button>
+                <Button href="/mint" variant="secondary">Start minting</Button>
               </div>
             </Reveal>
           </div>

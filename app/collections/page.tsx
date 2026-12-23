@@ -13,7 +13,7 @@ export default function CollectionsPage() {
       <PageHero
         eyebrow="Discover"
         title="Collections, considered."
-        body="The registry above is read live from Base mainnet. The directory below is editorial: AERYN GEM MT is onchain on Base, everything else is sample content shown for layout and labelled as such."
+        body="Explore collections currently registered on Base. Featured editorial selections are labelled clearly; sample entries are not presented as live listings."
       />
       <section className="px-5 sm:px-6">
         <div className="mx-auto max-w-7xl">
