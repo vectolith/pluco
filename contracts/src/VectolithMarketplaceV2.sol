@@ -5,7 +5,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
-import {VectolithRegistry} from "./VectolithRegistry.sol";
+import {VectolithRegistryV2} from "./VectolithRegistryV2.sol";
 
 /**
  * @title VectolithMarketplaceV2
@@ -24,7 +24,7 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         bool active;
     }
 
-    VectolithRegistry public registry;
+    VectolithRegistryV2 public registry;
     address public treasury;
     uint96 public feeBps;
 
@@ -56,7 +56,7 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     error InvalidInterfaceResponse();
     error RoyaltyQueryFailed();
 
-    constructor(address owner_, VectolithRegistry registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
+    constructor(address owner_, VectolithRegistryV2 registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
         if (address(registry_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
         if (feeBps_ > 500) revert FeeTooHigh();
         registry = registry_;
