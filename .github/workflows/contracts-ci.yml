@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "contracts/**"
+      - "public/config.json"
       - ".github/workflows/contracts-ci.yml"
       - "docs/SECURITY_REVIEW_NOTES.md"
   pull_request:
@@ -35,6 +36,9 @@ jobs:
           node-version: 26
           cache: npm
           cache-dependency-path: contracts/package-lock.json
+      - name: Verify public runtime configuration matches the Base deployment manifest
+        working-directory: contracts
+        run: node scripts/verify-public-config.mjs
       - name: Verify solc-js artifact compiler
         working-directory: contracts
         run: |
