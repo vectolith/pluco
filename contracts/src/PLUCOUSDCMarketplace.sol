@@ -182,7 +182,7 @@ contract PLUCOUSDCMarketplace is Ownable, ReentrancyGuard, Pausable {
 
     /// @notice Escrow a fully funded native USDC offer on a registered NFT.
     function makeOffer(address collection, uint256 tokenId, uint256 amount, uint64 expiresAt)
-        external whenNotPaused returns (uint256 offerId)
+        external nonReentrant whenNotPaused returns (uint256 offerId)
     {
         if (amount == 0) revert BadPrice();
         if (expiresAt <= block.timestamp) revert InvalidExpiry();
