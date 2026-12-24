@@ -54,3 +54,8 @@ The deployed V1 NFT marketplace is immutable and accepts native ETH. It cannot b
 ## Hosting constraints
 
 The current site is a static Next.js export hosted on GitHub Pages. The initial implementation must therefore avoid server-only secrets and server API routes. Use keyless public read/quote endpoints from the browser with request debouncing, bounded refresh, and honest rate-limit/error handling. Do not expose a paid API key in client code. If traffic outgrows public quotas, a separately funded server-side proxy can be considered later; it is not a prerequisite for the zero-budget static deployment.
+## Official brand assets
+
+Every visible chain, token, wallet, protocol, DEX, aggregator, and market-data provider mark must use that project's authentic official asset. Source logos from the project's official brand kit or official source repository, and follow its current trademark, attribution, colour, and clear-space rules. Do not redraw, approximate, recolour, stretch, or replace a real logo with a generic icon. If an official asset cannot be verified or its usage permission is unclear, omit the logo rather than inventing a substitute. Token identity must still be shown by its verified contract address and readable name/symbol; a logo alone is never proof of authenticity.
+
+PLUCO's own logo must continue to use the existing official repository asset. USDC must use Circle's approved USDC asset; Base must use Base's official mark; LI.FI and any other execution provider must use their own official asset only where its terms permit that use; market-data providers must be identified accurately without implying sponsorship or partnership. Provider attribution must not imply endorsement or partnership.
