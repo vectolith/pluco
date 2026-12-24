@@ -50,3 +50,43 @@ jobs:
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
           commit_message: deploy ${{ github.sha }}
+
+      - name: Smoke test published GitHub Pages site
+        shell: bash
+        run: |
+          set -euo pipefail
+          site_url="https://vectolith.github.io/pluco-network/"
+          html_file="$(mktemp)"
+          trap 'rm -f "$html_file"' EXIT
+
+          for attempt in $(seq 1 18); do
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url" -o "$html_file"; then
+              break
+            fi
+            if [ "$attempt" -eq 18 ]; then
+              echo "GitHub Pages did not return a successful homepage response after 18 attempts." >&2
+              exit 1
+            fi
+            sleep 10
+          done
+
+          grep -Fq '<title>PLUCO | Discover, collect and sell art on Base</title>' "$html_file"
+          grep -Fq 'id="__next"' "$html_file"
+
+          script_path="$(grep -oE 'src="[^"]+\.js[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
+          style_path="$(grep -oE 'href="[^"]+\.css[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
+
+          test -n "$script_path"
+          test -n "$style_path"
+          case "$script_path" in
+            /pluco-network/_next/*) ;;
+            *) echo "Unexpected JavaScript asset path: $script_path" >&2; exit 1 ;;
+          esac
+          case "$style_path" in
+            /pluco-network/_next/*) ;;
+            *) echo "Unexpected CSS asset path: $style_path" >&2; exit 1 ;;
+          esac
+
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$script_path" -o /dev/null
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$style_path" -o /dev/null
+          echo "GitHub Pages homepage, Next.js JavaScript, and CSS assets are reachable."
