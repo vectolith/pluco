@@ -10,16 +10,8 @@
 
 import { ChainCollection, readListings, readRegistry } from "@/lib/onchain";
 import { withRarity } from "./rarity";
+import { resolveUri, safeImageUri } from "./uri";
 import { ActivityEvent, CollectionSummary, MarketItem, Offer, Trait } from "./types";
-
-const IPFS_GATEWAY = "https://ipfs.io/ipfs/";
-
-function resolveUri(uri: string): string {
-  if (!uri) return "";
-  if (uri.startsWith("ipfs://ipfs/")) return IPFS_GATEWAY + uri.slice(12);
-  if (uri.startsWith("ipfs://")) return IPFS_GATEWAY + uri.slice(7);
-  return uri;
-}
 
 type TokenMetadata = { name: string | null; image: string | null; traits: Trait[] };
 
@@ -46,7 +38,7 @@ async function readMetadata(uri: string): Promise<TokenMetadata> {
 
 function parseMetadata(raw: Record<string, unknown>): TokenMetadata {
   const name = typeof raw.name === "string" ? raw.name : null;
-  const image = typeof raw.image === "string" ? resolveUri(raw.image) : null;
+  const image = typeof raw.image === "string" ? safeImageUri(raw.image) || null : null;
   const attributes = Array.isArray(raw.attributes) ? raw.attributes : [];
   const traits: Trait[] = [];
   for (const attribute of attributes) {
