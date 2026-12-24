@@ -7,7 +7,6 @@ import { Menu, Search, X } from "lucide-react";
 import { Logo } from "./logo";
 import { WalletButton } from "./wallet-button";
 import { AccountBar } from "./account-bar";
-import { WalletButton } from "./wallet-button";
 
 const primary = [
   ["Explore", "/explore"],
