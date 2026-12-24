@@ -11,7 +11,7 @@ The token market is a spot swap interface, not an order book, custody service, p
 
 ## Routing and execution
 
-Use LI.FI same-chain EVM routing on Base (chain ID 8453) as the initial swap aggregator. It provides executable quotes and unsigned transaction requests, and currently exposes Base liquidity through multiple supported DEX integrations. Requests must set both chain IDs to 8453; cross-chain routes are out of scope for the initial PLUCO token market.
+Use LI.FI same-chain EVM routing on Base (chain ID 8453) as the initial swap aggregator. It provides executable quotes and unsigned transaction requests, and currently exposes Base liquidity through multiple supported DEX integrations. Requests must set both chain IDs to 8453; cross-chain routes are out of scope for the initial PLUCO token market. Public routing requests are keyless but rate-limited. LI.FI currently documents a 0.25% service fee per transaction, in addition to venue-specific fees and gas; show the actual fee returned for each quote and do not imply that swaps are cost-free.
 
 The browser must submit the returned transaction through the user's connected EIP-1193 wallet. PLUCO must never collect or store seed phrases or private keys. For ERC-20 input, read allowance for the exact returned approval spender, request only the required approval amount, wait for its receipt, then submit the quoted transaction. Native ETH input does not need ERC-20 approval. Re-check chain, account, quote freshness, and input/output parameters immediately before submission. Never substitute a quote or transaction after the user has reviewed it.
 
@@ -19,7 +19,7 @@ A quote is not a completed swap. The UI must distinguish quote, approval pending
 
 ## Token discovery and risk
 
-Use LI.FI Base token list for curated discovery and token metadata. Permit an advanced contract-address lookup for other Base ERC-20s, but validate the chain and read token name, symbol, decimals, and bytecode on Base before displaying or quoting it. A pasted token is not automatically trusted.
+Use LI.FI Base token list for curated discovery and token metadata. The list is curated and updated daily, not a complete registry of every ERC-20. Permit an advanced contract-address lookup for other Base ERC-20s, but validate the chain and read token name, symbol, decimals, and bytecode on Base before displaying or quoting it. A pasted token is not automatically trusted.
 
 Show the token's source and verification status (verified, unverified, or flagged) when supplied. Flagged assets must not be promoted in default discovery. Unverified assets require an explicit warning before quote or trade. Never infer trust from a ticker, logo, social profile, or matching token name. Addresses are the canonical identity; symbols are not unique.
 
