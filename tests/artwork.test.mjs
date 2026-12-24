@@ -81,3 +81,46 @@ test("public token URI validation supports HTTPS and IPFS gateway resolution", (
   assert.throws(() => resolvePublicTokenUrl("http://storage.example/piece.json"), /publicly accessible HTTPS/);
   assert.throws(() => resolvePublicTokenUrl("https://localhost/piece.json"), /publicly accessible HTTPS/);
 });
+
+
+test("public metadata verification fetches both the JSON document and its artwork", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async (url, options = {}) => {
+    requests.push({ url: String(url), method: options.method ?? "GET" });
+    if (String(url) === "https://storage.example/piece.json") {
+      return new Response(JSON.stringify({
+        name: "Night Study",
+        description: "A study in contrast.",
+        image: "https://storage.example/art.png",
+        attributes: [],
+      }), { status: 200, headers: { "content-type": "application/json" } });
+    }
+    if (String(url) === "https://storage.example/art.png") {
+      return new Response(new Uint8Array([1, 2, 3]), {
+        status: 200,
+        headers: { "content-type": "image/png" },
+      });
+    }
+    return new Response("not found", { status: 404 });
+  };
+
+  try {
+    const metadata = await (await import("../lib/metadata-validation.ts")).verifyPublicTokenMetadata(
+      "https://storage.example/piece.json",
+    );
+    assert.equal(metadata.name, "Night Study");
+    assert.deepEqual(requests, [
+      { url: "https://storage.example/piece.json", method: "GET" },
+      { url: "https://storage.example/art.png", method: "GET" },
+    ]);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("uploader verifies public metadata before making the URI available to mint", () => {
+  const source = readFileSync(new URL("../components/artwork-uploader.tsx", import.meta.url), "utf8");
+  assert.match(source, /await verifyPublicTokenMetadata\(uri\)/);
+  assert.ok(source.indexOf("await verifyPublicTokenMetadata(uri)") < source.indexOf("onUploaded(uri)"));
+});
