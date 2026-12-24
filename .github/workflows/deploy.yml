@@ -108,10 +108,34 @@ jobs:
           route_file="$(mktemp)"
           trap 'rm -f "$html_file" "$auth_health_file" "$auth_settings_file" "$auth_response_file" "$route_file"' EXIT
           for route in launch mint collections studio explore marketplace sell profile/view; do
-            curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "${site_url}${route}/" -o "$route_file"
+            route_url="${site_url}${route}/"
+            route_ready=0
+            for attempt in $(seq 1 12); do
+              if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$route_url" -o "$route_file"; then
+                route_ready=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$route_ready" -ne 1 ]; then
+              echo "Published route did not become available: $route_url" >&2
+              exit 1
+            fi
             grep -Fq 'self.__next_f' "$route_file"
           done
-          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "${site_url}mint/?collection=0x0000000000000000000000000000000000000001" -o "$route_file"
+          mint_route_url="${site_url}mint/?collection=0x0000000000000000000000000000000000000001"
+          mint_route_ready=0
+          for attempt in $(seq 1 12); do
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$mint_route_url" -o "$route_file"; then
+              mint_route_ready=1
+              break
+            fi
+            sleep 5
+          done
+          if [ "$mint_route_ready" -ne 1 ]; then
+            echo "Collection-specific mint route did not become available: $mint_route_url" >&2
+            exit 1
+          fi
           grep -Fq 'self.__next_f' "$route_file"
 
           supabase_url="$(sed -n 's/^const FALLBACK_URL = "\([^"]*\)";$/\1/p' lib/supabase.ts)"
