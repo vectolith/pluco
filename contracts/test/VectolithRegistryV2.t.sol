@@ -7,6 +7,10 @@ import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
 contract RegistryV2OwnableCollection {
     address public owner;
     constructor(address owner_) { owner = owner_; }
+    function transferOwnership(address nextOwner) external {
+        require(msg.sender == owner, "not owner");
+        owner = nextOwner;
+    }
     function supportsInterface(bytes4 id) external pure returns (bool) {
         return id == 0x01ffc9a7 || id == 0x80ac58cd || id == 0x5b5e139f;
     }
@@ -110,6 +114,42 @@ contract VectolithRegistryV2Test is Test {
         vm.prank(controller);
         registry.setMetadataURI(address(collection), "ipfs://updated");
         assertEq(registry.get(address(collection)).metadataURI, "ipfs://updated");
+    }
+
+    function test_PreviousControllerLosesRegistryPrivilegesImmediatelyAfterOwnershipTransfer() public {
+        _register();
+        address nextController = makeAddr("nextController");
+        vm.prank(controller);
+        collection.transferOwnership(nextController);
+
+        vm.prank(controller);
+        vm.expectRevert(VectolithRegistryV2.CollectionControllerOnly.selector);
+        registry.setMetadataURI(address(collection), "ipfs://stale-owner");
+
+        vm.prank(controller);
+        vm.expectRevert(VectolithRegistryV2.CollectionControllerOnly.selector);
+        registry.setActive(address(collection), false);
+
+        vm.prank(nextController);
+        registry.setMetadataURI(address(collection), "ipfs://new-owner");
+        assertEq(registry.get(address(collection)).metadataURI, "ipfs://new-owner");
+        assertEq(registry.controllerOf(address(collection)), controller);
+
+        vm.prank(nextController);
+        assertEq(registry.syncController(address(collection)), nextController);
+        assertEq(registry.controllerOf(address(collection)), nextController);
+        assertEq(registry.collectionsByController(nextController).length, 1);
+    }
+
+    function test_CurrentControllerCanChangeStatusBeforeControllerSnapshotSync() public {
+        _register();
+        address nextController = makeAddr("nextController");
+        vm.prank(controller);
+        collection.transferOwnership(nextController);
+
+        vm.prank(nextController);
+        registry.setActive(address(collection), false);
+        assertFalse(registry.isActive(address(collection)));
     }
 
     function test_RegistryOwnerCanForceDelistButCannotRewriteController() public {
