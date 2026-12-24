@@ -6,6 +6,7 @@ import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol
 import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
+import {IERC20Metadata} from "@openzeppelin/contracts/token/ERC20/extensions/IERC20Metadata.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 interface ICollectionRegistry {
@@ -74,6 +75,7 @@ contract PLUCOUSDCMarketplace is Ownable, ReentrancyGuard, Pausable {
     error NotSeller();
     error Inactive();
     error WrongValue(uint256 expected);
+    error InvalidPaymentToken();
     error TransferFailed();
     error FeeTooHigh();
     error NothingToWithdraw();
@@ -89,7 +91,8 @@ contract PLUCOUSDCMarketplace is Ownable, ReentrancyGuard, Pausable {
     constructor(address owner_, address registry_, address treasury_, uint96 feeBps_, address paymentToken_) Ownable(owner_) {
         if (registry_ == address(0) || treasury_ == address(0) || paymentToken_ == address(0)) revert ZeroAddress();
         if (registry_.code.length == 0) revert InvalidRegistry();
-        if (paymentToken_.code.length == 0) revert ZeroAddress();
+        if (paymentToken_.code.length == 0) revert InvalidPaymentToken();
+        if (IERC20Metadata(paymentToken_).decimals() != 6) revert InvalidPaymentToken();
         if (feeBps_ > 500) revert FeeTooHigh();
         registry = ICollectionRegistry(registry_);
         paymentToken = IERC20(paymentToken_);
