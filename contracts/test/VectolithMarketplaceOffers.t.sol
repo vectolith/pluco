@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: MIT
+pragma solidity 0.8.26;
+
+import {Test} from "forge-std/Test.sol";
+import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
+import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
+import {VectolithOriginals} from "../src/VectolithOriginals.sol";
+
+contract VectolithMarketplaceOffersTest is Test {
+    VectolithRegistryV2 internal registry;
+    VectolithMarketplaceV2 internal market;
+    VectolithOriginals internal art;
+    address internal artist = makeAddr("artist");
+    address internal seller = makeAddr("seller");
+    address internal bidder = makeAddr("bidder");
+    address internal treasury = makeAddr("treasury");
+    uint256 internal constant OFFER = 1 ether;
+
+    function setUp() public {
+        registry = new VectolithRegistryV2(address(this));
+        market = new VectolithMarketplaceV2(address(this), registry, treasury, 250);
+        art = new VectolithOriginals("PLUCO Originals", "PLUCO", 10, 0, 0, artist, artist, treasury, 0);
+        vm.prank(artist);
+        art.ownerMint(seller, "ipfs://art");
+        vm.prank(artist);
+        registry.register(address(art), "PLUCO Originals", "Digital Art", "");
+        vm.deal(bidder, 10 ether);
+        vm.prank(seller);
+        art.setApprovalForAll(address(market), true);
+    }
+
+    function _offer() internal returns (uint256 id) {
+        vm.prank(bidder);
+        id = market.makeOffer{value: OFFER}(address(art), 1, uint64(block.timestamp + 1 days));
+    }
+
+    function test_AcceptedOfferTransfersNFTAndConservesEscrow() public {
+        uint256 id = _offer();
+        vm.prank(seller);
+        market.acceptOffer(id);
+        assertEq(art.ownerOf(1), bidder);
+        uint256 fee = OFFER * 250 / 10_000;
+        uint256 royalty = OFFER * 750 / 10_000;
+        assertEq(market.credits(treasury), fee);
+        assertEq(market.credits(artist), royalty);
+        assertEq(market.credits(seller), OFFER - fee - royalty);
+        assertEq(market.credits(treasury) + market.credits(artist) + market.credits(seller), OFFER);
+        (,,,,,bool active) = market.offers(id);
+        assertFalse(active);
+    }
+
+    function test_BidderCanCancelAndWithdraw() public {
+        uint256 id = _offer();
+        vm.prank(bidder);
+        market.cancelOffer(id);
+        assertEq(market.credits(bidder), OFFER);
+        vm.prank(bidder);
+        market.withdraw();
+        assertEq(market.credits(bidder), 0);
+    }
+
+    function test_AnyoneCanExpireAndRefundOffer() public {
+        uint256 id = _offer();
+        vm.warp(block.timestamp + 1 days + 1);
+        market.expireOffer(id);
+        assertEq(market.credits(bidder), OFFER);
+    }
+
+    function test_OnlyCurrentOwnerCanAccept() public {
+        uint256 id = _offer();
+        vm.prank(bidder);
+        vm.expectRevert(VectolithMarketplaceV2.NotOwnerOfToken.selector);
+        market.acceptOffer(id);
+    }
+
+    function test_OfferCannotSettleAfterCollectionDelisted() public {
+        uint256 id = _offer();
+        vm.prank(artist);
+        registry.setActive(address(art), false);
+        vm.prank(seller);
+        vm.expectRevert(VectolithMarketplaceV2.NotRegistered.selector);
+        market.acceptOffer(id);
+    }
+
+    function test_OfferEnumerationIsPaginated() public {
+        uint256 first = _offer();
+        vm.prank(bidder);
+        uint256 second = market.makeOffer{value: OFFER}(address(art), 1, uint64(block.timestamp + 2 days));
+        uint256[] memory page = market.getOffers(address(art), 1, 1, 1);
+        assertEq(page.length, 1);
+        assertEq(page[0], second);
+        assertTrue(first < second);
+    }
+}
