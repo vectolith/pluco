@@ -119,8 +119,9 @@ test("public metadata verification fetches both the JSON document and its artwor
   }
 });
 
-test("uploader verifies public metadata before making the URI available to mint", () => {
-  const source = readFileSync(new URL("../components/artwork-uploader.tsx", import.meta.url), "utf8");
-  assert.match(source, /await verifyPublicTokenMetadata\(uri\)/);
-  assert.ok(source.indexOf("await verifyPublicTokenMetadata(uri)") < source.indexOf("onUploaded(uri)"));
+test("storage verifies public metadata and removes failed uploads before returning a mint URI", () => {
+  const source = readFileSync(new URL("../lib/artwork-storage.ts", import.meta.url), "utf8");
+  assert.match(source, /await verifyPublicTokenMetadata\(metadataUrl\)/);
+  assert.match(source, /storage\.remove\(\[imagePath, metadataPath\]\)/);
+  assert.ok(source.indexOf("await verifyPublicTokenMetadata(metadataUrl)") < source.indexOf("return metadataUrl"));
 });
