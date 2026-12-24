@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Interface } from "ethers";
+import { Interface, type InterfaceAbi } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { ArtworkUploader } from "@/components/artwork-uploader";
@@ -10,8 +10,6 @@ import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 
 const READS = ["totalMinted", "maxSupply", "saleOpen", "mintPrice", "owner"] as const;
-
-type OriginalsArtifact = { abi: Interface["fragments"] };
 
 function encodeRead(contractInterface: Interface, functionName: typeof READS[number]): string {
   return contractInterface.encodeFunctionData(functionName);
@@ -54,7 +52,7 @@ export default function MintPage() {
       })
       .then((artifact: { abi?: unknown }) => {
         if (!Array.isArray(artifact.abi)) throw new Error("The collection artifact does not contain an ABI.");
-        setContractInterface(new Interface(artifact.abi as ConstructorParameters<typeof Interface>[0]));
+        setContractInterface(new Interface(artifact.abi as InterfaceAbi));
       })
       .catch(() => setContractInterface(null));
     const requested = new URLSearchParams(window.location.search).get("collection");
