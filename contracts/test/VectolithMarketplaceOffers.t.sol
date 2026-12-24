@@ -3,12 +3,12 @@ pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
-import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
+import {PLUCOMarketplace} from "../src/PLUCOMarketplace.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
 contract VectolithMarketplaceOffersTest is Test {
     VectolithRegistryV2 internal registry;
-    VectolithMarketplaceV2 internal market;
+    PLUCOMarketplace internal market;
     VectolithOriginals internal art;
     address internal artist = makeAddr("artist");
     address internal seller = makeAddr("seller");
@@ -18,7 +18,7 @@ contract VectolithMarketplaceOffersTest is Test {
 
     function setUp() public {
         registry = new VectolithRegistryV2(address(this));
-        market = new VectolithMarketplaceV2(address(this), address(registry), treasury, 250);
+        market = new PLUCOMarketplace(address(this), address(registry), treasury, 250);
         art = new VectolithOriginals("PLUCO Originals", "PLUCO", 10, 0, 0, artist, artist, treasury, 0);
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://art");
@@ -69,7 +69,7 @@ contract VectolithMarketplaceOffersTest is Test {
     function test_OnlyCurrentOwnerCanAccept() public {
         uint256 id = _offer();
         vm.prank(bidder);
-        vm.expectRevert(VectolithMarketplaceV2.NotOwnerOfToken.selector);
+        vm.expectRevert(PLUCOMarketplace.NotOwnerOfToken.selector);
         market.acceptOffer(id);
     }
 
@@ -78,7 +78,7 @@ contract VectolithMarketplaceOffersTest is Test {
         vm.prank(artist);
         registry.setActive(address(art), false);
         vm.prank(seller);
-        vm.expectRevert(VectolithMarketplaceV2.NotRegistered.selector);
+        vm.expectRevert(PLUCOMarketplace.NotRegistered.selector);
         market.acceptOffer(id);
     }
 
@@ -97,7 +97,7 @@ contract VectolithMarketplaceOffersTest is Test {
         vm.prank(seller);
         art.transferFrom(seller, bidder, 1);
         vm.prank(bidder);
-        vm.expectRevert(VectolithMarketplaceV2.BidderCannotAccept.selector);
+        vm.expectRevert(PLUCOMarketplace.BidderCannotAccept.selector);
         market.acceptOffer(id);
         (,,,,,bool active) = market.offers(id);
         assertTrue(active);
@@ -139,7 +139,7 @@ contract VectolithMarketplaceOffersTest is Test {
 
     function test_OfferPaginationRejectsUnboundedPageSize() public {
         _offer();
-        vm.expectRevert(VectolithMarketplaceV2.OfferPageTooLarge.selector);
+        vm.expectRevert(PLUCOMarketplace.OfferPageTooLarge.selector);
         market.getOffers(address(art), 1, 0, 101);
     }
 }
