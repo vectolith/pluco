@@ -1,7 +1,7 @@
 "use client";
 
 import { Contract } from "ethers";
-import { readRegistry, getProvider } from "@/lib/onchain";
+import { readAllRegistry, getProvider } from "@/lib/onchain";
 import type { MarketItem, Trait } from "./types";
 import { resolveUri, safeImageUri } from "./uri";
 
@@ -72,7 +72,7 @@ export type OwnedItemsResult = {
  * listing or browser cache is treated as proof of ownership.
  */
 export async function readOwnedItems(address: string): Promise<OwnedItemsResult> {
-  const registry = await readRegistry(0, 48);
+  const registry = await readAllRegistry();
   if (!registry.configured || registry.error) {
     return { items: [], scannedCollections: 0, unsupportedCollections: 0, partial: false, error: registry.error ?? "The Base collection registry is not configured." };
   }
