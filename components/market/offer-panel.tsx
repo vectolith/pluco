@@ -81,7 +81,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     setBusy(true); setStatus(""); setTxHash("");
     try {
       const config = await loadChainConfig();
-      if (!config.marketplaceOffersEnabled || config.chainId !== BASE_MAINNET) {
+      if ((action !== "withdraw" && !config.marketplaceOffersEnabled) || config.chainId !== BASE_MAINNET) {
         throw new Error("The unified onchain offer system is not enabled for this deployment.");
       }
       await switchChain(BASE_MAINNET);
