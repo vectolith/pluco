@@ -33,8 +33,8 @@ if (!(await registryView.isActive(originals))) {
   throw new Error("The configured PLUCO Originals collection is not active in the registry; refusing deployment.");
 }
 
-const artifactPath = path.join(root, "artifacts", "VectolithMarketplaceV2.json");
-if (!fs.existsSync(artifactPath)) throw new Error("Compile first: missing artifacts/VectolithMarketplaceV2.json.");
+const artifactPath = path.join(root, "artifacts", "PLUCOMarketplace.json");
+if (!fs.existsSync(artifactPath)) throw new Error("Compile first: missing artifacts/PLUCOMarketplace.json.");
 const artifact = JSON.parse(fs.readFileSync(artifactPath, "utf8"));
 const balance = await provider.getBalance(wallet.address);
 console.log("Base chain:", network.chainId.toString());
