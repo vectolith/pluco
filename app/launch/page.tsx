@@ -62,7 +62,7 @@ const TREASURY_DEFAULT = "0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9";
 const REGISTRY_INTERFACE = new Interface(["function register(address collection, string name, string category, string metadataURI) returns (bool)"]);
 
 export default function LaunchPage() {
-  const { account, provider, switchChain, connecting, error: walletError } = useWallet();
+  const { account, provider, switchChain, error: walletError } = useWallet();
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const chainId = BASE_MAINNET;
   const [name, setName] = useState("VECTOLITH Originals");
