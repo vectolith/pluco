@@ -45,7 +45,7 @@ That setting alone does not establish that live contract reads are valid.
 
 ## Tests
 
-152 Foundry tests across deployed V1 behavior and separate, non-deployed V2 successor proposals:
+154 Foundry tests across deployed V1 behavior and separate, non-deployed V2 successor proposals:
 
 ```bash
 cd contracts && forge test
