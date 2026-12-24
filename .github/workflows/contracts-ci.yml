@@ -59,6 +59,7 @@ jobs:
         working-directory: contracts
         run: |
           node --check deploy-unified-marketplace.mjs
+          node --check deploy-usdc-marketplace.mjs
           bash -n scripts/verify-unified-marketplace.sh
       - name: Verify unified marketplace deployment when a deployment manifest exists
         if: ${{ hashFiles('contracts/art/deployments/unified-marketplace-base.json') != '' }}
