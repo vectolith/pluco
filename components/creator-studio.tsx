@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import { BrowserProvider, Contract, formatEther } from "ethers";
+import { BrowserProvider, Contract, formatEther, JsonRpcProvider } from "ethers";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 import { shortAddress } from "@/lib/onchain";
@@ -55,9 +55,9 @@ export function CreatorStudio() {
       if (config.chainId !== BASE_MAINNET || !config.registry || !config.marketplace) {
         throw new Error("PLUCO's Base registry or marketplace is not configured.");
       }
-      const rpc = new Contract(config.registry, REGISTRY_READ, new (await import("ethers")).JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
-      const addresses = await rpc.collectionsByArtist(account) as string[];
-      const read = new (await import("ethers")).JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
+      const read = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET, { staticNetwork: true });
+      const registry = new Contract(config.registry, REGISTRY_READ, read);
+      const addresses = await registry.collectionsByArtist(account) as string[];
       const rows = await Promise.all(addresses.map(async (address) => {
         const collection = new Contract(address, COLLECTION_READ, read);
         const [owner, name, symbol, minted, supply, price, sale] = await Promise.all([
@@ -107,7 +107,6 @@ export function CreatorStudio() {
     setTxHash("");
     try {
       await switchChain(BASE_MAINNET);
-      const config = await loadChainConfig();
       const wallet = new BrowserProvider(provider as never);
       const signer = await wallet.getSigner();
       const collection = new Contract(row.address, [...COLLECTION_READ, ...COLLECTION_WRITE], signer);
