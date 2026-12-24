@@ -55,7 +55,9 @@ export function hostedSession(app: AppKit) {
 }
 
 export async function openHostedOnRamp(projectId: string) {
-  await getHostedWallet(projectId).open({ view: "OnRamp" });
+  // AppKit exposes on-ramp as a feature inside its supported modal flow;
+  // "OnRamp" is not a public AppKit Views enum member in the pinned SDK.
+  await getHostedWallet(projectId).open({ view: "Connect" });
 }
 
 export function connectHostedWallet(projectId: string) {
