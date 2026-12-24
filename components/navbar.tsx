@@ -80,7 +80,10 @@ export function Navbar() {
             <WalletButton />
           </div>
           <button
-            aria-label="Toggle navigation"
+            type="button"
+            aria-label={open ? "Close navigation" : "Open navigation"}
+            aria-expanded={open}
+            aria-controls="pluco-mobile-navigation"
             onClick={() => setOpen(!open)}
             className="focus-ring rounded-full border border-line p-2 md:hidden"
           >
@@ -90,7 +93,7 @@ export function Navbar() {
       </div>
 
       {open && (
-        <div className="border-t border-line bg-surface px-5 py-4 md:hidden">
+        <div id="pluco-mobile-navigation" className="border-t border-line bg-surface px-5 py-4 md:hidden">
           <form onSubmit={search} className="relative mb-4" role="search">
             <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
             <input
