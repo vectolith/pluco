@@ -92,7 +92,12 @@ main { display: block; padding-top: 64px; }
 }
 .hair { height: 1px; background: var(--line); width: 100%; }
 .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.focus-ring:focus-visible { outline: 2px solid #111111; outline-offset: 3px; }
+.focus-ring:focus-visible,
+:where(a, button, input, textarea, select, [tabindex]):focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 3px;
+}
+:where(button, input, textarea, select):disabled { cursor: not-allowed; }
 
 .link-underline {
   text-decoration: underline;
