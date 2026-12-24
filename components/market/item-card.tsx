@@ -40,7 +40,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
           className={cn(
             "focus-ring absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/20 text-[12px] backdrop-blur transition",
             selected
-              ? "border-accent bg-accent text-white"
+              ? "border-accent bg-accent text-ink"
               : "border-white/25 bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           )}
         >

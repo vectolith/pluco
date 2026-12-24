@@ -1,25 +1,25 @@
 @import "tailwindcss";
 
-/* PLUCO's original monochrome identity: near-white surfaces and black ink. */
+/* PLUCO monochrome system: deep black surfaces, near-white ink, hairline borders. */
 :root {
-  color-scheme: light;
-  --ink: #f7f7f5;
-  --surface: #ffffff;
-  --surface-2: #eeeeec;
-  --paper: #111111;
-  --body: #383838;
-  --mute: #666666;
-  --faint: #888888;
-  --line: rgba(0, 0, 0, 0.10);
-  --line-strong: rgba(0, 0, 0, 0.22);
-  --accent: #111111;
-  --accent-2: #111111;
-  --accent-ink: #ffffff;
-  --gold: #444444;
-  --danger: #a12626;
-  --grain: rgba(0, 0, 0, 0.035);
-  --edge: rgba(0, 0, 0, 0.04);
-  --logo-filter: invert(1);
+  color-scheme: dark;
+  --ink: #050505;
+  --surface: #0b0b0c;
+  --surface-2: #141416;
+  --paper: #f5f5f3;
+  --body: #d0d0ce;
+  --mute: #a1a1a0;
+  --faint: #777776;
+  --line: rgba(255, 255, 255, 0.10);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --accent: #f5f5f3;
+  --accent-2: #f5f5f3;
+  --accent-ink: #080808;
+  --gold: #b8b8b4;
+  --danger: #ff7777;
+  --grain: rgba(255, 255, 255, 0.055);
+  --edge: rgba(255, 255, 255, 0.05);
+  --logo-filter: none;
 }
 
 @theme inline {
@@ -45,6 +45,7 @@ html {
   background: var(--ink);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  color-scheme: dark;
 }
 
 body {
@@ -63,33 +64,26 @@ h1, h2, h3, h4 {
 }
 
 p { margin: 0; }
-button, input { font: inherit; }
+button, input, select, textarea { font: inherit; }
 img { display: block; }
-::selection { background: #111111; color: #ffffff; }
+::selection { background: #f5f5f3; color: #050505; }
 
 main { display: block; padding-top: 64px; }
 
 .wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 24px; }
 
-/* Compact marketplace rhythm and restrained motion. */
+/* Compact marketplace rhythm and restrained, accessible motion. */
 @keyframes pluco-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
-@keyframes pluco-live { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(17,17,17,.22); } 50% { opacity: .65; box-shadow: 0 0 0 4px rgba(17,17,17,0); } }
+@keyframes pluco-live { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(245,245,243,.20); } 50% { opacity: .65; box-shadow: 0 0 0 4px rgba(245,245,243,0); } }
 .market-enter { animation: pluco-enter .42s both; }
 .live-indicator { animation: pluco-live 2s ease-in-out infinite; }
-.market-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.market-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
 @media (min-width: 640px) { .market-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; } }
 @media (min-width: 1024px) { .market-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; } }
 @media (min-width: 1440px) { .market-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .market-enter, .live-indicator { animation: none !important; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
-@media (max-width: 640px) {
-  .wrap { padding-inline: 20px; }
-}
-.eyebrow {
-  font-size: 11px;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--mute);
-}
+@media (max-width: 640px) { .wrap { padding-inline: 18px; } }
+.eyebrow { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); }
 .hair { height: 1px; background: var(--line); width: 100%; }
 .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
 .focus-ring:focus-visible,
@@ -116,15 +110,8 @@ main { display: block; padding-top: 64px; }
   mask-image: linear-gradient(to bottom, black, transparent 78%);
   opacity: 0.6;
 }
-
-.grid-noise {
-  background-image: radial-gradient(var(--grain) 1px, transparent 1px);
-  background-size: 26px 26px;
-}
-
-.edge-fade {
-  background: linear-gradient(to bottom, var(--edge), transparent);
-}
+.grid-noise { background-image: radial-gradient(var(--grain) 1px, transparent 1px); background-size: 26px 26px; }
+.edge-fade { background: linear-gradient(to bottom, var(--edge), transparent); }
 
 @layer components {
   .btn {
@@ -132,28 +119,27 @@ main { display: block; padding-top: 64px; }
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 2.75rem;
-    padding-inline: 1.25rem;
+    min-height: 2.65rem;
+    padding-inline: 1.15rem;
     border-radius: 9999px;
-    background: #111111;
-    color: #ffffff;
+    background: var(--paper);
+    color: var(--ink);
     font-size: 13px;
-    font-weight: 600;
+    font-weight: 650;
     letter-spacing: -0.01em;
-    border: 0;
+    border: 1px solid transparent;
     cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
   }
-  .btn:hover { background: #333333; }
+  .btn:hover { background: #dededb; }
   .btn:active { transform: translateY(1px); }
-
   .btn-secondary {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 2.75rem;
-    padding-inline: 1.25rem;
+    min-height: 2.65rem;
+    padding-inline: 1.15rem;
     border-radius: 9999px;
     background: var(--surface-2);
     color: var(--paper);
@@ -162,16 +148,10 @@ main { display: block; padding-top: 64px; }
     letter-spacing: -0.01em;
     border: 1px solid var(--line);
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
   }
-  .btn-secondary:hover { border-color: var(--line-strong); background: #e5e5e3; }
-
-  /* Marketplace components use hairline borders, never heavy outlines. */
+  .btn-secondary:hover { border-color: var(--line-strong); background: #1c1c1e; }
+  .btn-secondary:active { transform: translateY(1px); }
   .market-shell, .market-card { border-width: 1px; border-color: var(--line); }
-
-  .card {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 1rem;
-  }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
 }

@@ -70,7 +70,7 @@ export function HomeShowcase() {
                 className={cn(
                   "focus-ring flex items-center gap-1.5 rounded-full border px-4 py-2 text-[12.5px] font-medium transition",
                   category === option.key
-                    ? "border-accent bg-accent text-white"
+                    ? "border-accent bg-accent text-ink"
                     : "border-line bg-surface text-body hover:border-line-strong hover:text-paper"
                 )}
               >
