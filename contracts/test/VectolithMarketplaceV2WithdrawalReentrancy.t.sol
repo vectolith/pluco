@@ -31,7 +31,7 @@ contract MarketplaceV2WithdrawalReentrancyTest is Test {
     function setUp() public {
         registry=new VectolithRegistryV2(address(this));
         art=new VectolithOriginals("Art","ART",5,0,0,artist,artist,treasury,0);
-        market=new VectolithMarketplaceV2(address(this),registry,treasury,250);
+        market=new VectolithMarketplaceV2(address(this), address(registry),treasury,250);
         vm.prank(artist); art.ownerMint(seller,"ipfs://piece");
         vm.prank(artist); registry.register(address(art),"Art","Art","");
         vm.prank(seller); art.setApprovalForAll(address(market),true);
