@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
-import { Footer } from "@/components/footer";
 import { MotionProvider } from "@/components/motion-provider";
 import { WalletProvider } from "@/components/wallet-provider";
 import { AccountGate } from "@/components/account-gate";
@@ -69,13 +68,12 @@ export default function RootLayout({
     <html lang="en" className={`${body.variable} ${heading.variable}`}>
       <body>
         <WalletProvider>
-              <MotionProvider>
-                <AccountGate>
-                  <Navbar />
-                  {children}
-                  <Footer />
-                </AccountGate>
-              </MotionProvider>
+          <MotionProvider>
+            <AccountGate>
+              <Navbar />
+              {children}
+            </AccountGate>
+          </MotionProvider>
         </WalletProvider>
       </body>
     </html>
