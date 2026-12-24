@@ -9,12 +9,15 @@ const ABI = [
   "event PriceUpdated(uint256 indexed listingId,uint256 price)",
   "event Delisted(uint256 indexed listingId)",
   "event Sold(uint256 indexed listingId,address indexed buyer,uint256 price,uint256 royalty,uint256 fee)",
+  "event OfferMade(uint256 indexed offerId,address indexed collection,uint256 indexed tokenId,address bidder,uint256 amount,uint64 expiresAt)",
+  "event OfferAccepted(uint256 indexed offerId,address indexed seller,uint256 amount,uint256 royalty,uint256 fee)",
+  "function offers(uint256 offerId) view returns(address bidder,address collection,uint256 tokenId,uint256 amount,uint64 expiresAt,bool active)",
   "function listings(uint256 listingId) view returns (address seller,address collection,uint256 tokenId,uint256 price,bool active)",
   "function name() view returns (string)",
 ];
 
 const iface = new Interface(ABI);
-const TOPICS = ["Listed", "PriceUpdated", "Delisted", "Sold"].map((name) => iface.getEvent(name)!.topicHash);
+const TOPICS = ["Listed", "PriceUpdated", "Delisted", "Sold", "OfferMade", "OfferAccepted"].map((name) => iface.getEvent(name)!.topicHash);
 const WINDOW_SIZE = 2000;
 
 type ListingDetails = { seller: string; collection: string; tokenId: bigint; price: bigint };
@@ -114,6 +117,22 @@ export async function readMarketActivity(toBlock?: number): Promise<MarketActivi
         seller = String(parsed.args[3]);
         price = BigInt(parsed.args[4]);
         kind = "list";
+      } else if (name === "OfferMade") {
+        listingId = BigInt(parsed.args[0]).toString();
+        collection = String(parsed.args[1]);
+        tokenId = BigInt(parsed.args[2]);
+        seller = String(parsed.args[3]);
+        price = BigInt(parsed.args[4]);
+        kind = "offer";
+      } else if (name === "OfferAccepted") {
+        listingId = BigInt(parsed.args[0]).toString();
+        const offer = await listingContract.offers(BigInt(listingId));
+        collection = String(offer[1]);
+        tokenId = BigInt(offer[2]);
+        seller = String(parsed.args[1]);
+        buyer = String(offer[0]);
+        price = BigInt(parsed.args[2]);
+        kind = "sale";
       } else {
         listingId = BigInt(parsed.args[0]).toString();
         const listing = await getListing(listingId);
