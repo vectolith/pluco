@@ -198,3 +198,19 @@ The existing deployed V1 marketplace does not support offers. PLUCO will not dis
 ## Onchain offers and listings
 
 Offers are funded with native ETH when created; the contract holds the escrow until the current NFT owner accepts, or the bidder cancels / anyone expires the offer. Refunds and sale proceeds use pull-payment credits. Offer acceptance re-checks current ownership, collection registration and marketplace approval, then uses safe ERC-721 delivery. Settlement reserves the marketplace fee first and caps EIP-2981 royalties to the remaining sale amount. Offer history is enumerable through bounded pagination. These capabilities are implemented in the unified marketplace candidate and integrated behind a deployment verification flag. They are not live on Base until the candidate is deployed, verified, and explicitly enabled in public/config.json.
+
+
+### Deploying and verifying the unified marketplace
+
+The unified settlement contract is `contracts/src/PLUCOMarketplace.sol`. It accepts the existing registry address, so collections already registered in the current Base registry remain eligible without re-registration. The deployment script refuses non-Base networks and checks the registry, treasury, owner, fee and existing PLUCO Originals registration after deployment.
+
+From `contracts/`, install the pinned dependencies and run:
+
+```sh
+npm ci
+PRIVATE_KEY=... npm run deploy:unified:base
+forge build
+bash scripts/verify-unified-marketplace.sh
+```
+
+Set `MARKETPLACE_OWNER`, `MARKETPLACE_REGISTRY`, `TREASURY`, and `PROTOCOL_FEE_BPS` explicitly when the deployment differs from the defaults. Never put a private key in source control or public CI variables. The deployment script writes a local deployment manifest and deliberately leaves frontend offers disabled. The manifest must be reviewed and committed only after the address and deployment transaction are confirmed. Source verification and independent security review are still required before changing `marketplace` or enabling `marketplaceOffersEnabled` in `public/config.json`.
