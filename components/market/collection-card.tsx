@@ -40,15 +40,15 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
   return (
     <Link
       href={href}
-      className="group block overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_16px_44px_rgba(0,0,0,.4)]"
+      className="market-card group block overflow-hidden rounded-xl border border-line bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_8px_24px_rgba(0,0,0,.09)]"
     >
-      <div className="relative h-24 opacity-85 transition group-hover:opacity-100" style={{ backgroundImage: accentFor(collection.key) }}>
+      <div className="relative h-20 opacity-85 transition group-hover:opacity-100" style={{ backgroundImage: accentFor(collection.key) }}>
         <div className="grid-noise absolute inset-0" />
       </div>
 
-      <div className="relative px-4 pb-4">
-        <div className="-mt-8 flex items-end justify-between">
-          <div className="relative z-10 grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border-2 border-surface bg-ink text-[20px] font-semibold uppercase text-paper shadow-lg">
+      <div className="relative px-3 pb-3">
+        <div className="-mt-6 flex items-end justify-between">
+          <div className="relative z-10 grid h-12 w-12 place-items-center overflow-hidden rounded-xl border border-surface bg-ink text-[17px] font-semibold uppercase text-paper shadow-sm">
             {collection.name.slice(0, 1)}
           </div>
           {collection.priceHistory ? <PriceSpark points={collection.priceHistory} width={72} height={28} /> : null}
@@ -60,7 +60,7 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
         </p>
         <p className="truncate text-[11.5px] text-mute">{collection.category}</p>
 
-        <div className="mt-3 grid grid-cols-3 gap-1 border-t border-line pt-3">
+        <div className="mt-2 grid grid-cols-3 gap-1 border-t border-line pt-2">
           <div>
             <p className="text-[10px] text-faint">Floor</p>
             <p className="num mt-0.5 flex items-center gap-1 text-[12px] font-medium text-paper">
