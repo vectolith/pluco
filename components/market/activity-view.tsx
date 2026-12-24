@@ -6,8 +6,9 @@ import { ActivityTable } from "./activity-table";
 import { Segmented } from "./toolbar";
 import { readMarketActivity, MarketActivityPage } from "@/lib/market/activity";
 import { ActivityEvent } from "@/lib/market/types";
+import { countActivityByKind, filterActivity, mergeActivity, type ActivityKindFilter } from "@/lib/market/activity-utils";
 
-type KindFilter = "all" | ActivityEvent["kind"];
+type KindFilter = ActivityKindFilter;
 
 export function ActivityView() {
   const [page, setPage] = useState<MarketActivityPage | null>(null);
@@ -23,7 +24,7 @@ export function ActivityView() {
     void readMarketActivity().then((result) => {
       if (!live) return;
       setPage(result);
-      setEvents(result.events);
+          setEvents(mergeActivity([], result.events));
       setError("");
     }).catch((cause: unknown) => {
       if (live) setError(cause instanceof Error ? cause.message : "Could not read marketplace events from Base.");
@@ -33,10 +34,8 @@ export function ActivityView() {
     return () => { live = false; };
   }, []);
 
-  const filtered = useMemo(
-    () => kind === "all" ? events : events.filter((event) => event.kind === kind),
-    [events, kind]
-  );
+  const filtered = useMemo(() => filterActivity(events, kind), [events, kind]);
+  const counts = useMemo(() => countActivityByKind(events), [events]);
 
   async function loadOlder() {
     if (!page || page.fromBlock <= page.deploymentBlock) return;
@@ -44,7 +43,7 @@ export function ActivityView() {
     setError("");
     try {
       const older = await readMarketActivity(page.fromBlock - 1);
-      setEvents((current) => [...current, ...older.events].sort((a, b) => (b.at ?? 0) - (a.at ?? 0)));
+          setEvents((current) => mergeActivity(current, older.events));
       setPage({ ...older, toBlock: page.toBlock });
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not load older marketplace events.");
@@ -66,11 +65,11 @@ export function ActivityView() {
         value={kind}
         onChange={setKind}
         options={[
-          { key: "all", label: "All", count: events.length },
-          { key: "list", label: "Listings", count: events.filter((event) => event.kind === "list").length },
-          { key: "update", label: "Price updates", count: events.filter((event) => event.kind === "update").length },
-          { key: "sale", label: "Sales", count: events.filter((event) => event.kind === "sale").length },
-          { key: "cancel", label: "Delisted", count: events.filter((event) => event.kind === "cancel").length },
+              { key: "all", label: "All", count: events.length },
+              { key: "list", label: "Listings", count: counts.list },
+              { key: "update", label: "Price updates", count: counts.update },
+              { key: "sale", label: "Sales", count: counts.sale },
+              { key: "cancel", label: "Delisted", count: counts.cancel },
         ]}
       />
       <div className="mt-4">

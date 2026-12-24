@@ -5,6 +5,7 @@ import { BrowserProvider, Contract, isAddress, keccak256, toUtf8Bytes, ZeroHash 
 import { ExternalLink, Loader2 } from "lucide-react";
 import { useWallet } from "@/components/wallet-provider";
 import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
+import { mismatchEvidence, resolveEvidenceUri, validateClaimDraft } from "@/lib/claim-validation";
 
 const ABI = [
   "function nonces(address creator) view returns (uint256)",
@@ -27,38 +28,16 @@ const TYPES = {
   ],
 };
 
-function resolveEvidenceURI(uri: string): string {
-  if (uri.startsWith("ipfs://")) return "https://ipfs.io/ipfs/" + uri.slice(7);
-  if (uri.startsWith("ar://")) return "https://arweave.net/" + uri.slice(5);
-  return uri;
-}
-
 async function verifyEvidenceDocument(uri: string, statement: string, contentHash: string): Promise<void> {
-  const response = await fetch(resolveEvidenceURI(uri), { cache: "no-store" });
+  const url = resolveEvidenceUri(uri);
+  if (!url) throw new Error("Provide an HTTPS, IPFS or Arweave evidence URI.");
+  const response = await fetch(url, { cache: "no-store" });
   if (!response.ok) throw new Error("The public evidence document could not be fetched. Check the URI and public CORS access.");
   const declaredLength = Number(response.headers.get("content-length") || "0");
   if (declaredLength > 1_000_000) throw new Error("Evidence document exceeds the 1 MB verification limit.");
   const body = await response.text();
-  if (body.length > 1_000_000) throw new Error("Evidence document exceeds the 1 MB verification limit.");
-
-  let documentStatement = body;
-  let documentContentHash = "";
-  try {
-    const parsed = JSON.parse(body) as Record<string, unknown>;
-    if (typeof parsed.statement === "string") documentStatement = parsed.statement;
-    if (typeof parsed.contentHash === "string") documentContentHash = parsed.contentHash;
-  } catch {
-    // Plain-text evidence documents use their complete text as the statement.
-  }
-
-  const expectedStatementHash = keccak256(toUtf8Bytes(statement.trim()));
-  const observedStatementHash = keccak256(toUtf8Bytes(documentStatement.trim()));
-  if (observedStatementHash !== expectedStatementHash) {
-    throw new Error("The evidence document statement does not match the statement you entered.");
-  }
-  if (contentHash && documentContentHash.toLowerCase() !== contentHash.toLowerCase()) {
-    throw new Error("The evidence document must include a matching contentHash field when an artwork hash is supplied.");
-  }
+  const mismatch = mismatchEvidence(body, statement, contentHash);
+  if (mismatch) throw new Error(mismatch);
 }
 
 const COLLECTION_WIDE = (BigInt(1) << BigInt(256)) - BigInt(1);
@@ -79,19 +58,10 @@ export function CreatorClaimForm() {
     setMessage("");
     setTxHash("");
     if (!account || !provider) { setMessage("Connect a wallet before submitting a creator claim."); return; }
-    if (!isAddress(collection) || collection === "0x0000000000000000000000000000000000000000") {
-      setMessage("Enter a valid collection contract address."); return;
-    }
-    if (!statement.trim()) { setMessage("Describe the authorship claim."); return; }
-    if (!/^(https:\/\/|ipfs:\/\/|ar:\/\/)[^\s]{1,504}$/.test(evidenceURI)) { setMessage("Provide an HTTPS, IPFS or Arweave evidence URI (maximum 512 characters)."); return; }
-    if (contentHash && !/^0x[0-9a-fA-F]{64}$/.test(contentHash)) {
-      setMessage("Content hash must be a 32-byte hex value."); return;
-    }
-    if (tokenId && !/^\d+$/.test(tokenId)) { setMessage("Token ID must be a non-negative integer."); return; }
+    if (!isAddress(collection)) { setMessage("Enter a valid collection contract address."); return; }
+    const invalid = validateClaimDraft({ collection, tokenId, statement, contentHash, evidenceURI, validDays });
+    if (invalid) { setMessage(invalid); return; }
     const days = Number(validDays);
-    if (!Number.isInteger(days) || days < 0 || days > 3650) {
-      setMessage("Expiry must be between 0 and 3650 days."); return;
-    }
 
     setBusy(true);
     try {

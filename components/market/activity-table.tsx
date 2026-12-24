@@ -25,11 +25,11 @@ export function ActivityTable({ events, empty }: { events: ActivityEvent[]; empt
       <table className="w-full min-w-[620px] border-collapse text-left">
         <thead>
           <tr className="border-b border-line text-[10px] uppercase tracking-[.16em] text-faint">
-            <th className="px-4 py-2.5 font-normal">Event</th>
-            <th className="px-4 py-2.5 font-normal">Item</th>
-            <th className="px-4 py-2.5 font-normal">Price</th>
-            <th className="px-4 py-2.5 font-normal">From</th>
-            <th className="px-4 py-2.5 font-normal">Time</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Event</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Item</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Price</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">From</th>
+                <th scope="col" className="px-4 py-2.5 font-normal">Time</th>
           </tr>
         </thead>
         <tbody>
