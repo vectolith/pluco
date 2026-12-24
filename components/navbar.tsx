@@ -16,6 +16,7 @@ const left = [
 ];
 
 const right = [
+  ["Studio", "/studio"],
   ["Mint", "/mint"],
   ["Sell", "/sell"],
   ["How it works", "/protocol"],
