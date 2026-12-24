@@ -54,6 +54,10 @@ export function hostedSession(app: AppKit) {
   return currentHostedSession(hostedAdapter(app));
 }
 
+export async function openHostedOnRamp(projectId: string) {
+  await getHostedWallet(projectId).open({ view: "OnRamp" });
+}
+
 export function connectHostedWallet(projectId: string) {
   return requestHostedSession(hostedAdapter(getHostedWallet(projectId)));
 }
