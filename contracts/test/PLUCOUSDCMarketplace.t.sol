@@ -122,7 +122,7 @@ contract PLUCOUSDCMarketplaceTest is Test {
     function test_RejectsZeroNonContractAndWrongDecimalPaymentTokens() public {
         vm.expectRevert(PLUCOUSDCMarketplace.ZeroAddress.selector);
         new PLUCOUSDCMarketplace(address(this), address(registry), treasury, FEE_BPS, address(0));
-        vm.expectRevert(PLUCOUSDCMarketplace.ZeroAddress.selector);
+        vm.expectRevert(PLUCOUSDCMarketplace.InvalidPaymentToken.selector);
         new PLUCOUSDCMarketplace(address(this), address(registry), treasury, FEE_BPS, address(0x1234));
         MockEighteenDecimalToken wrongDecimals = new MockEighteenDecimalToken();
         vm.expectRevert(PLUCOUSDCMarketplace.InvalidPaymentToken.selector);
