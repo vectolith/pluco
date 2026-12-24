@@ -1,4 +1,4 @@
-import { MarketItem, Trait } from "./types";
+import type { MarketItem, Trait } from "./types.ts";
 
 /**
  * Trait rarity, computed the way marketplaces do it: each trait value's

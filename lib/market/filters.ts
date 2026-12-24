@@ -1,10 +1,10 @@
-import {
-  EMPTY_FILTERS,
+import { EMPTY_FILTERS } from "./types.ts";
+import type {
   FilterState,
   MarketItem,
   SortKey,
   StatusFilter,
-} from "./types";
+} from "./types.ts";
 
 /** Toggle a value inside an array without mutating the previous state. */
 export function toggle<T>(list: T[], value: T): T[] {
