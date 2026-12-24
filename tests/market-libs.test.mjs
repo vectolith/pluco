@@ -20,17 +20,16 @@ function item(overrides = {}) {
     seller: "0x0000000000000000000000000000000000000001",
     traits: [],
     rarityRank: null,
-    listedAt: null,
     source: "chain",
     ...overrides,
   };
 }
 
 const sample = [
-  item({ id: "a:1", tokenId: 1, name: "Alpha #1", priceEth: 2, rarityRank: 2, listedAt: 100, traits: [{ type: "Eyes", value: "Laser" }, { type: "Hat", value: "Cap" }] }),
-  item({ id: "a:2", tokenId: 2, name: "Alpha #2", priceEth: 0.5, rarityRank: 1, listedAt: 300, traits: [{ type: "Eyes", value: "Laser" }, { type: "Hat", value: "None" }] }),
-  item({ id: "b:3", collectionKey: "b", collectionName: "Beta", category: "Photo", tokenId: 3, name: "Beta #3", priceEth: null, priceWei: null, listingId: null, rarityRank: null, listedAt: null }),
-  item({ id: "a:4", tokenId: 4, name: "Alpha #4", priceEth: 1, rarityRank: 3, listedAt: 200, traits: [{ type: "Eyes", value: "Closed" }] }),
+  item({ id: "a:1", tokenId: 1, name: "Alpha #1", priceEth: 2, listingId: 1, rarityRank: 2, traits: [{ type: "Eyes", value: "Laser" }, { type: "Hat", value: "Cap" }] }),
+  item({ id: "a:2", tokenId: 2, name: "Alpha #2", priceEth: 0.5, listingId: 2, rarityRank: 1, traits: [{ type: "Eyes", value: "Laser" }, { type: "Hat", value: "None" }] }),
+  item({ id: "b:3", collectionKey: "b", collectionName: "Beta", category: "Photo", tokenId: 3, name: "Beta #3", priceEth: null, priceWei: null, listingId: null, rarityRank: null }),
+  item({ id: "a:4", tokenId: 4, name: "Alpha #4", priceEth: 1, listingId: 4, rarityRank: 3, traits: [{ type: "Eyes", value: "Closed" }] }),
 ];
 
 test("filter toggles are immutable and drop empty trait buckets", () => {
@@ -64,8 +63,6 @@ test("item matching covers query, status, category, collection, price range and 
   assert.equal(matchesFilters(sample[0], { ...base, query: "alpha #1" }), true);
   assert.equal(matchesFilters(sample[1], { ...base, query: "ALPHA" }), true);
   assert.equal(matchesFilters(sample[2], { ...base, status: "buy-now" }), false);
-  assert.equal(matchesFilters(sample[2], { ...base, status: "unlisted" }), true);
-  assert.equal(matchesFilters(sample[0], { ...base, status: "unlisted" }), false);
   assert.equal(matchesFilters(sample[0], { ...base, categories: ["Photo"] }), false);
   assert.equal(matchesFilters(sample[2], { ...base, categories: ["Photo"] }), true);
   assert.equal(matchesFilters(sample[0], { ...base, collections: ["b"] }), false);
@@ -86,7 +83,7 @@ test("sorting puts unlisted items last and never treats a missing price as free"
   const desc = applyFilters(sample, { ...base, sort: "price-desc" }).map((row) => row.id);
   assert.deepEqual(desc, ["a:1", "a:4", "a:2", "b:3"]);
   const recent = applyFilters(sample, { ...base, sort: "recent" }).map((row) => row.id);
-  assert.deepEqual(recent, ["a:2", "a:4", "a:1", "b:3"]);
+  assert.deepEqual(recent, ["a:4", "a:2", "a:1", "b:3"]);
   const token = applyFilters(sample, { ...base, sort: "token-asc" }).map((row) => row.id);
   assert.deepEqual(token, ["a:1", "a:2", "b:3", "a:4"]);
   const rarity = applyFilters(sample, { ...base, sort: "rarity" }).map((row) => row.id);
@@ -115,7 +112,6 @@ test("price extent ignores unlisted items and is null when nothing is listed", (
 test("status labels and default filters stay stable", () => {
   assert.equal(statusLabel("all"), "All items");
   assert.equal(statusLabel("buy-now"), "Buy now");
-  assert.equal(statusLabel("unlisted"), "Not listed");
   const filters = defaultFilters();
   assert.deepEqual(filters.traits, {});
   filters.traits.Eyes = ["Laser"];

@@ -25,8 +25,6 @@ export type MarketItem = {
   traits: Trait[];
   /** Rank within the collection by trait rarity, 1 = rarest. Null without traits. */
   rarityRank: number | null;
-  /** Unix seconds from indexed block data; null when no timestamp is available. */
-  listedAt: number | null;
   source: ItemSource;
 };
 
@@ -91,7 +89,7 @@ export type SortKey =
   | "token-asc"
   | "rarity";
 
-export type StatusFilter = "all" | "buy-now" | "unlisted";
+export type StatusFilter = "all" | "buy-now";
 
 export type FilterState = {
   query: string;

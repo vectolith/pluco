@@ -39,7 +39,6 @@ export function matchesFilters(item: MarketItem, filters: FilterState): boolean 
   }
 
   if (filters.status === "buy-now" && item.priceEth === null) return false;
-  if (filters.status === "unlisted" && item.priceEth !== null) return false;
   if (filters.categories.length && !filters.categories.includes(item.category)) return false;
   if (filters.collections.length && !filters.collections.includes(item.collectionKey)) return false;
 
@@ -59,10 +58,11 @@ export function matchesFilters(item: MarketItem, filters: FilterState): boolean 
 }
 
 const SORTERS: Record<SortKey, (a: MarketItem, b: MarketItem) => number> = {
-  // Unlisted items sort to the back rather than counting as free.
+  // Missing prices remain last rather than being treated as free.
   "price-asc": (a, b) => (a.priceEth ?? Infinity) - (b.priceEth ?? Infinity),
   "price-desc": (a, b) => (b.priceEth ?? -1) - (a.priceEth ?? -1),
-  recent: (a, b) => (b.listedAt ?? 0) - (a.listedAt ?? 0) || b.tokenId - a.tokenId,
+  // Listing IDs increase monotonically on the deployed marketplace contract.
+  recent: (a, b) => (b.listingId ?? 0) - (a.listingId ?? 0) || b.tokenId - a.tokenId,
   "token-asc": (a, b) => a.tokenId - b.tokenId,
   rarity: (a, b) => (a.rarityRank ?? Infinity) - (b.rarityRank ?? Infinity),
 };
@@ -108,7 +108,6 @@ export function priceExtent(items: MarketItem[]): { min: number; max: number } |
 
 export function statusLabel(status: StatusFilter): string {
   if (status === "buy-now") return "Buy now";
-  if (status === "unlisted") return "Not listed";
   return "All items";
 }
 

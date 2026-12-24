@@ -132,7 +132,6 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
           options={[
             { key: "all", label: "All", count: items.length },
             { key: "buy-now", label: "Buy now", count: items.filter((item) => item.priceEth !== null).length },
-            { key: "unlisted", label: "Not listed", count: items.filter((item) => item.priceEth === null).length },
           ]}
         />
       </div>

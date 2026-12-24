@@ -136,7 +136,6 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       seller: listing.seller,
       traits: meta.traits,
       rarityRank: null,
-      listedAt: null,
       source: "chain",
     });
   });
