@@ -78,7 +78,15 @@ export function ItemDetail() {
     return () => { live = false; };
   }, [itemId]);
 
-  useEffect(() => { setNotice(""); setTransactionHash(""); setPurchaseComplete(false); }, [id]);
+  // Navigating to another item clears purchase feedback during render, which
+  // avoids a state-resetting effect.
+  const [renderedId, setRenderedId] = useState(id);
+  if (renderedId !== id) {
+    setRenderedId(id);
+    setNotice("");
+    setTransactionHash("");
+    setPurchaseComplete(false);
+  }
 
   async function buy() {
     if (!item || item.listingId === null || item.priceWei === null) return;
@@ -155,6 +163,7 @@ export function ItemDetail() {
         <div>
           <div className="relative aspect-square overflow-hidden border border-line bg-[#0f0f0f]">
             {item.image ? (
+              // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
               <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
             ) : (
               <div className="grid h-full place-items-center bg-gradient-to-br from-white/[.14] via-[#121212] to-ink">

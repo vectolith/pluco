@@ -49,6 +49,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
           {item.image ? (
             // Marketplace art is arbitrary user content from any gateway, so a
             // plain image element is used rather than a configured loader.
+                // eslint-disable-next-line @next/next/no-img-element
             <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
           ) : (
             <div className={cn("h-full w-full bg-gradient-to-br", accentFor(item))}>

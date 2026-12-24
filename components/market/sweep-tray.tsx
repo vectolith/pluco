@@ -28,6 +28,7 @@ export function SweepTray({ items, onClear, onRemove }: { items: MarketItem[]; o
               title={"Remove " + item.name}
               className="relative h-9 w-9 overflow-hidden border border-line-strong bg-surface-2"
             >
+              {/* eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways */}
               {item.image ? <img src={item.image} alt="" className="h-full w-full object-cover" /> : <span className="grid h-full place-items-center text-[9px] text-faint">#{item.tokenId}</span>}
             </button>
           ))}

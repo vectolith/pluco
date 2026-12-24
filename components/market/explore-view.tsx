@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Loader2, SlidersHorizontal } from "lucide-react";
@@ -20,12 +20,17 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
   const { loading, catalog, error } = useCatalog();
   const searchParams = useSearchParams();
   const [filters, setFilters] = useState<FilterState>({ ...defaultFilters(), query: initialQuery || searchParams.get("q") || "" });
-  const [visible, setVisible] = useState(PAGE_SIZE);
+  // The visible window is tied to the filter object it was opened for, so any
+  // filter change starts a fresh page without an effect resetting state.
+  const [visibleState, setVisibleState] = useState({ filters, count: PAGE_SIZE });
+  if (visibleState.filters !== filters) setVisibleState({ filters, count: PAGE_SIZE });
+  const visible = visibleState.count;
+  const setVisible = (count: number) => setVisibleState({ filters, count });
   const [railOpen, setRailOpen] = useState(false);
   const [basket, setBasket] = useState<string[]>([]);
 
-  const items = catalog?.items ?? [];
-  const collections = catalog?.collections ?? [];
+  const items = useMemo(() => catalog?.items ?? [], [catalog]);
+  const collections = useMemo(() => catalog?.collections ?? [], [catalog]);
 
   // Facets are built from everything, not the filtered set, so the rail never
   // collapses to a single option after the first click.
@@ -57,8 +62,6 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
   const filtered = useMemo(() => applyFilters(items, filters), [items, filters]);
   const extent = useMemo(() => priceExtent(filtered), [filtered]);
   const selected = useMemo(() => filtered.filter((item) => basket.includes(item.id)), [filtered, basket]);
-
-  useEffect(() => { setVisible(PAGE_SIZE); }, [filters]);
 
   function toggleBasket(id: string) {
     setBasket((current) => (current.includes(id) ? current.filter((value) => value !== id) : [...current, id]));
