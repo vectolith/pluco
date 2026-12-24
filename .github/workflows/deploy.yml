@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: pluco-github-pages-deploy
+  group: ${{ github.workflow }}-${{ github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -55,17 +55,34 @@ jobs:
       - name: Disable Jekyll
         run: touch out/.nojekyll
 
+      - name: Ensure this build still matches the latest main commit
+        id: freshness
+        shell: bash
+        run: |
+          set -euo pipefail
+          latest_main="$(git ls-remote origin refs/heads/main | awk '{print $1}')"
+          checked_out="$(git rev-parse HEAD)"
+          if [[ -z "$latest_main" || "$latest_main" != "$checked_out" ]]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale Pages artifact; main advanced during this build."
+          else
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Publish
+        if: steps.freshness.outputs.stale == 'false'
         uses: peaceiris/actions-gh-pages@84c30a85c19949d7eee79c4ff27748b70285e453 # v4.1.0
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
           publish_branch: gh-pages
+          force_orphan: true
           publish_dir: ./out
           user_name: github-actions[bot]
           user_email: 41898282+github-actions[bot]@users.noreply.github.com
           commit_message: deploy ${{ github.sha }}
 
       - name: Smoke test published GitHub Pages site
+        if: steps.freshness.outputs.stale == 'false'
         shell: bash
         run: |
           set -euo pipefail
