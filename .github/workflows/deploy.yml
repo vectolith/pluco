@@ -107,7 +107,7 @@ jobs:
 
           route_file="$(mktemp)"
           trap 'rm -f "$html_file" "$auth_health_file" "$auth_settings_file" "$auth_response_file" "$route_file"' EXIT
-          for route in launch mint collections studio explore marketplace sell profile/view; do
+          for route in launch mint collections studio explore marketplace sell connect profile/view; do
             route_url="${site_url}${route}/"
             route_ready=0
             for attempt in $(seq 1 12); do
