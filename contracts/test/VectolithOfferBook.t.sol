@@ -22,6 +22,7 @@ contract VectolithOfferBookTest is Test {
         art = new VectolithOriginals("PLUCO Originals", "PLUCO", 10, 0, 0, artist, artist, treasury, 0);
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://art");
+        vm.prank(artist);
         registry.register(address(art), "PLUCO Originals", "Digital Art", "");
         vm.deal(bidder, 10 ether);
         vm.prank(seller);
