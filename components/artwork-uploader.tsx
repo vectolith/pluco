@@ -1,7 +1,6 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Image from "next/image";
 import { ImagePlus, Loader2, UploadCloud } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { uploadArtworkAndMetadata } from "@/lib/artwork-storage";
