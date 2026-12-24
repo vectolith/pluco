@@ -21,6 +21,8 @@ export type MarketItem = {
   /** Exact onchain listing amount in wei. Null when no active listing exists. */
   priceWei: string | null;
   listingId: number | null;
+  /** Contract that owns this listing; legacy listings remain purchasable after cutover. */
+  listingMarketplace: string | null;
   seller: string | null;
   traits: Trait[];
   /** Rank within the collection by trait rarity, 1 = rarest. Null without traits. */
