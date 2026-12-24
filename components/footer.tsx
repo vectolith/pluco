@@ -5,7 +5,8 @@ const columns = [
   {
     title: "Marketplace",
     links: [
-      ["Explore artwork", "/explore"],\n      ["Token market", "/trade"],
+      ["Explore artwork", "/explore"],
+      ["Token market", "/trade"],
       ["Collections", "/collections"],
       ["Rankings", "/rankings"],
       ["Activity", "/activity"],
