@@ -11,6 +11,7 @@ const routes: { path: string; priority: number }[] = [
   { path: "/marketplace", priority: 0.9 },
   { path: "/creators", priority: 0.8 },
   { path: "/mint", priority: 0.8 },
+  { path: "/studio", priority: 0.7 },
   { path: "/verification", priority: 0.6 },
   { path: "/protocol", priority: 0.6 },
   { path: "/community", priority: 0.5 },
