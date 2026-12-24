@@ -243,7 +243,7 @@ export function ItemDetail() {
           </div>
 
           {item.listingId !== null && item.seller && item.priceWei && account && item.seller.toLowerCase() === account.toLowerCase() ? (
-            <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} marketplaceAddress={item.listingMarketplace || (await loadChainConfig()).marketplace} />
+            <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} marketplaceAddress={item.listingMarketplace || ""} />
           ) : null}
 
           {collection?.address ? <OfferPanel collection={collection.address} tokenId={item.tokenId} /> : null}
