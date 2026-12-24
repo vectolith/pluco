@@ -37,7 +37,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
   const [enabled, setEnabled] = useState(false);
   const [amount, setAmount] = useState("");
   const [rows, setRows] = useState<OfferRow[]>([]);
-  const [creditBalance, setCreditBalance] = useState(0n);
+  const [creditBalances, setCreditBalances] = useState<{ address: string; balance: bigint; legacy: boolean }[]>([]);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [txHash, setTxHash] = useState("");
@@ -47,7 +47,13 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     setEnabled(config.marketplaceOffersEnabled === true);
     if (config.marketplaceOffersEnabled !== true) return;
     const read = new Contract(config.marketplace, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
-    setCreditBalance(account ? BigInt(await read.credits(account)) : 0n);
+    const creditAddresses = [...new Set([config.marketplace, config.legacyMarketplace].filter(Boolean))] as string[];
+    const balances = await Promise.all(creditAddresses.map(async (address) => ({
+      address,
+      balance: account ? BigInt(await new Contract(address, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET)).credits(account)) : 0n,
+      legacy: Boolean(config.legacyMarketplace && address.toLowerCase() === config.legacyMarketplace.toLowerCase()),
+    })));
+    setCreditBalances(balances);
     const total = BigInt(await read.getOfferCount(collection, BigInt(tokenId)));
     const offset = total > 50n ? total - 50n : 0n;
     const ids: bigint[] = await read.getOffers(collection, BigInt(tokenId), offset, 50);
@@ -67,7 +73,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
 
   useEffect(() => { void refresh().catch((error) => setStatus(error instanceof Error ? error.message : "Offers could not be loaded.")); }, [refresh]);
 
-  async function act(action: "make" | "cancel" | "expire" | "accept" | "withdraw", offerId?: bigint) {
+  async function act(action: "make" | "cancel" | "expire" | "accept" | "withdraw", offerId?: bigint, settlementAddress?: string) {
     if (!provider || !account) { setStatus("Connect a wallet to continue."); return; }
     setBusy(true); setStatus(""); setTxHash("");
     try {
@@ -78,7 +84,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
       await switchChain(BASE_MAINNET);
       const wallet = new BrowserProvider(provider as never);
       const signer = await wallet.getSigner();
-      const market = new Contract(config.marketplace, ABI, signer);
+      const market = new Contract(action === "withdraw" && settlementAddress ? settlementAddress : config.marketplace, ABI, signer);
       let tx;
       if (action === "make") {
         const value = parseEther(amount.trim());
@@ -137,12 +143,12 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
         <p className="text-[11px] uppercase tracking-[.14em] text-faint">Onchain offers</p>
         <button type="button" onClick={() => void refresh()} disabled={busy} className="text-[11px] text-mute underline">Refresh</button>
       </div>
-      {account && creditBalance > 0n ? (
-        <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
-          <div><p className="text-[10px] text-faint">Withdrawable marketplace balance</p><p className="num text-[13px] text-paper">{formatEther(creditBalance)} ETH</p></div>
-          <button type="button" onClick={() => void act("withdraw")} disabled={busy} className="btn-secondary text-[11px]">Withdraw ETH</button>
+      {account ? creditBalances.filter((entry) => entry.balance > 0n).map((entry) => (
+        <div key={entry.address} className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
+          <div><p className="text-[10px] text-faint">{entry.legacy ? "Previous marketplace balance" : "Marketplace balance"}</p><p className="num text-[13px] text-paper">{formatEther(entry.balance)} ETH</p></div>
+          <button type="button" onClick={() => void act("withdraw", undefined, entry.address)} disabled={busy} className="btn-secondary text-[11px]">Withdraw ETH</button>
         </div>
-      ) : null}
+      )) : null}
       {account ? (
         <div className="mt-3 flex gap-2">
           <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="Offer in ETH" aria-label="Offer amount in ETH" className="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper" />
