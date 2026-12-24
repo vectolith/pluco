@@ -31,7 +31,7 @@ export function getHostedWallet(projectId: string): AppKit {
         emailShowWallets: true,
         socials: ["google", "x", "github", "discord", "apple", "facebook", "farcaster"],
         swaps: false,
-        onramp: false,
+        onramp: true,
       },
     });
   }
