@@ -91,4 +91,55 @@ contract VectolithMarketplaceOffersTest is Test {
         assertEq(page[0], second);
         assertTrue(first < second);
     }
+
+    function test_BidderCannotAcceptTheirOwnOfferAfterAcquiringTheNFT() public {
+        uint256 id = _offer();
+        vm.prank(seller);
+        art.transferFrom(seller, bidder, 1);
+        vm.prank(bidder);
+        vm.expectRevert(VectolithMarketplaceV2.BidderCannotAccept.selector);
+        market.acceptOffer(id);
+        (,,,,,bool active) = market.offers(id);
+        assertTrue(active);
+        assertEq(market.credits(bidder), 0);
+    }
+
+    function testFuzz_OfferFeeAndRoyaltyCreditsConserveEscrow(
+        uint96 rawAmount,
+        uint16 rawFeeBps,
+        uint96 rawRoyaltyBps
+    ) public {
+        uint256 amount = bound(uint256(rawAmount), 1, 10 ether);
+        uint96 feeBps = uint96(bound(uint256(rawFeeBps), 0, 500));
+        uint96 royaltyBps = uint96(bound(uint256(rawRoyaltyBps), 0, 10_000));
+        market.setFee(feeBps);
+        vm.prank(artist);
+        art.setDefaultRoyalty(artist, royaltyBps);
+        vm.deal(bidder, amount);
+        vm.prank(bidder);
+        uint256 id = market.makeOffer{value: amount}(
+            address(art), 1, uint64(block.timestamp + 1 days)
+        );
+        vm.prank(seller);
+        market.acceptOffer(id);
+
+        uint256 fee = amount * feeBps / 10_000;
+        uint256 royalty = amount * royaltyBps / 10_000;
+        if (royalty > amount - fee) royalty = amount - fee;
+        uint256 sellerAmount = amount - fee - royalty;
+        assertEq(market.credits(treasury), fee);
+        assertEq(market.credits(artist), royalty);
+        assertEq(market.credits(seller), sellerAmount);
+        assertEq(
+            market.credits(treasury) + market.credits(artist) + market.credits(seller),
+            amount
+        );
+        assertEq(address(market).balance, amount);
+    }
+
+    function test_OfferPaginationRejectsUnboundedPageSize() public {
+        _offer();
+        vm.expectRevert(VectolithMarketplaceV2.OfferPageTooLarge.selector);
+        market.getOffers(address(art), 1, 0, 101);
+    }
 }
