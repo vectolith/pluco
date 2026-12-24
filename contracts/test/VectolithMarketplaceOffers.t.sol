@@ -18,7 +18,7 @@ contract VectolithMarketplaceOffersTest is Test {
 
     function setUp() public {
         registry = new VectolithRegistryV2(address(this));
-        market = new VectolithMarketplaceV2(address(this), registry, treasury, 250);
+        market = new VectolithMarketplaceV2(address(this), address(registry), treasury, 250);
         art = new VectolithOriginals("PLUCO Originals", "PLUCO", 10, 0, 0, artist, artist, treasury, 0);
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://art");
