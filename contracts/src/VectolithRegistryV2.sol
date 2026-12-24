@@ -32,7 +32,8 @@ contract VectolithRegistryV2 is Ownable {
 
     event CollectionRegistered(address indexed collection, address indexed controller, string name, string category);
     event CollectionStatusChanged(address indexed collection, bool active);
-    event CollectionMetadataUpdated(address indexed collection, string metadataURI);\n    event CollectionControllerChanged(address indexed collection, address indexed previousController, address indexed newController);
+    event CollectionMetadataUpdated(address indexed collection, string metadataURI);
+    event CollectionControllerChanged(address indexed collection, address indexed previousController, address indexed newController);
 
     error ZeroAddress();
     error NotContract();
