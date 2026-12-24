@@ -60,6 +60,7 @@ export type ChainCollection = {
 
 export type ChainListing = {
   listingId: number;
+  marketplace: string;
   seller: string;
   collection: string;
   collectionName: string;
@@ -187,40 +188,43 @@ export async function readCollectionDetail(address: string): Promise<ReadResult<
 /** Active listings, newest first, with the collection name and token URI resolved. */
 export async function readListings(max = 24): Promise<ReadResult<ChainListing[]>> {
   const config = await loadChainConfig();
-  if (!config.marketplace) return { data: [], error: null, configured: false };
+  const addresses = [...new Set([config.marketplace, config.legacyMarketplace].filter(Boolean))] as string[];
+  if (!addresses.length) return { data: [], error: null, configured: false };
 
   try {
-    const market = new Contract(config.marketplace, MARKETPLACE_ABI, getProvider());
-    const total = Number(await market.listingCount());
-    if (total === 0) return { data: [], error: null, configured: true };
+    const scanned = await Promise.all(addresses.map(async (address) => {
+      const market = new Contract(address, MARKETPLACE_ABI, getProvider());
+      const totalRaw = BigInt(await market.listingCount());
+      if (totalRaw > 1_000_000n) throw new Error("Marketplace listing history exceeds the browser safety limit.");
+      const total = Number(totalRaw);
+      const active: { id: number; marketplace: string; seller: string; collection: string; tokenId: number; price: bigint }[] = [];
+      const batchSize = 40;
+      for (let end = total; end > 0 && active.length < max; end -= batchSize) {
+        const first = Math.max(1, end - batchSize + 1);
+        const ids = Array.from({ length: end - first + 1 }, (_, i) => end - i);
+        const rows = await Promise.all(ids.map(async (id) => {
+          const raw = (await market.listings(id)) as [string, string, bigint, bigint, boolean];
+          return { id, marketplace: address, seller: raw[0], collection: raw[1], tokenId: Number(raw[2]), price: raw[3], active: raw[4] };
+        }));
+        active.push(...rows.filter((row) => row.active).slice(0, max - active.length));
+      }
+      return active;
+    }));
 
-    // Inactive listings are common as sellers cancel or replace listings. Scan
-    // backwards in bounded batches until we have enough active rows, rather
-    // than allowing the latest cancelled rows to hide older active listings.
-    const active: { id: number; seller: string; collection: string; tokenId: number; price: bigint }[] = [];
-    const batchSize = 40;
-    for (let end = total; end > 0 && active.length < max; end -= batchSize) {
-      const start = Math.max(1, end - batchSize + 1);
-      const ids = Array.from({ length: end - start + 1 }, (_, i) => end - i);
-      const rows = await Promise.all(ids.map(async (id) => {
-        const raw = (await market.listings(id)) as [string, string, bigint, bigint, boolean];
-        return { id, seller: raw[0], collection: raw[1], tokenId: Number(raw[2]), price: raw[3], active: raw[4] };
-      }));
-      active.push(...rows.filter((row) => row.active).slice(0, max - active.length));
-    }
-
+    const active = scanned.flat();
     const registry = config.registry ? new Contract(config.registry, REGISTRY_ABI, getProvider()) : null;
     const resolved = await Promise.all(
       active.map(async (row) => {
         const token = new Contract(row.collection, TOKEN_ABI, getProvider());
         const [collectionInfo, uri] = await Promise.all([
           registry
-            ? (registry.get(row.collection) as Promise<{ name: string; category: string; active: boolean }>).then((c) => ({ name: c.name, category: c.category, active: c.active })).catch(() => ({ name: "", category: "", active: true }))
+            ? (registry.get(row.collection) as Promise<{ name: string; category: string; active: boolean }>).then((item) => ({ name: item.name, category: item.category, active: item.active })).catch(() => ({ name: "", category: "", active: true }))
             : Promise.resolve({ name: "", category: "", active: true }),
           token.tokenURI(row.tokenId).catch(() => ""),
         ]);
         return {
           listingId: row.id,
+          marketplace: row.marketplace,
           seller: row.seller,
           collection: row.collection,
           collectionName: collectionInfo.name || `${row.collection.slice(0, 6)}…${row.collection.slice(-4)}`,
@@ -233,8 +237,9 @@ export async function readListings(max = 24): Promise<ReadResult<ChainListing[]>
         };
       }),
     );
-    const listings = resolved.filter((row) => row.registryActive).map(({ registryActive: _registryActive, ...row }) => row);
-
+    const listings = resolved
+      .filter((row) => row.registryActive)
+      .map(({ registryActive: _registryActive, ...row }) => row);
     return { data: listings, error: null, configured: true };
   } catch (err) {
     return { data: [], error: explain(err), configured: true };
