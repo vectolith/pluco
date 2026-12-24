@@ -33,10 +33,10 @@ function numeric(row: CollectionSummary, field: SortField): number {
 }
 
 const AVATARS = [
-  "linear-gradient(135deg,#2081e2,#7b61ff)",
-  "linear-gradient(135deg,#7b61ff,#e879f9)",
-  "linear-gradient(135deg,#12b3a8,#22d3ee)",
-  "linear-gradient(135deg,#e2b167,#ef4444)",
+  "linear-gradient(135deg,#111111,#555555)",
+  "linear-gradient(135deg,#222222,#666666)",
+  "linear-gradient(135deg,#444444,#888888)",
+  "linear-gradient(135deg,#666666,#aaaaaa)",
 ];
 
 function avatarFor(key: string): string {
