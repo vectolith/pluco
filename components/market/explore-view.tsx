@@ -87,30 +87,30 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
   }
 
   return (
-    <div className="pb-28">
-          <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="market-enter pb-20">
+          <div className="mb-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {[
               ["Listed now", compact(listedCount)],
               ["Lowest ask", extent ? formatEth(extent.min) + " ETH" : "—"],
               ["Collections", compact(collections.length)],
               ["On Base", compact(chainCount) + " items"],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-line bg-surface px-5 py-4">
+              <div key={label} className="rounded-xl border border-line bg-surface px-3 py-2.5">
                 <p className="text-[11px] text-faint">{label}</p>
-                <p className="num mt-1 text-[22px] font-semibold text-paper">{value}</p>
+                <p className="num mt-0.5 text-[18px] font-semibold text-paper">{value}</p>
               </div>
             ))}
           </div>
 
           {trending.length ? (
-            <section className="mb-8">
-              <div className="mb-3 flex items-end justify-between gap-4">
+            <section className="mb-6">
+              <div className="mb-2.5 flex items-end justify-between gap-4">
                     <div>
-                      <h2 className="text-[22px] sm:text-[26px]">Trending collections</h2>
+                      <h2 className="text-[18px] sm:text-[20px]">Trending collections</h2>
                     </div>
                     <Link href="/rankings" className="link-underline text-[12px] text-mute hover:text-paper">All rankings</Link>
                   </div>
-                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {trending.map((collection) => (
                   <CollectionCard key={collection.key} collection={collection} />
                 ))}
@@ -136,7 +136,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
         />
       </div>
 
-      <div className="grid gap-6 lg:grid-cols-[236px_minmax(0,1fr)]">
+      <div className="grid gap-4 lg:grid-cols-[208px_minmax(0,1fr)]">
         <div className={railOpen ? "block" : "hidden lg:block"}>
           <FilterRail
             filters={filters}
@@ -160,7 +160,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
             onToggleFilters={() => setRailOpen(!railOpen)}
           />
 
-          <div className="pt-3">
+          <div className="pt-2">
             <ActiveChips filters={filters} onChange={setFilters} />
           </div>
 
