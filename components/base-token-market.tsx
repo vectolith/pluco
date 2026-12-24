@@ -328,9 +328,21 @@ export function BaseTokenMarket() {
           const latestAccount = await signer.getAddress();
           const latestNetwork = await browser.getNetwork();
           if (latestAccount !== account || Number(latestNetwork.chainId) !== BASE) throw new Error("Wallet account or network changed after approval. Request a new quote.");
+          // Approval changes wallet state and can take longer than the quote lifetime.
+          // Never execute the pre-approval transaction after waiting for approval.
+          setQuote(null);
+          setNotice("Token approval confirmed on Base. Request a fresh quote before the swap; no swap has been sent.");
+          return;
         }
       }
-      if (Date.now() - quoteAt > 120_000) throw new Error("The quote is too old after approval. Request a fresh quote; no swap was sent.");
+      if (Date.now() - quoteAt > 30_000) throw new Error("The quote expired before signing. Request a fresh quote; no swap was sent.");
+      const finalAccount = await signer.getAddress();
+      const finalNetwork = await browser.getNetwork();
+      if (finalAccount !== account || Number(finalNetwork.chainId) !== BASE) throw new Error("Wallet account or network changed before signing. Request a new quote.");
+      if (!validAddress(quote.transactionRequest.to) || !/^0x[0-9a-fA-F]+$/.test(quote.transactionRequest.data) ||
+          (quote.transactionRequest.chainId !== undefined && quote.transactionRequest.chainId !== BASE)) {
+        throw new Error("The transaction request no longer passes Base transaction validation. Nothing was sent.");
+      }
       setNotice("Confirm the quoted swap in your wallet. Review the destination and amount before signing.");
       const tx = await signer.sendTransaction({
         to: quote.transactionRequest.to,
