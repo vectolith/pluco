@@ -5,6 +5,8 @@ export type ChainConfig = {
   originalsDeploymentTx?: string;
   registry: string;
   marketplace: string;
+  /** Previous immutable marketplace retained for existing listing settlement after cutover. */
+  legacyMarketplace?: string;
   marketplaceDeploymentTx?: string;
   /** Enabled only after the unified marketplace is deployed and verified on Base. */
   marketplaceOffersEnabled?: boolean;
@@ -62,6 +64,7 @@ export function loadChainConfig(): Promise<ChainConfig> {
         originalsDeploymentTx: typeof file.originalsDeploymentTx === "string" && /^0x[0-9a-fA-F]{64}$/.test(file.originalsDeploymentTx) ? file.originalsDeploymentTx : FALLBACK.originalsDeploymentTx,
         registry: isAddress(file.registry) ? file.registry! : FALLBACK.registry,
         marketplace: isAddress(file.marketplace) ? file.marketplace! : FALLBACK.marketplace,
+        legacyMarketplace: isAddress(file.legacyMarketplace) ? file.legacyMarketplace! : undefined,
         marketplaceOffersEnabled: file.marketplaceOffersEnabled === true,
         marketplaceDeploymentTx: typeof file.marketplaceDeploymentTx === "string" && /^0x[0-9a-fA-F]{64}$/.test(file.marketplaceDeploymentTx) ? file.marketplaceDeploymentTx : FALLBACK.marketplaceDeploymentTx,
         creatorAttestationDeploymentBlock: Number.isSafeInteger(file.creatorAttestationDeploymentBlock) && Number(file.creatorAttestationDeploymentBlock) >= 0 ? Number(file.creatorAttestationDeploymentBlock) : undefined,
