@@ -85,12 +85,14 @@ export function BaseTokenMarket() {
   const [failure, setFailure] = useState("");
   const [slippage, setSlippage] = useState("0.5");
   const [customAddress, setCustomAddress] = useState("");
+  const [acknowledgeUnverified, setAcknowledgeUnverified] = useState(false);
   const [fromBalance, setFromBalance] = useState("—");
   const [toBalance, setToBalance] = useState("—");
   const [clock, setClock] = useState(Date.now());
   const requestId = useRef(0);
 
   const browser = useMemo(() => provider ? new BrowserProvider(provider as unknown as Eip1193Provider) : null, [provider]);
+  const unverified = Boolean(from.verificationStatus === "unverified" || to?.verificationStatus === "unverified");
   const filtered = useMemo(() => {
     const term = query.trim().toLowerCase();
     if (!term) return tokens.slice(0, 80);
@@ -154,6 +156,10 @@ export function BaseTokenMarket() {
   }, [browser, customAddress]);
 
   const getQuote = useCallback(async () => {
+    if (unverified && !acknowledgeUnverified) {
+      setFailure("Acknowledge the unverified-token risk before requesting a quote.");
+      return;
+    }
     if (!to || !amount.trim() || Number(amount) <= 0) {
       setFailure("Choose both tokens and enter an amount greater than zero.");
       return;
@@ -189,7 +195,8 @@ export function BaseTokenMarket() {
       const result = data as Quote;
       if (!validAddress(result.transactionRequest?.to || "") || !/^0x[0-9a-fA-F]+$/.test(result.transactionRequest.data || "") ||\n          (result.transactionRequest.chainId !== undefined && result.transactionRequest.chainId !== BASE) ||
           !result.estimate?.toAmount || !result.estimate?.toAmountMin ||
-          result.action?.fromToken?.chainId !== BASE || result.action?.toToken?.chainId !== BASE) {
+          result.action?.fromToken?.chainId !== BASE || result.action?.toToken?.chainId !== BASE ||
+          result.action?.fromToken?.verificationStatus === "flagged" || result.action?.toToken?.verificationStatus === "flagged") {
         throw new Error("The routing provider returned an incomplete or non-Base quote. No transaction can be sent.");
       }
       if (current !== requestId.current) return;
@@ -200,7 +207,7 @@ export function BaseTokenMarket() {
     } finally {
       if (current === requestId.current) setLoadingQuote(false);
     }
-  }, [account, amount, from, slippage, to]);
+  }, [account, acknowledgeUnverified, amount, from, slippage, to, unverified]);
 
   const executeSwap = useCallback(async () => {
     if (!quote || !browser || !account || !provider) {
@@ -262,12 +269,12 @@ export function BaseTokenMarket() {
     if (showPicker === "from") setFrom(token);
     else setTo(token);
     setQuote(null);
+    setAcknowledgeUnverified(false);
     setShowPicker(null);
     setQuery("");
   }
 
   const quoteFresh = Boolean(quote && clock - quoteAt <= 30_000);
-  const unverified = Boolean(from.verificationStatus === "unverified" || to?.verificationStatus === "unverified");
 
   return (
     <div className="mx-auto grid max-w-[1120px] gap-8 lg:grid-cols-[1.05fr_.95fr]">
@@ -318,7 +325,7 @@ export function BaseTokenMarket() {
           </select>
         </div>
 
-        {unverified && <div className="mt-4 flex gap-2 rounded-lg border border-amber-400/30 bg-amber-400/[.06] p-3 text-[11px] leading-5 text-amber-100"><AlertTriangle size={15} className="mt-0.5 shrink-0" />One selected token is unverified. Confirm its contract address and understand the risk before trading.</div>}
+        {unverified && <div className="mt-4 rounded-lg border border-amber-400/30 bg-amber-400/[.06] p-3 text-[11px] leading-5 text-amber-100"><div className="flex gap-2"><AlertTriangle size={15} className="mt-0.5 shrink-0" />One selected token is unverified. Confirm its full contract address and understand the risk before trading.</div><label className="mt-3 flex items-start gap-2 text-amber-50"><input type="checkbox" checked={acknowledgeUnverified} onChange={(event) => { setAcknowledgeUnverified(event.target.checked); setQuote(null); }} className="mt-0.5 accent-white" /><span>I understand this token is unverified and may be unsafe or illiquid.</span></label></div>}
         {failure && <p role="alert" className="mt-4 rounded-lg border border-red-400/25 bg-red-400/[.06] p-3 text-[12px] leading-5 text-red-200">{failure}</p>}
         {notice && <p role="status" className="mt-4 rounded-lg border border-line bg-paper/[.04] p-3 text-[12px] leading-5 text-body">{notice}</p>}
 
