@@ -4,7 +4,7 @@
 [![Deploy](https://github.com/vectolith/pluco-network/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/vectolith/pluco-network/actions/workflows/deploy.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
-**Live:** [PLUCO Network](https://vectolith.github.io/pluco-network/). Each deployment smoke-tests the public homepage and its JavaScript/CSS assets, then checks Supabase Auth health, email-provider configuration, and the password-login endpoint. This does not simulate a real user session or submit a wallet transaction.
+**Public hosting:** Cloudflare Pages is the primary host at [pluco.pages.dev](https://pluco.pages.dev/); GitHub Pages remains available as a fallback at [vectolith.github.io/pluco-network](https://vectolith.github.io/pluco-network/). See [hosting and deployment configuration](docs/hosting.md). The GitHub Pages smoke test checks static routes/assets and Supabase Auth endpoints; it does not simulate a real user session or submit a wallet transaction.
 
 PLUCO is a consumer-facing art marketplace on Base. Creators can bring collections and mint work; collectors can discover pieces, connect a wallet, and buy directly. This repository contains the product experience, built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Framer Motion, exported as a fully static site. PLUCO is an end-user destination for discovering, collecting, creating and trading digital art. It is not a developer tool, developer platform, SDK, API product or integration service.
 
