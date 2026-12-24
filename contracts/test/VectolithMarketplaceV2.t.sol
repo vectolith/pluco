@@ -277,4 +277,9 @@ contract PLUCOMarketplaceTest is Test {
         assertEq(market.credits(seller), LIST_PRICE - royalty - fee);
         assertEq(market.credits(artist)+market.credits(treasury)+market.credits(seller),LIST_PRICE);
     }
+
+    function test_RevertWhen_RegistrySetterUsesAnAddressWithoutCode() public {
+        vm.expectRevert(PLUCOMarketplace.InvalidRegistry.selector);
+        market.setRegistry(address(0x1234));
+    }
 }
