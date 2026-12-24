@@ -45,7 +45,6 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
   const refresh = useCallback(async () => {
     const config = await loadChainConfig();
     setEnabled(config.marketplaceOffersEnabled === true);
-    if (config.marketplaceOffersEnabled !== true) return;
     const read = new Contract(config.marketplace, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
     const creditAddresses = [...new Set([config.marketplace, config.legacyMarketplace].filter(Boolean))] as string[];
     const balances = await Promise.all(creditAddresses.map(async (address) => ({
@@ -54,6 +53,10 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
       legacy: Boolean(config.legacyMarketplace && address.toLowerCase() === config.legacyMarketplace.toLowerCase()),
     })));
     setCreditBalances(balances);
+    if (config.marketplaceOffersEnabled !== true) {
+      setRows([]);
+      return;
+    }
     const total = BigInt(await read.getOfferCount(collection, BigInt(tokenId)));
     const offset = total > 50n ? total - 50n : 0n;
     const ids: bigint[] = await read.getOffers(collection, BigInt(tokenId), offset, 50);
@@ -134,6 +137,13 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     <section className="mt-4 rounded-2xl border border-line bg-surface p-4">
       <p className="text-[11px] text-faint">Offers</p>
       <p className="mt-2 text-[12px] leading-5 text-mute">Onchain offers will become available after the unified marketplace is deployed and independently verified. No browser-local offers are represented as bids.</p>
+      {account ? creditBalances.filter((entry) => entry.balance > 0n).map((entry) => (
+        <div key={entry.address} className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
+          <div><p className="text-[10px] text-faint">{entry.legacy ? "Previous marketplace balance" : "Marketplace balance"}</p><p className="num text-[13px] text-paper">{formatEther(entry.balance)} ETH</p></div>
+          <button type="button" onClick={() => void act("withdraw", undefined, entry.address)} disabled={busy} className="btn-secondary text-[11px]">Withdraw ETH</button>
+        </div>
+      )) : null}
+      {status ? <p role="status" className="mt-3 break-all text-[11px] leading-5 text-mute">{status}{txHash ? <a href={"https://basescan.org/tx/" + txHash} target="_blank" rel="noreferrer" className="ml-1 underline">View transaction</a> : null}</p> : null}
     </section>
   );
 
