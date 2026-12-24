@@ -1,14 +1,13 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { ArrowDownToLine, Check, Copy, ExternalLink, Loader2, RefreshCw, Wallet } from "lucide-react";
+import { ArrowDownToLine, Copy, ExternalLink, Loader2, RefreshCw, Wallet } from "lucide-react";
 import { WalletButtons } from "@/components/wallet-buttons";
-import { useWallet, shortAddress } from "@/components/wallet-provider";
-import { formatEth } from "@/lib/chain-config";
-import { loadChainConfig } from "@/lib/chain-config";
+import { useWallet } from "@/components/wallet-provider";
+import { formatEth, loadChainConfig } from "@/lib/chain-config";
 
 export function WalletHub() {
-  const { account, provider, chainId, onBase, connecting, options, error, connect, switchToBase, disconnect } = useWallet();
+  const { account, provider, onBase, connecting, options, error, connect, switchToBase, disconnect } = useWallet();
   const [balance, setBalance] = useState<string | null>(null);
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
