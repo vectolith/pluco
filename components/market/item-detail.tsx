@@ -99,7 +99,8 @@ export function ItemDetail() {
     setTransactionHash("");
     try {
       const config = await loadChainConfig();
-      if (!config.marketplace || config.chainId !== BASE_MAINNET) throw new Error("Marketplace configuration is not valid for Base.");
+      const settlementMarketplace = item.listingMarketplace || config.marketplace;
+      if (!settlementMarketplace || config.chainId !== BASE_MAINNET) throw new Error("Marketplace configuration is not valid for Base.");
       await switchChain(BASE_MAINNET);
       const wallet = new BrowserProvider(provider as never);
       const signer = await wallet.getSigner();
@@ -111,7 +112,7 @@ export function ItemDetail() {
       const data = marketInterface.encodeFunctionData("buy", [item.listingId]);
       const tx = {
         from: account,
-        to: config.marketplace,
+        to: settlementMarketplace,
         data,
         value: "0x" + BigInt(item.priceWei).toString(16),
       };
@@ -242,7 +243,7 @@ export function ItemDetail() {
           </div>
 
           {item.listingId !== null && item.seller && item.priceWei && account && item.seller.toLowerCase() === account.toLowerCase() ? (
-            <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} />
+            <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} marketplaceAddress={item.listingMarketplace || (await loadChainConfig()).marketplace} />
           ) : null}
 
           {collection?.address ? <OfferPanel collection={collection.address} tokenId={item.tokenId} /> : null}
