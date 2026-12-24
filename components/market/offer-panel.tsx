@@ -7,7 +7,7 @@ import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 
 const ABI = [
-  "function offerCount() view returns(uint256)",
+  "function getOfferCount(address collection,uint256 tokenId) view returns(uint256)",
   "function getOffers(address collection,uint256 tokenId,uint256 offset,uint256 limit) view returns(uint256[])",
   "function offers(uint256 offerId) view returns(address bidder,address collection,uint256 tokenId,uint256 amount,uint64 expiresAt,bool active)",
   "function makeOffer(address collection,uint256 tokenId,uint64 expiresAt) payable returns(uint256)",
