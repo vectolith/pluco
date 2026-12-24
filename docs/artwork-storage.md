@@ -40,6 +40,14 @@ Wallet connection and PLUCO account authentication remain separate. The
 creator must be signed into the PLUCO account to upload, then approve the
 mint with the connected wallet.
 
+Before either public mint or creator reserve mint, the mint page now fetches the
+metadata document and its image. It checks for a JSON response, a non-empty
+`name`, and an image URL that resolves to an image response. HTTPS and IPFS
+URIs are supported; IPFS preflight uses the public `ipfs.io` gateway. The
+wallet is not asked to authorize a mint if these checks fail. A successful
+preflight is still only a point-in-time availability check; it does not make
+Supabase-hosted files immutable.
+
 ## Persistence and portability
 
 This is public Supabase object storage, not IPFS or Arweave. URLs remain
