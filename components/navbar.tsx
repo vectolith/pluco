@@ -132,7 +132,7 @@ export function Navbar() {
           <aside
             id="pluco-navigation-drawer"
             aria-label="PLUCO navigation"
-            className="absolute bottom-0 right-0 top-0 flex w-[min(100%,380px)] flex-col border-l border-line bg-surface shadow-2xl"
+            className="fixed bottom-0 right-0 top-0 z-[61] flex w-[min(100%,380px)] flex-col border-l border-line bg-surface shadow-2xl"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
               <div>
