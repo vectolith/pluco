@@ -17,8 +17,8 @@ export default function LaunchPage() {
   const { account, provider, switchChain, error: walletError } = useWallet();
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const chainId = BASE_MAINNET;
-  const [name, setName] = useState("VECTOLITH Originals");
-  const [symbol, setSymbol] = useState("VECTOLITH");
+  const [name, setName] = useState("PLUCO Originals");
+  const [symbol, setSymbol] = useState("PLUCO");
   const [supply, setSupply] = useState("100");
   const [price, setPrice] = useState("0.005");
   const [perWallet, setPerWallet] = useState("3");
