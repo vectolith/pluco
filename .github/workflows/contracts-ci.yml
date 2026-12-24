@@ -55,6 +55,17 @@ jobs:
       - name: Run registry, originals, and marketplace tests
         working-directory: contracts
         run: forge test --gas-report
+      - name: Validate unified marketplace deployment and verification scripts
+        working-directory: contracts
+        run: |
+          node --check deploy-unified-marketplace.mjs
+          bash -n scripts/verify-unified-marketplace.sh
+      - name: Verify unified marketplace deployment when a deployment manifest exists
+        if: ${{ hashFiles('contracts/art/deployments/unified-marketplace-base.json') != '' }}
+        working-directory: contracts
+        env:
+          BASE_RPC_URL: https://mainnet.base.org
+        run: bash scripts/verify-unified-marketplace.sh
       - name: Validate deployment verifier syntax
         working-directory: contracts
         run: bash -n scripts/verify-base-deployment.sh
