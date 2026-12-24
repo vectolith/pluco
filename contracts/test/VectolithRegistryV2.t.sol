@@ -139,6 +139,7 @@ contract VectolithRegistryV2Test is Test {
         assertEq(registry.syncController(address(collection)), nextController);
         assertEq(registry.controllerOf(address(collection)), nextController);
         assertEq(registry.collectionsByController(nextController).length, 1);
+        assertEq(registry.collectionsByController(controller).length, 0);
     }
 
     function test_CurrentControllerCanChangeStatusBeforeControllerSnapshotSync() public {
