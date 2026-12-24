@@ -3,7 +3,7 @@
 // This script does not deploy or replace collections, the registry, or existing marketplace contracts.
 import fs from "node:fs";
 import path from "node:path";
-import { JsonRpcProvider, Wallet, ContractFactory, getAddress } from "ethers";
+import { JsonRpcProvider, Wallet, ContractFactory, Contract, getAddress } from "ethers";
 
 const root = path.dirname(new URL(import.meta.url).pathname);
 const chainId = 8453n;
@@ -24,7 +24,7 @@ if (!Number.isInteger(feeBps) || feeBps < 0 || feeBps > 500) throw new Error("PR
 
 const registryCode = await provider.getCode(registry);
 if (registryCode === "0x") throw new Error(`No registry contract code exists at ${registry}.`);
-const registryView = new (await import("ethers")).Contract(registry, [
+const registryView = new Contract(registry, [
   "function isActive(address) view returns(bool)"
 ], provider);
 // The existing configured collection must still be active in the reused registry.
