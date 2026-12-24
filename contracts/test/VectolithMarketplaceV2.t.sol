@@ -5,22 +5,22 @@ import {Test} from "forge-std/Test.sol";
 import {IERC721Receiver} from "@openzeppelin/contracts/token/ERC721/IERC721Receiver.sol";
 import {IERC2981} from "@openzeppelin/contracts/interfaces/IERC2981.sol";
 import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
-import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
+import {PLUCOMarketplace} from "../src/PLUCOMarketplace.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
 contract NonReceiverMarketplaceBuyer {
-    function buy(VectolithMarketplaceV2 market, uint256 listingId) external payable {
+    function buy(PLUCOMarketplace market, uint256 listingId) external payable {
         market.buy{value: msg.value}(listingId);
     }
 }
 
 
 contract ReentrantMarketplaceBuyer is IERC721Receiver {
-    VectolithMarketplaceV2 public market;
+    PLUCOMarketplace public market;
     uint256 public listingId;
     bool public attempted;
     bool public reentrySucceeded;
-    function configure(VectolithMarketplaceV2 market_, uint256 listingId_) external { market=market_; listingId=listingId_; }
+    function configure(PLUCOMarketplace market_, uint256 listingId_) external { market=market_; listingId=listingId_; }
     function buy() external payable { market.buy{value:msg.value}(listingId); }
     function onERC721Received(address,address,uint256,bytes calldata) external returns(bytes4) {
         attempted=true;
@@ -29,9 +29,9 @@ contract ReentrantMarketplaceBuyer is IERC721Receiver {
     }
 }
 
-contract VectolithMarketplaceV2Test is Test {
+contract PLUCOMarketplaceTest is Test {
     VectolithRegistryV2 internal registry;
-    VectolithMarketplaceV2 internal market;
+    PLUCOMarketplace internal market;
     VectolithOriginals internal art;
 
     address internal admin = address(this);
@@ -48,7 +48,7 @@ contract VectolithMarketplaceV2Test is Test {
         art = new VectolithOriginals(
             "VECTOLITH Originals", "VECTOLITH", 10, 0, 0, artist, artist, treasury, 0
         );
-        market = new VectolithMarketplaceV2(admin, address(registry), treasury, MARKET_FEE_BPS);
+        market = new PLUCOMarketplace(admin, address(registry), treasury, MARKET_FEE_BPS);
 
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://piece-1");
@@ -70,7 +70,7 @@ contract VectolithMarketplaceV2Test is Test {
         registry.forceDelist(address(art));
 
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.NotRegistered.selector);
+        vm.expectRevert(PLUCOMarketplace.NotRegistered.selector);
         market.buy{value: LIST_PRICE}(listingId);
     }
 
@@ -135,7 +135,7 @@ contract VectolithMarketplaceV2Test is Test {
         );
 
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.InvalidInterfaceResponse.selector);
+        vm.expectRevert(PLUCOMarketplace.InvalidInterfaceResponse.selector);
         market.buy{value: LIST_PRICE}(listingId);
     }
 
@@ -148,7 +148,7 @@ contract VectolithMarketplaceV2Test is Test {
         );
 
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.RoyaltyQueryFailed.selector);
+        vm.expectRevert(PLUCOMarketplace.RoyaltyQueryFailed.selector);
         market.buy{value: LIST_PRICE}(listingId);
     }
 
@@ -161,17 +161,17 @@ contract VectolithMarketplaceV2Test is Test {
         );
 
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.RoyaltyQueryFailed.selector);
+        vm.expectRevert(PLUCOMarketplace.RoyaltyQueryFailed.selector);
         market.buy{value: LIST_PRICE}(listingId);
     }
 
     function test_RevertWhen_RegistrySetterUsesZeroAddress() public {
-        vm.expectRevert(VectolithMarketplaceV2.ZeroAddress.selector);
+        vm.expectRevert(PLUCOMarketplace.ZeroAddress.selector);
         market.setRegistry(address(0));
     }
 
     function test_RevertWhen_TreasurySetterUsesZeroAddress() public {
-        vm.expectRevert(VectolithMarketplaceV2.ZeroAddress.selector);
+        vm.expectRevert(PLUCOMarketplace.ZeroAddress.selector);
         market.setTreasury(address(0));
     }
 
@@ -213,7 +213,7 @@ contract VectolithMarketplaceV2Test is Test {
         vm.prank(seller);
         art.transferFrom(seller, newOwner, 1);
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.NotOwnerOfToken.selector);
+        vm.expectRevert(PLUCOMarketplace.NotOwnerOfToken.selector);
         market.buy{value: LIST_PRICE}(listingId);
         (,,,, bool active) = market.listings(listingId);
         assertTrue(active);
@@ -243,7 +243,7 @@ contract VectolithMarketplaceV2Test is Test {
         assertTrue(secondActive);
         assertEq(market.activeListing(address(art), 1), second + 1);
         vm.prank(buyer);
-        vm.expectRevert(VectolithMarketplaceV2.Inactive.selector);
+        vm.expectRevert(PLUCOMarketplace.Inactive.selector);
         market.buy{value: LIST_PRICE}(first);
     }
 
