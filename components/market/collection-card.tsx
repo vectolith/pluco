@@ -9,10 +9,10 @@ import { EthIcon } from "@/components/eth-icon";
 import { PriceSpark } from "./price-chart";
 
 const ACCENTS = [
-  "linear-gradient(135deg,#2081e2 0%,#4a9dff 55%,#7b61ff 100%)",
-  "linear-gradient(135deg,#7b61ff 0%,#9b6bff 55%,#e879f9 100%)",
-  "linear-gradient(135deg,#12b3a8 0%,#22d3ee 55%,#2081e2 100%)",
-  "linear-gradient(135deg,#e2b167 0%,#f97316 55%,#ef4444 100%)",
+  "linear-gradient(135deg,#111111 0%,#555555 100%)",
+  "linear-gradient(135deg,#222222 0%,#777777 100%)",
+  "linear-gradient(135deg,#444444 0%,#999999 100%)",
+  "linear-gradient(135deg,#666666 0%,#aaaaaa 100%)",
 ];
 
 function accentFor(key: string): string {
