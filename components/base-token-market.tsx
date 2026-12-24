@@ -127,7 +127,16 @@ export function BaseTokenMarket() {
     }
   }, []);
 
-  useEffect(() => {\n    void loadTokens();\n    const refresh = window.setInterval(() => void loadTokens(), 60_000);\n    return () => window.clearInterval(refresh);\n  }, [loadTokens]);\n\n  useEffect(() => {\n    const timer = window.setInterval(() => setClock(Date.now()), 1_000);\n    return () => window.clearInterval(timer);\n  }, []);
+  useEffect(() => {
+    void loadTokens();
+    const refresh = window.setInterval(() => void loadTokens(), 60_000);
+    return () => window.clearInterval(refresh);
+  }, [loadTokens]);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => setClock(Date.now()), 1_000);
+    return () => window.clearInterval(timer);
+  }, []);
 
   const addCustomToken = useCallback(async () => {
     if (!browser || !validAddress(customAddress)) {
@@ -193,7 +202,8 @@ export function BaseTokenMarket() {
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || data?.error || "No executable route is available for this pair and amount.");
       const result = data as Quote;
-      if (!validAddress(result.transactionRequest?.to || "") || !/^0x[0-9a-fA-F]+$/.test(result.transactionRequest.data || "") ||\n          (result.transactionRequest.chainId !== undefined && result.transactionRequest.chainId !== BASE) ||
+      if (!validAddress(result.transactionRequest?.to || "") || !/^0x[0-9a-fA-F]+$/.test(result.transactionRequest.data || "") ||
+          (result.transactionRequest.chainId !== undefined && result.transactionRequest.chainId !== BASE) ||
           !result.estimate?.toAmount || !result.estimate?.toAmountMin ||
           result.action?.fromToken?.chainId !== BASE || result.action?.toToken?.chainId !== BASE ||
           result.action?.fromToken?.verificationStatus === "flagged" || result.action?.toToken?.verificationStatus === "flagged") {
