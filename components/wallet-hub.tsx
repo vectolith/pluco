@@ -38,8 +38,8 @@ export function WalletHub() {
       const { openWalletModal } = await import("@/lib/reown");
       await openWalletModal(config.reownProjectId);
       setNotice(account
-        ? "In the Reown wallet modal, connect this same wallet if prompted, then choose Buy Crypto. Provider availability, payment methods, fees and limits depend on your region."
-        : "Connect your wallet in the Reown modal. Once connected, open its account view and choose Buy Crypto to fund it.");
+        ? "In the Reown wallet modal, connect this same wallet if prompted, then choose Buy Crypto and select ETH on Base (8453). Provider availability, payment methods, fees and limits depend on your region."
+        : "Connect your wallet in the Reown modal. Once connected, open its account view, choose Buy Crypto and select ETH on Base (8453).");
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Wallet funding is currently unavailable.");
     } finally {
