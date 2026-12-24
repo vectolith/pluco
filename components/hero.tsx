@@ -34,7 +34,7 @@ export function Hero() {
       <div className="wrap relative grid gap-7 py-9 sm:py-11 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-14">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-[11px] text-body backdrop-blur">
-            <span className="live-indicator h-1.5 w-1.5 rounded-full bg-black" />
+            <span className="live-indicator h-1.5 w-1.5 rounded-full bg-paper" />
             Live on Base · settles in ETH
           </span>
 
