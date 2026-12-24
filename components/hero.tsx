@@ -9,7 +9,6 @@ import { formatEth } from "@/lib/market/format";
 import { EthIcon } from "./eth-icon";
 import { ArtworkUnavailable } from "./market/generative-tile";
 
-/** Home hero: headline, search, and a collage of live listings from Base. */
 export function Hero() {
   const { catalog } = useCatalog();
   const [query, setQuery] = useState("");
@@ -31,29 +30,23 @@ export function Hero() {
 
   return (
     <section className="relative overflow-hidden border-b border-line">
-      <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-accent/25 blur-[140px]" />
-      <div className="pointer-events-none absolute -bottom-48 right-[-10%] h-[520px] w-[520px] rounded-full bg-[#7b61ff]/20 blur-[140px]" />
-      <div className="grid-noise absolute inset-0 opacity-50" />
-
+      <div className="grid-noise absolute inset-0 opacity-30" />
       <div className="wrap relative grid gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
         <div>
           <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[12px] text-body backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <span className="h-1.5 w-1.5 rounded-full bg-black" />
             Live on Base · settles in ETH
           </span>
 
           <h1 className="mt-6 text-[38px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[50px] lg:text-[54px]">
-            Discover, collect, and sell{" "}
-            <span className="bg-gradient-to-r from-accent-2 via-[#7b61ff] to-[#e879f9] bg-clip-text text-transparent">
-              extraordinary art
-            </span>
+            Discover, collect, and sell extraordinary art
           </h1>
 
           <p className="mt-6 max-w-[520px] text-[15px] leading-7 text-body">
             PLUCO is an open art marketplace on Base. Browse collections, collect pieces, or bring your own work — no application, no gatekeeper.
           </p>
 
-          <form onSubmit={search} className="mt-8 flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.35)]" role="search">
+          <form onSubmit={search} className="mt-8 flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.08)]" role="search">
             <Search size={17} className="ml-3 shrink-0 text-faint" />
             <input
               value={query}
@@ -93,12 +86,12 @@ export function Hero() {
               "left-[30%] top-0 rotate-2 z-10",
               "right-0 top-24 rotate-6",
             ];
-            const tone = ["bg-gradient-to-br from-accent/60 to-[#1e1b4b]", "bg-gradient-to-br from-[#7b61ff]/60 to-[#1e1b4b]", "bg-gradient-to-br from-[#12b3a8]/50 to-[#0d1f1e]"][index];
+            const tone = ["bg-gradient-to-br from-neutral-300 to-neutral-100", "bg-gradient-to-br from-neutral-200 to-neutral-50", "bg-gradient-to-br from-neutral-300 to-neutral-100"][index];
             return (
               <Link
                 key={item?.id ?? index}
                 href={item ? "/items/view/?id=" + encodeURIComponent(item.id) : "/explore"}
-                className={"group absolute w-[46%] overflow-hidden rounded-2xl border border-white/15 bg-surface/90 p-2.5 shadow-[0_24px_70px_rgba(0,0,0,.55)] backdrop-blur transition duration-300 hover:z-20 hover:-translate-y-2 " + offsets[index]}
+                className={"group absolute w-[46%] overflow-hidden rounded-2xl border border-line bg-surface p-2.5 shadow-[0_24px_70px_rgba(0,0,0,.12)] backdrop-blur transition duration-300 hover:z-20 hover:-translate-y-2 " + offsets[index]}
               >
                 <div className={"relative aspect-square overflow-hidden rounded-xl " + tone}>
                   {item?.image ? (
@@ -108,14 +101,14 @@ export function Hero() {
                     <ArtworkUnavailable label={item.name} />
                   ) : (
                     <div className="grid h-full place-items-center">
-                      <span className="text-[11px] uppercase tracking-[.3em] text-white/60">PLUCO</span>
+                      <span className="text-[11px] uppercase tracking-[.3em] text-neutral-500">PLUCO</span>
                     </div>
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-2.5">
-                  <p className="truncate text-[12px] font-semibold text-white">{item?.name ?? "Explore PLUCO"}</p>
-                  <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-white">
-                    {item?.priceEth != null ? <><EthIcon size={9} className="text-accent-2" />{formatEth(item.priceEth)}</> : "→"}
+                  <p className="truncate text-[12px] font-semibold text-paper">{item?.name ?? "Explore PLUCO"}</p>
+                  <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-paper">
+                    {item?.priceEth != null ? <><EthIcon size={9} className="text-paper" />{formatEth(item.priceEth)}</> : "→"}
                   </span>
                 </div>
               </Link>
