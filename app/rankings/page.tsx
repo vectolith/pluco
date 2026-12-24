@@ -6,17 +6,19 @@ export const metadata: Metadata = { title: "Rankings", description: "Collections
 export default function RankingsPage() {
   return (
     <main>
-      <section className="relative overflow-hidden border-b border-line">
-        <div className="wrap relative py-10">
+      <section className="relative overflow-hidden border-b border-line text-center">
+        <div className="wrap relative flex flex-col items-center py-10 sm:py-12">
           <p className="eyebrow">Rankings</p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
-            <h1 className="text-[34px] leading-[1.05] sm:text-[44px]">Top collections</h1>
-            <p className="max-w-[360px] text-[13px] leading-6 text-mute">Floor is the lowest active ask. The V1 contracts do not expose historical volume, holder counts, top offers, token supply or 7-day floor changes; those values remain unavailable rather than estimated.</p>
-          </div>
+          <h1 className="mt-3 text-[34px] leading-[1.05] sm:text-[44px]">Top collections</h1>
+          <p className="mt-3 max-w-[620px] text-[13px] leading-6 text-mute">
+            Collections ranked using available live marketplace data. Metrics not exposed by the contracts are not estimated.
+          </p>
         </div>
       </section>
       <section className="wrap py-8">
-        <RankingsView />
+        <div className="mx-auto w-full max-w-[1180px]">
+          <RankingsView />
+        </div>
       </section>
     </main>
   );
