@@ -5,7 +5,7 @@ const columns = [
   ["Market", [["Explore", "/explore"], ["Collections", "/collections"], ["Rankings", "/rankings"], ["Activity", "/activity"]]],
   ["Create", [["Mint", "/mint"], ["Sell", "/sell"], ["Creator claims", "/claims"], ["Launch", "/launch"]]],
   ["Help", [["Documentation", "/docs"], ["How it works", "/protocol"], ["Contact", "/contact"]]],
-  ["Company", [["About", "/about"], ["Community", "/community"], ["Contact", "/contact"], ["Legal", "/legal"]]],
+  ["Company", [["About", "/about"], ["Community", "/community"], ["Legal", "/legal"]]],
 ];
 
 export function Footer() {
@@ -15,7 +15,7 @@ export function Footer() {
         <div>
           <Logo />
           <p className="mt-4 max-w-[360px] text-[13px] leading-6 text-mute">
-            The open art marketplace on Base. Anyone can register a collection, mint a piece or buy one.
+            Discover, collect, and share digital art.
           </p>
         </div>
         {columns.map(([title, items]) => (
@@ -36,7 +36,6 @@ export function Footer() {
         <div className="wrap flex flex-col items-center justify-center gap-3 py-5 text-center text-[12px] text-faint">
           <span>© 2026 VECTOLITH</span>
           <span className="flex flex-wrap items-center justify-center gap-x-6">
-            <Link href="/docs" className="hover:text-paper">Help & documentation</Link>
             <Link href="/legal" className="hover:text-paper">Terms & privacy</Link>
           </span>
         </div>
