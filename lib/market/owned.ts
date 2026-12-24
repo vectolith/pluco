@@ -170,6 +170,7 @@ export async function readOwnedItems(address: string): Promise<OwnedItemsResult>
         priceEth: null,
         priceWei: null,
         listingId: null,
+        listingMarketplace: null,
         seller: null,
         traits: meta.traits,
         rarityRank: null,
