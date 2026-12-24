@@ -6,7 +6,7 @@
 
 **Live:** [PLUCO Network](https://vectolith.github.io/pluco-network/). Each deployment smoke-tests the public homepage and its JavaScript/CSS assets, then checks Supabase Auth health, email-provider configuration, and the password-login endpoint. This does not simulate a real user session or submit a wallet transaction.
 
-PLUCO is a consumer-facing art marketplace on Base. Creators can bring collections and mint work; collectors can discover pieces, connect a wallet, and buy directly. This repository contains the product experience, built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Framer Motion, exported as a fully static site. It is not a developer platform or integration tool.
+PLUCO is a consumer-facing art marketplace on Base. Creators can bring collections and mint work; collectors can discover pieces, connect a wallet, and buy directly. This repository contains the product experience, built with Next.js 16 (App Router), React 19, Tailwind CSS 4 and Framer Motion, exported as a fully static site. PLUCO is an end-user destination for discovering, collecting, creating and trading digital art. It is not a developer tool, developer platform, SDK, API product or integration service.
 
 PLUCO Network is a Vectolith product and a standalone protocol and marketplace. It owns its website, smart contracts, deployment configuration, treasury and registry controls, and release lifecycle. It does not require VaultETH, Velnor, Blud, Models by Vectolith or any other Vectolith product. Wallet connections and marketplace integrations remain optional and use supported external standards.
 
@@ -64,21 +64,9 @@ The configured Base contracts are the immutable V1 deployment. Keep the V1 sourc
 
 The deployed V1 marketplace is immutable and has two known settlement/control limitations that the separate V2 proposal addresses. First, V1 does not re-check registry activation during purchase, so a collection delisted after a listing is created may still be purchasable through that existing V1 listing; frontend gallery filtering is not an on-chain settlement control. Second, V1 caps EIP-2981 royalties at the gross sale price and then subtracts the protocol fee independently. If the royalty consumes more than the price remaining after the fee, settlement arithmetic reverts and the sale cannot complete. This boundary is covered by a regression test. V2 reserves the protocol fee first and caps royalty against the remainder, and checks registry status at purchase time; V2 is not deployed or enabled. Buyers should verify collection status and the actual deployed contract before transacting. These are documented limitations, not claims of an independent security audit.
 
-## Project structure
+## Product contents
 
-```
-app/                  Next.js routes (App Router): collections, marketplace, mint, launch, dashboard
-components/           Shared UI, including the live gallery and listing views
-lib/                  Chain config, onchain reads, wallet and account integrations, content data
-contracts/            Foundry project: src, test, script, deployments, vendored lib
-contracts/tools ->    compile.mjs, deploy*.mjs (solc-js and ethers path for ABI export)
-public/               Static assets and config.json (chain id, contract addresses and wallet project ID)
-docs/                 Fees, remediation history, contract CI notes
-scripts/              deploy.sh, the Pages publish wrapper
-```
-
-Foundry is the canonical way to compile, test and deploy; the node scripts in
-`contracts/` remain for ABI export and ethers-based deploys.
+The repository contains PLUCO's consumer website, marketplace experience, wallet connection and funding journeys, collection and artwork experiences, plus the smart contracts that settle marketplace activity on Base. Internal source folders and build tooling exist only to operate and maintain the product; they are not customer-facing products.
 
 ## Consumer experience
 
@@ -102,7 +90,7 @@ PLUCO account sign-in is handled by Supabase Auth using email and password. The 
 
 PLUCO uses Reown AppKit with the Ethers adapter and Base mainnet (chain ID 8453). The singleton configuration lives in `lib/reown.ts`; it imports `createAppKit` from `@reown/appkit/react`, sets PLUCO metadata, and enables the On-Ramp feature. The AppKit metadata URL is the site origin (not the GitHub Pages subpath), as required for Reown domain verification.
 
-The public project ID is read from `public/config.json` and can be overridden at build time with `NEXT_PUBLIC_REOWN_PROJECT_ID`. A Reown project ID is public configuration, not a secret. In the Reown Dashboard, allowlist the deployed site origin `https://vectolith.github.io` and enable the Authentication, Email/Social and Onramps feature toggles for the project. The Reown Starter plan includes Onramps at no cost, subject to its usage limits and provider availability.
+The PLUCO Reown project ID is configured in `public/config.json` and can be overridden at build time with `NEXT_PUBLIC_REOWN_PROJECT_ID`. A Reown project ID is public configuration, not a secret. In the Reown Dashboard, allowlist the deployed site origin `https://vectolith.github.io` and enable the Authentication, Email/Social and Onramps feature toggles for the project. The Reown Starter plan includes Onramps at no cost, subject to its usage limits and provider availability.
 
 To fund a wallet, connect it in the Reown modal, open the connected-account view, select **Buy Crypto**, and choose **ETH on Base (8453)**. The deployed marketplace settles purchases in native ETH. Payment methods, provider fees, limits and availability vary by region and provider. If a user connected a browser-injected wallet outside AppKit, they can connect that same wallet in the Reown modal to use its in-app Buy Crypto flow, or use the wallet app's own purchase flow / transfer ETH to the address.
 
@@ -146,16 +134,9 @@ The site uses `output: "export"` in `next.config.ts`, so there is no Node server
 | `npm run lint` | Lint |
 | `npm test` | Run frontend input and injected-wallet regression tests |
 
-## Project structure
+## Product architecture
 
-```
-app/          # routes, layout, metadata, sitemap and robots
-components/   # navbar, footer, hero, cards, wallet UI, motion helpers
-lib/          # data, asset and motion helpers
-public/       # static assets
-contracts/    # Solidity sources
-docs/         # remediation and fee notes
-```
+PLUCO is a consumer marketplace. Its technical implementation is maintained in this repository, but customers use PLUCO to discover artwork, manage collections, connect and fund wallets, mint, buy, sell and manage offers. Contract addresses and network information are disclosed for transparency and transaction verification, not positioned as developer features.
 
 ## Launching a collection and creating a piece
 
@@ -205,3 +186,8 @@ Merging to `main` deploys automatically: `.github/workflows/deploy.yml` builds t
 
 To deploy by hand: `npm run deploy` (builds, then publishes to `gh-pages`). It needs a `gh` login with push access to the repo.
 
+
+
+## Offers and bids
+
+The existing deployed V1 marketplace does not support offers. PLUCO will not display browser-local or simulated bids as real offers. A separately deployed offer-book successor is being developed to escrow native ETH on Base, enforce expiry and cancellation onchain, allow only the current NFT owner to accept, safely transfer the NFT, and account for seller proceeds, creator royalties and marketplace fees. Until that successor is deployed and verified, onchain offers are not available in the live marketplace. Existing V1 listings and purchases continue to use their current deployed settlement contract.
