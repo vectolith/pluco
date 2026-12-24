@@ -1,62 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Interface } from "ethers";
+import { Interface, type InterfaceAbi } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { useWallet } from "@/components/wallet-provider";
 import { WalletButtons } from "@/components/wallet-buttons";
 import { BASE_MAINNET, isAddress, loadChainConfig, networkFor, parseEth } from "@/lib/chain-config";
 
-const WORD = 64;
-
-function hex(n: bigint) {
-  return n.toString(16).padStart(WORD, "0");
-}
-
-function padRight(value: string) {
-  return value.padEnd(Math.ceil(value.length / WORD) * WORD || WORD, "0");
-}
-
-function encAddress(value: string) {
-  return value.replace(/^0x/, "").toLowerCase().padStart(WORD, "0");
-}
-
-function encString(value: string) {
-  const bytes = new TextEncoder().encode(value);
-  const body = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  return hex(BigInt(bytes.length)) + padRight(body);
-}
-
-// Constructor: (string, string, uint256, uint256, uint256, address, address, address, uint96)
-function encodeDeploy(input: {
-  name: string;
-  symbol: string;
-  supply: number;
-  priceWei: bigint;
-  perWallet: number;
-  owner: string;
-  royalty: string;
-  treasury: string;
-  feeBps: number;
-}) {
-  const name = encString(input.name);
-  const symbol = encString(input.symbol);
-  const headBytes = 9 * 32;
-  const head =
-    hex(BigInt(headBytes)) +
-    hex(BigInt(headBytes + name.length / 2)) +
-    hex(BigInt(input.supply)) +
-    hex(input.priceWei) +
-    hex(BigInt(input.perWallet)) +
-    encAddress(input.owner) +
-    encAddress(input.royalty) +
-    encAddress(input.treasury) +
-    hex(BigInt(input.feeBps));
-  return head + name + symbol;
-}
-
-type Artifact = { abi: unknown[]; bytecode: string };
+type Artifact = { abi: InterfaceAbi; bytecode: string };
 
 const TREASURY_DEFAULT = "0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9";
 const REGISTRY_INTERFACE = new Interface(["function register(address collection, string name, string category, string metadataURI) returns (bool)"]);
@@ -153,19 +105,19 @@ export default function LaunchPage() {
       setStatus("Switching your wallet to " + net.name + "…");
       await switchChain(chainId);
       setStatus("Confirm the deployment in your wallet…");
-      const data =
-        artifact.bytecode +
-        encodeDeploy({
-          name: name.trim(),
-          symbol: symbol.trim().toUpperCase(),
-          supply: supplyNum,
-          priceWei,
-          perWallet: perWalletNum,
-          owner: account,
-          royalty: royaltyAddress,
-          treasury,
-          feeBps: fee,
-        });
+      const originalsInterface = new Interface(artifact.abi);
+      const constructorData = originalsInterface.encodeDeploy([
+        name.trim(),
+        symbol.trim().toUpperCase(),
+        BigInt(supplyNum),
+        priceWei,
+        BigInt(perWalletNum),
+        account,
+        royaltyAddress,
+        treasury,
+        BigInt(fee),
+      ]);
+      const data = artifact.bytecode + constructorData.slice(2);
       const hash = await send(data);
       setTxHash(hash);
       setStatus("Deploying — waiting for the block…");
@@ -219,7 +171,8 @@ export default function LaunchPage() {
     setBusy(true);
     try {
       await switchChain(chainId);
-      const data = "0xaf979f25" + hex(open ? BigInt(1) : BigInt(0));
+      if (!artifact) throw new Error("The collection ABI is unavailable. Reload before changing the sale.");
+      const data = new Interface(artifact.abi).encodeFunctionData("setSaleOpen", [open]);
       const hash = (await provider.request({
         method: "eth_sendTransaction",
         params: [{ from: account, to: address, data }],
