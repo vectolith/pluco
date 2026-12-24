@@ -104,8 +104,20 @@ contract VectolithRegistryV2 is Ownable {
         address previous = item.controller;
         if (previous != controller) {
             item.controller = controller;
+            _removeControllerCollection(previous, collection);
             _byController[controller].push(collection);
             emit CollectionControllerChanged(collection, previous, controller);
+        }
+    }
+
+    function _removeControllerCollection(address controller, address collection) private {
+        address[] storage items = _byController[controller];
+        for (uint256 i; i < items.length; ++i) {
+            if (items[i] == collection) {
+                items[i] = items[items.length - 1];
+                items.pop();
+                return;
+            }
         }
     }
 
