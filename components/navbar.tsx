@@ -38,9 +38,9 @@ export function Navbar() {
   return (
     <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
       <div className="wrap flex h-[58px] items-center gap-3 lg:gap-5">
-        <div className="flex shrink-0 items-center gap-5">
+        <div className="flex shrink-0 items-center">
           <Logo small />
-          <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
+          <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex" aria-label="Primary">
             {left.map(([n, h]) => (
               <Link
                 key={h}
@@ -53,7 +53,7 @@ export function Navbar() {
           </nav>
         </div>
 
-        <form onSubmit={search} className="relative hidden min-w-0 flex-1 md:block" role="search">
+        <form onSubmit={search} className="relative hidden min-w-0 max-w-[360px] flex-1 md:block xl:hidden" role="search">
           <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
           <input
             value={query}
