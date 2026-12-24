@@ -71,7 +71,7 @@ jobs:
           done
 
           grep -Fq '<title>PLUCO | Discover, collect and sell art on Base</title>' "$html_file"
-          grep -Fq 'id="__next"' "$html_file"
+          grep -Fq 'self.__next_f' "$html_file"
 
           script_path="$(grep -oE 'src="[^"]+\.js[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
           style_path="$(grep -oE 'href="[^"]+\.css[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
