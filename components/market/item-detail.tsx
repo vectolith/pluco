@@ -17,6 +17,7 @@ import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 import { basescanAddress } from "@/lib/onchain";
 import { ArtworkUnavailable } from "./generative-tile";
+import { ListingManager } from "./listing-manager";
 
 const marketInterface = new Interface(["function buy(uint256 listingId)"]);
 
@@ -238,6 +239,10 @@ export function ItemDetail() {
               </p>
             ) : null}
           </div>
+
+          {item.listingId !== null && item.seller && item.priceWei && account && item.seller.toLowerCase() === account.toLowerCase() ? (
+            <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} />
+          ) : null}
 
                   <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
                     <p className="text-[11px] text-faint">Offers</p>
