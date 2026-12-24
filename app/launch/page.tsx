@@ -5,6 +5,7 @@ import { Interface } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { useWallet } from "@/components/wallet-provider";
+import { WalletButtons } from "@/components/wallet-buttons";
 import { BASE_MAINNET, isAddress, loadChainConfig, networkFor, parseEth } from "@/lib/chain-config";
 
 const WORD = 64;
@@ -61,7 +62,7 @@ const TREASURY_DEFAULT = "0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9";
 const REGISTRY_INTERFACE = new Interface(["function register(address collection, string name, string category, string metadataURI) returns (bool)"]);
 
 export default function LaunchPage() {
-  const { account, provider, connect, switchChain, connecting, error: walletError } = useWallet();
+  const { account, provider, switchChain, connecting, error: walletError } = useWallet();
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const chainId = BASE_MAINNET;
   const [name, setName] = useState("VECTOLITH Originals");
@@ -127,7 +128,7 @@ export default function LaunchPage() {
       return;
     }
     if (!account) {
-      await connect();
+      setStatus("Connect a wallet to deploy your collection.");
       return;
     }
     const supplyNum = Number(supply);
@@ -332,13 +333,20 @@ export default function LaunchPage() {
               price and royalty below before you sign.
             </p>
 
-            <button
-              onClick={deploy}
-              disabled={busy}
-              className="focus-ring mt-6 w-full rounded-full bg-paper px-6 py-4 text-sm font-semibold text-ink disabled:opacity-50"
-            >
-              {busy ? "Waiting for your wallet…" : account ? "Deploy collection on " + net.name : connecting ? "Connecting…" : "Connect wallet"}
-            </button>
+            {account ? (
+              <button
+                onClick={deploy}
+                disabled={busy}
+                className="focus-ring mt-6 w-full rounded-full bg-paper px-6 py-4 text-sm font-semibold text-ink disabled:opacity-50"
+              >
+                {busy ? "Waiting for your wallet…" : "Deploy collection on " + net.name}
+              </button>
+            ) : (
+              <div className="mt-6">
+                <p className="mb-4 text-sm text-body">Connect a wallet to deploy your collection.</p>
+                <WalletButtons />
+              </div>
+            )}
 
             {status ? <p className="mt-4 text-sm leading-6 text-paper">{status}</p> : null}
             {walletError ? <p role="alert" className="mt-4 text-sm leading-6 text-gold">{walletError}</p> : null}
