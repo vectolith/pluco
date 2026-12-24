@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
+import { Interface } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { useWallet } from "@/components/wallet-provider";
-import { BASE_MAINNET, isAddress, networkFor, parseEth } from "@/lib/chain-config";
+import { BASE_MAINNET, isAddress, loadChainConfig, networkFor, parseEth } from "@/lib/chain-config";
 
 const WORD = 64;
 
@@ -57,6 +58,7 @@ function encodeDeploy(input: {
 type Artifact = { abi: unknown[]; bytecode: string };
 
 const TREASURY_DEFAULT = "0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9";
+const REGISTRY_INTERFACE = new Interface(["function register(address collection, string name, string category, string metadataURI) returns (bool)"]);
 
 export default function LaunchPage() {
   const { account, provider, connect, switchChain, connecting, error: walletError } = useWallet();
@@ -75,11 +77,13 @@ export default function LaunchPage() {
   const [address, setAddress] = useState("");
   const [txHash, setTxHash] = useState("");
   const [saleOpen, setSaleOpen] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [registryAddress, setRegistryAddress] = useState("");
+  const [registrationHash, setRegistrationHash] = useState("");
 
   const net = networkFor(chainId);
 
   useEffect(() => {
+    void loadChainConfig().then((config) => setRegistryAddress(config.registry));
     fetch((process.env.NEXT_PUBLIC_BASE_PATH || "") + "/contracts/VectolithOriginals.json")
       .then((r) => (r.ok ? r.json() : null))
       .then((data) => data && setArtifact(data))
@@ -89,16 +93,6 @@ export default function LaunchPage() {
   // Derived rather than mirrored into state: an empty field means "use my own
   // wallet", which follows the connected account without a render loop.
   const royaltyAddress = royalty || account || "";
-
-  const configSnippet = useMemo(
-    () =>
-      JSON.stringify(
-        { chainId, originals: address, registry: "", marketplace: "" },
-        null,
-        2,
-      ),
-    [chainId, address],
-  );
 
   async function send(data: string) {
     if (!provider || !account) throw new Error("Connect a wallet first.");
@@ -181,8 +175,32 @@ export default function LaunchPage() {
         return;
       }
       const deployed = receipt.contractAddress || "";
+      if (!deployed || !isAddress(deployed)) {
+        setStatus("The deployment confirmed, but the wallet did not return a contract address. Open the deployment transaction on BaseScan to retrieve it.");
+        return;
+      }
       setAddress(deployed);
-      setStatus("Deployed. Open the sale when you are ready to take mints.");
+      if (!registryAddress) {
+        setStatus("Collection deployed. The registry address is not configured, so the collection was not added to the public directory.");
+        return;
+      }
+      setStatus("Collection deployed. Confirm the separate registry registration in your wallet…");
+      const registrationData = REGISTRY_INTERFACE.encodeFunctionData("register", [deployed, name.trim(), "Digital Art", ""]);
+      const registerHash = String(await provider!.request({
+        method: "eth_sendTransaction",
+        params: [{ from: account, to: registryAddress, data: registrationData }],
+      }));
+      setRegistrationHash(registerHash);
+      const registerReceipt = await waitFor(registerHash);
+      if (!registerReceipt) {
+        setStatus("Collection deployed, but registry registration is still pending. Verify the registration transaction before retrying.");
+        return;
+      }
+      if (registerReceipt.status !== "0x1") {
+        setStatus("Collection deployed, but registry registration reverted. You can still create pieces from the collection page; register it separately after checking the transaction.");
+        return;
+      }
+      setStatus("Collection deployed and registered on Base. You can now create a piece from this collection.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Deployment failed.");
     } finally {
@@ -363,25 +381,17 @@ export default function LaunchPage() {
                   >
                     {saleOpen ? "Close the sale" : "Open the sale"}
                   </button>
-                  <button
-                    className="link-underline text-body hover:text-paper"
-                    onClick={() => {
-                      navigator.clipboard?.writeText(configSnippet);
-                      setCopied(true);
-                      setTimeout(() => setCopied(false), 2000);
-                    }}
-                  >
-                    {copied ? "Copied" : "Copy site config"}
-                  </button>
-                  <Link className="link-underline text-body hover:text-paper" href="/mint">
-                    Mint page
+                  <Link className="link-underline text-paper hover:text-white" href={`/mint?collection=${address}`}>
+                    Create a piece in this collection
                   </Link>
                 </div>
-                <pre className="mt-4 overflow-x-auto rounded-lg border border-line bg-ink p-4 text-[11px] leading-5 text-body">
-                  {configSnippet}
-                </pre>
+                {registrationHash ? (
+                  <a className="link-underline mt-3 inline-block text-[11px] text-body" href={net.explorer + "/tx/" + registrationHash} target="_blank" rel="noreferrer">
+                    View registry registration
+                  </a>
+                ) : null}
                 <p className="mt-3 text-[11px] leading-5 text-faint">
-                  Paste that into public/config.json (or send it to me) and the mint page picks the contract up without a rebuild.
+                  The collection is registered on Base and is available in PLUCO’s public collection directory. No site configuration edit or redeployment is required.
                 </p>
               </div>
             ) : (
