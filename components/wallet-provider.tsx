@@ -13,7 +13,6 @@ import {
   type WalletOption,
 } from "@/lib/injected-wallet";
 import { loadChainConfig } from "@/lib/chain-config";
-import { connectHostedWallet, getHostedWallet, hostedSession } from "@/lib/reown";
 
 type WalletState = {
   account: string | null;
@@ -77,6 +76,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     let unsubscribe: (() => void) | undefined;
     void loadChainConfig().then(({ reownProjectId }) => {
       if (!live || generation.current !== currentGeneration) return;
+      const { getHostedWallet, hostedSession } = await import("@/lib/reown");
       const app = getHostedWallet(reownProjectId);
       const restore = () => {
         const session = hostedSession(app);
@@ -163,8 +163,10 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     storeWallet(null);
     clearLegacySession();
     if (selected?.rdns === "hosted") {
-      void loadChainConfig().then(({ reownProjectId }) => getHostedWallet(reownProjectId).disconnect("eip155"))
-        .catch((error: unknown) => setError(error instanceof Error ? error.message : "Could not disconnect the hosted wallet."));
+      void loadChainConfig().then(async ({ reownProjectId }) => {
+        const { getHostedWallet } = await import("@/lib/reown");
+        await getHostedWallet(reownProjectId).disconnect("eip155");
+      }).catch((error: unknown) => setError(error instanceof Error ? error.message : "Could not disconnect the hosted wallet."));
     }
     setSelected(null);
     setAccount(null);
@@ -208,6 +210,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
       setError(null);
       try {
         const { reownProjectId } = await loadChainConfig();
+        const { connectHostedWallet } = await import("@/lib/reown");
         const session = await connectHostedWallet(reownProjectId);
         const chain = await readChainId(session.provider);
         if (generation.current !== currentGeneration) return;
