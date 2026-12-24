@@ -1,6 +1,7 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { ImagePlus, Loader2, UploadCloud } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { uploadArtworkAndMetadata } from "@/lib/artwork-storage";
@@ -15,10 +16,14 @@ export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => v
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
 
+  useEffect(() => {
+    if (!preview) return;
+    return () => URL.revokeObjectURL(preview);
+  }, [preview]);
+
   function chooseFile(next: File | null) {
     setStatus("");
     setFile(next);
-    if (preview) URL.revokeObjectURL(preview);
     setPreview(next ? URL.createObjectURL(next) : "");
     if (next) {
       const issue = validateArtworkFile(next);
@@ -73,10 +78,19 @@ export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => v
         <textarea value={description} onChange={(event) => setDescription(event.target.value)} maxLength={1000} rows={3} placeholder="Tell collectors about the work" className="focus-ring mt-2 w-full resize-y rounded-lg border border-line bg-surface px-3 py-2.5 text-sm text-paper" />
       </label>
 
-      <input ref={inputRef} type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="sr-only" onChange={(event) => chooseFile(event.target.files?.[0] ?? null)} />
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp,image/gif"
+        className="sr-only"
+        onChange={(event) => {
+          chooseFile(event.currentTarget.files?.[0] ?? null);
+          event.currentTarget.value = "";
+        }}
+      />
       <button type="button" onClick={() => inputRef.current?.click()} className="focus-ring mt-3 flex w-full items-center gap-3 rounded-lg border border-dashed border-line-strong p-3 text-left transition hover:border-paper/50">
         {preview ? (
-          <img src={preview} alt="Artwork preview" className="h-16 w-16 rounded-md object-cover" />
+          <Image src={preview} alt="Artwork preview" width={64} height={64} unoptimized className="h-16 w-16 rounded-md object-cover" />
         ) : (
           <span className="grid h-16 w-16 place-items-center rounded-md bg-surface"><ImagePlus size={20} className="text-faint" /></span>
         )}
@@ -91,7 +105,7 @@ export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => v
         {busy ? <Loader2 size={15} className="animate-spin" /> : <UploadCloud size={15} />}
         {busy ? "Uploading…" : "Upload artwork and prepare piece"}
       </button>
-      {status ? <p role="status" className="mt-3 text-xs leading-5 text-body">{status}</p> : null}
+      {status ? <p role="status" aria-live="polite" className="mt-3 text-xs leading-5 text-body">{status}</p> : null}
       <p className="mt-3 text-[11px] leading-5 text-faint">Files are stored in PLUCO’s public artwork bucket. Uploads require a signed-in PLUCO account; your connected wallet separately approves the mint transaction. <a href="https://github.com/vectolith/pluco-network/blob/main/docs/artwork-storage.md" target="_blank" rel="noreferrer" className="link-underline text-body">Storage setup details</a>.</p>
     </div>
   );
