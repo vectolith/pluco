@@ -37,6 +37,25 @@ These are recommended tests to add before deployment, not claims of defects.
 - Pull-credit withdrawals make purchase settlement independent of recipient transfer success, but users still depend on the contract's ETH balance and withdrawal execution.
 - This review does not establish absence of vulnerabilities. Independent audit, executed test suite, deployment verification, and operational review remain prerequisites.
 
+## Registry controller transfer hardening — 24 December 2026
+
+A follow-up review identified a stale-authorization edge case in the proposed V2 registry: the initial implementation authorized metadata and status changes against the controller address captured at registration. If the collection later transferred ownership, the former controller could retain those registry permissions until the registry's recorded controller changed.
+
+The V2 registry now checks the collection's live `owner()` response for controller-only status and metadata operations. The new `syncController(collection)` operation lets the current collection owner update the recorded controller and move the collection between the controller indexes. A former owner is rejected immediately after ownership transfer, even before synchronization. The registry owner retains the separate emergency force-delist authority.
+
+Regression coverage added:
+- Former controller cannot update metadata or collection status after ownership transfer.
+- New controller can update metadata and status immediately, before snapshot synchronization.
+- Synchronization updates `controllerOf` and moves the collection from the former controller index to the new controller index.
+
+Verification evidence for the code revision `5f70f9a918f0e7e6cb26c6f1e3ac44432d35021d`:
+- Foundry: 154 passed, 0 failed, 0 skipped.
+- Application audit, tests, lint, typecheck and production build: passed.
+- Contract verification and public Base deployment/runtime checks: passed.
+- GitHub Pages publication and smoke test: passed.
+
+This is an internal engineering correction and regression test, not an independent audit. The V2 contracts remain undeployed and are not authorized for production use. Ownership interfaces are external dependencies: collections that renounce ownership or stop returning a valid `owner()` response cannot exercise controller-only registry functions; the registry owner can still force-delist them.
+
 ## Deployment gate
 
 Do not deploy or migrate marketplace traffic based solely on this document. Require full Foundry tests, CI, adversarial/invariant coverage, independent audit, deployment reproducibility, verified source, and a documented migration/rollback plan.
