@@ -23,35 +23,22 @@ const groups = [
     ],
   },
   {
-    title: "Create and sell",
+    title: "Create",
     links: [
       ["Mint artwork", "/mint"],
       ["Sell artwork", "/sell"],
-      ["Creator claims", "/claims"],
       ["Launch a collection", "/launch"],
     ],
   },
   {
-    title: "Discover",
-    links: [
-      ["Rankings", "/rankings"],
-      ["Creators", "/creators"],
-      ["Community", "/community"],
-    ],
-  },
-  {
-    title: "Help",
+    title: "Help & about",
     links: [
       ["Documentation", "/docs"],
       ["How it works", "/protocol"],
       ["Contact", "/contact"],
+      ["About PLUCO", "/about"],
     ],
   },
-];
-
-const companyLinks = [
-  ["About PLUCO", "/about"],
-  ["Terms and privacy", "/legal"],
 ];
 
 export function Navbar() {
@@ -68,11 +55,16 @@ export function Navbar() {
 
   useEffect(() => {
     if (!open) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
     function onKeyDown(event: KeyboardEvent) {
       if (event.key === "Escape") setOpen(false);
     }
     document.addEventListener("keydown", onKeyDown);
-    return () => document.removeEventListener("keydown", onKeyDown);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [open]);
 
   return (
@@ -121,7 +113,7 @@ export function Navbar() {
       </header>
 
       {open && (
-        <div className="fixed inset-0 z-[60]">
+        <div className="fixed inset-x-0 bottom-0 top-[58px] z-[60]">
           <button
             type="button"
             aria-label="Close navigation drawer"
@@ -131,10 +123,13 @@ export function Navbar() {
           <aside
             id="pluco-navigation-drawer"
             aria-label="PLUCO navigation"
-            className="absolute bottom-0 right-0 top-0 flex w-full max-w-[390px] flex-col border-l border-line bg-surface shadow-2xl"
+            className="absolute bottom-0 right-0 top-0 flex w-[min(100%,380px)] flex-col border-l border-line bg-surface shadow-2xl"
           >
-            <div className="flex h-[58px] shrink-0 items-center justify-between border-b border-line px-5">
-              <Logo small />
+            <div className="flex shrink-0 items-center justify-between border-b border-line px-5 py-4">
+              <div>
+                <p className="text-[13px] font-semibold text-paper">Navigation</p>
+                <p className="mt-1 text-[11px] text-faint">Find your way around PLUCO.</p>
+              </div>
               <button
                 type="button"
                 aria-label="Close navigation drawer"
@@ -201,22 +196,6 @@ export function Navbar() {
                 <WalletButton className="h-10 px-4" />
               </div>
             </div>
-
-            <footer className="shrink-0 border-t border-line px-5 py-4">
-              <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
-                {companyLinks.map(([label, href]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    onClick={() => setOpen(false)}
-                    className="text-[11px] text-faint transition hover:text-paper"
-                  >
-                    {label}
-                  </Link>
-                ))}
-              </div>
-              <p className="mt-3 text-[10px] text-faint">© 2026 VECTOLITH</p>
-            </footer>
           </aside>
         </div>
       )}
