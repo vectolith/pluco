@@ -62,6 +62,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard, Pausable {
     event FeeSet(uint96 feeBps);
 
     error ZeroAddress();
+    error InvalidRegistry();
     error NotRegistered();
     error NotOwnerOfToken();
     error NotApproved();
@@ -82,7 +83,8 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard, Pausable {
     error OfferPageTooLarge();
 
     constructor(address owner_, address registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
-        if (address(registry_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
+        if (registry_ == address(0) || treasury_ == address(0)) revert ZeroAddress();
+        if (registry_.code.length == 0) revert InvalidRegistry();
         if (feeBps_ > 500) revert FeeTooHigh();
         registry = ICollectionRegistry(registry_);
         treasury = treasury_;
@@ -269,6 +271,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard, Pausable {
     function setRegistry(address registry_) external onlyOwner {
         if (address(registry_) == address(0)) revert ZeroAddress();
         if (registry_ == address(0)) revert ZeroAddress();
+        if (registry_.code.length == 0) revert InvalidRegistry();
         registry = ICollectionRegistry(registry_);
         emit RegistrySet(registry_);
     }
