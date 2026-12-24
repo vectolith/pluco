@@ -13,6 +13,10 @@ contract MockBaseUSDC is ERC20 {
     function mint(address to, uint256 amount) external { _mint(to, amount); }
 }
 
+contract MockEighteenDecimalToken is ERC20 {
+    constructor() ERC20("Wrong Token", "WRONG") {}
+}
+
 contract PLUCOUSDCMarketplaceTest is Test {
     VectolithRegistryV2 internal registry;
     PLUCOUSDCMarketplace internal market;
@@ -115,10 +119,13 @@ contract PLUCOUSDCMarketplaceTest is Test {
         assertEq(art.ownerOf(1), seller);
     }
 
-    function test_RejectsZeroPaymentTokenAndNonContractPaymentToken() public {
+    function test_RejectsZeroNonContractAndWrongDecimalPaymentTokens() public {
         vm.expectRevert(PLUCOUSDCMarketplace.ZeroAddress.selector);
         new PLUCOUSDCMarketplace(address(this), address(registry), treasury, FEE_BPS, address(0));
         vm.expectRevert(PLUCOUSDCMarketplace.ZeroAddress.selector);
         new PLUCOUSDCMarketplace(address(this), address(registry), treasury, FEE_BPS, address(0x1234));
+        MockEighteenDecimalToken wrongDecimals = new MockEighteenDecimalToken();
+        vm.expectRevert(PLUCOUSDCMarketplace.InvalidPaymentToken.selector);
+        new PLUCOUSDCMarketplace(address(this), address(registry), treasury, FEE_BPS, address(wrongDecimals));
     }
 }
