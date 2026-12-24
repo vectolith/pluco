@@ -85,6 +85,8 @@ export function BaseTokenMarket() {
   const [failure, setFailure] = useState("");
   const [slippage, setSlippage] = useState("0.5");
   const [customAddress, setCustomAddress] = useState("");
+  const [fromBalance, setFromBalance] = useState("—");
+  const [toBalance, setToBalance] = useState("—");
   const [clock, setClock] = useState(Date.now());
   const requestId = useRef(0);
 
@@ -282,7 +284,7 @@ export function BaseTokenMarket() {
         <p className="mt-2 text-[12px] leading-6 text-mute">Trade supported Base assets directly from your wallet. Every swap is quoted against live liquidity; no route is shown when a viable route cannot be found.</p>
 
         <div className="mt-7 rounded-xl border border-line bg-ink p-4">
-          <div className="flex items-center justify-between text-[11px] text-mute"><label htmlFor="swap-amount">You pay</label><span>{from.symbol}</span></div>
+          <div className="flex items-center justify-between text-[11px] text-mute"><label htmlFor="swap-amount">You pay</label><span>Balance: {fromBalance} {from.symbol}</span></div>
           <div className="mt-3 flex items-center gap-3">
             <input id="swap-amount" inputMode="decimal" value={amount} onChange={(event) => { setAmount(event.target.value); setQuote(null); }} placeholder="0.0" className="min-w-0 flex-1 bg-transparent text-[30px] font-medium tracking-tight text-paper outline-none placeholder:text-faint" />
             <button type="button" onClick={() => { setShowPicker("from"); setQuery(""); }} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-2 text-[13px] font-medium hover:border-line-strong">
@@ -299,7 +301,7 @@ export function BaseTokenMarket() {
         </div>
 
         <div className="rounded-xl border border-line bg-ink p-4">
-          <div className="flex items-center justify-between text-[11px] text-mute"><span>You receive</span><span>{to?.symbol || "Select token"}</span></div>
+          <div className="flex items-center justify-between text-[11px] text-mute"><span>You receive</span><span>Balance: {toBalance} {to?.symbol || ""}</span></div>
           <div className="mt-3 flex items-center gap-3">
             <div className="min-w-0 flex-1 text-[30px] font-medium tracking-tight text-paper num">{quote ? displayAmount(quote.estimate.toAmount, to?.decimals || 18) : "—"}</div>
             <button type="button" onClick={() => { setShowPicker("to"); setQuery(""); }} className="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-surface-2 px-3 py-2 text-[13px] font-medium hover:border-line-strong">
@@ -354,7 +356,7 @@ export function BaseTokenMarket() {
           <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Base assets</h3><span className="text-[10px] text-mute">{tokens.length} discovered</span></div>
           <p className="mt-2 text-[11px] leading-5 text-mute">Curated assets from the routing provider. The list is not a complete registry of Base tokens; use contract lookup for other assets.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            {tokens.filter((token) => token.priceUSD).slice(0, 6).map((token) => <div key={token.address} className="rounded-lg border border-line bg-ink p-3"><p className="text-[12px] font-medium text-paper">{token.symbol}</p><p className="mt-1 text-[11px] text-mute">{money(token.priceUSD)}</p><p className="mt-1 text-[9px] text-faint">{token.verificationStatus || "status unavailable"}</p></div>)}
+            {tokens.filter((token) => token.priceUSD).slice(0, 6).map((token) => <div key={token.address} className="rounded-lg border border-line bg-ink p-3"><p className="text-[12px] font-medium text-paper">{token.symbol}</p><p className="mt-1 text-[11px] text-mute">{money(token.priceUSD)}</p><p className="mt-1 text-[9px] text-faint">MCap {money(token.marketCapUSD)} · 24h vol {money(token.volumeUSD24H)}</p><p className="mt-1 text-[9px] text-faint">{token.verificationStatus || "status unavailable"}</p></div>)}
           </div>
           {loadingTokens && <p className="mt-3 text-[11px] text-mute">Loading curated token data…</p>}
           <button type="button" onClick={() => { setShowPicker("to"); setQuery(""); }} className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-paper underline underline-offset-4">Browse tokens <Search size={12} /></button>
