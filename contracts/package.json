@@ -9,7 +9,8 @@
     "deploy:base-sepolia": "node compile.mjs && node deploy.mjs --network base-sepolia",
     "deploy:base": "node compile.mjs && node deploy.mjs --network base",
     "test": "forge test",
-    "test:verbose": "forge test -vvv --gas-report"
+    "test:verbose": "forge test -vvv --gas-report",
+    "deploy:unified:base": "node compile.mjs && node deploy-unified-marketplace.mjs"
   },
   "dependencies": {
     "@openzeppelin/contracts": "5.1.0",
