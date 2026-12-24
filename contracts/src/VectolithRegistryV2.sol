@@ -32,7 +32,7 @@ contract VectolithRegistryV2 is Ownable {
 
     event CollectionRegistered(address indexed collection, address indexed controller, string name, string category);
     event CollectionStatusChanged(address indexed collection, bool active);
-    event CollectionMetadataUpdated(address indexed collection, string metadataURI);
+    event CollectionMetadataUpdated(address indexed collection, string metadataURI);\n    event CollectionControllerChanged(address indexed collection, address indexed previousController, address indexed newController);
 
     error ZeroAddress();
     error NotContract();
@@ -92,10 +92,28 @@ contract VectolithRegistryV2 is Ownable {
         return true;
     }
 
+    /// @notice Synchronize the recorded controller after collection ownership changes.
+    /// @dev The caller must be the collection's live owner; a previous owner cannot retain
+    ///      registry privileges merely because the registry has not yet been synchronized.
+    function syncController(address collection) external returns (address controller) {
+        Collection storage item = _collections[collection];
+        if (item.collection == address(0)) revert NotFound(collection);
+        controller = _currentController(collection);
+        if (controller != msg.sender) revert CollectionControllerOnly();
+        address previous = item.controller;
+        if (previous != controller) {
+            item.controller = controller;
+            _byController[controller].push(collection);
+            emit CollectionControllerChanged(collection, previous, controller);
+        }
+    }
+
     function setActive(address collection, bool active) external {
         Collection storage item = _collections[collection];
         if (item.collection == address(0)) revert NotFound(collection);
-        if (item.controller != msg.sender && owner() != msg.sender) revert CollectionControllerOnly();
+        if (owner() != msg.sender && _currentController(collection) != msg.sender) {
+            revert CollectionControllerOnly();
+        }
         item.active = active;
         emit CollectionStatusChanged(collection, active);
     }
@@ -103,9 +121,22 @@ contract VectolithRegistryV2 is Ownable {
     function setMetadataURI(address collection, string calldata metadataURI) external {
         Collection storage item = _collections[collection];
         if (item.collection == address(0)) revert NotFound(collection);
-        if (item.controller != msg.sender) revert CollectionControllerOnly();
+        if (_currentController(collection) != msg.sender) revert CollectionControllerOnly();
         item.metadataURI = metadataURI;
         emit CollectionMetadataUpdated(collection, metadataURI);
+    }
+
+    function _currentController(address collection) private view returns (address controller) {
+        (bool ok, bytes memory result) = collection.staticcall(
+            abi.encodeWithSelector(ICollectionOwner.owner.selector)
+        );
+        if (!ok || result.length != 32) revert InvalidOwnershipResponse();
+        uint256 ownerWord;
+        assembly {
+            ownerWord := mload(add(result, 32))
+        }
+        if (ownerWord == 0 || ownerWord >> 160 != 0) revert InvalidOwnershipResponse();
+        controller = address(uint160(ownerWord));
     }
 
     function get(address collection) external view returns (Collection memory) {
