@@ -34,8 +34,8 @@ export function Navbar() {
   }
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/85 backdrop-blur-xl">
-      <div className="wrap flex h-16 items-center gap-3 lg:gap-5">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
+      <div className="wrap flex h-[58px] items-center gap-3 lg:gap-5">
         <div className="flex shrink-0 items-center gap-5">
           <Logo small />
           <nav className="hidden items-center gap-1 xl:flex" aria-label="Primary">
@@ -58,7 +58,7 @@ export function Navbar() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search items, collections, and accounts"
             aria-label="Search PLUCO"
-            className="h-11 w-full rounded-full border border-line bg-surface pl-11 pr-4 text-[13px] text-paper outline-none transition placeholder:text-faint focus:border-accent/60 focus:bg-surface-2"
+            className="h-9 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-[12px] text-paper outline-none transition placeholder:text-faint focus:border-accent/60 focus:bg-surface-2"
           />
         </form>
 
