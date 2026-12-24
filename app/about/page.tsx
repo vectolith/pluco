@@ -33,7 +33,7 @@ export default function AboutPage() {
       <PageHero
         eyebrow="About"
         title="An open market for art on Base."
-        body="VECTOLITH is a registry and a marketplace, not a mint page. Art is the first thing the network carries; the protocol is what stays."
+        body="PLUCO is an open marketplace for digital art on Base, bringing artwork, collections and onchain ownership together."
       />
 
       <section className="wrap py-16">
