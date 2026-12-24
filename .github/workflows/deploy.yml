@@ -28,7 +28,7 @@ jobs:
         run: npm ci --no-audit --no-fund
 
       - name: Audit installed dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
 
       - name: Test
         run: npm test
