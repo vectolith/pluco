@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { ARTWORK_BUCKET, MAX_ARTWORK_BYTES, artworkExtension, buildArtworkMetadata, validateArtworkFile } from "../lib/artwork.ts";
+import { parsePublicTokenMetadata, resolvePublicTokenUrl } from "../lib/metadata-validation.ts";
 
 test("artwork upload accepts supported image formats within the size limit", () => {
   for (const [type, extension] of [["image/jpeg", "jpg"], ["image/png", "png"], ["image/webp", "webp"], ["image/gif", "gif"]]) {
@@ -50,4 +51,33 @@ test("manual Supabase setup and versioned migration stay aligned and allow metad
   assert.match(migration, /to authenticated/);
   assert.match(migration, /\(select auth\.uid\(\)::text\)/);
   assert.match(migration, /public = excluded\.public/);
+});
+
+
+test("public token metadata requires a name and a publicly retrievable image URL", () => {
+  assert.deepEqual(
+    parsePublicTokenMetadata({
+      name: "Night Study",
+      description: "A study in contrast.",
+      image: "https://storage.example/art.png",
+      attributes: [],
+    }),
+    {
+      name: "Night Study",
+      description: "A study in contrast.",
+      image: "https://storage.example/art.png",
+      attributes: [],
+    },
+  );
+  assert.throws(() => parsePublicTokenMetadata({ image: "https://storage.example/art.png" }), /non-empty name/);
+  assert.throws(() => parsePublicTokenMetadata({ name: "Night Study", image: "data:image/png;base64,abc" }), /publicly accessible HTTPS or IPFS/);
+  assert.throws(() => parsePublicTokenMetadata({ name: "Night Study", image: "http://storage.example/art.png" }), /publicly accessible HTTPS or IPFS/);
+});
+
+test("public token URI validation supports HTTPS and IPFS gateway resolution", () => {
+  assert.equal(resolvePublicTokenUrl("https://storage.example/piece.json"), "https://storage.example/piece.json");
+  assert.equal(resolvePublicTokenUrl("ipfs://bafybeigdyrzt/piece.json"), "https://ipfs.io/ipfs/bafybeigdyrzt/piece.json");
+  assert.equal(resolvePublicTokenUrl("ipfs://ipfs/bafybeigdyrzt/piece.json"), "https://ipfs.io/ipfs/bafybeigdyrzt/piece.json");
+  assert.throws(() => resolvePublicTokenUrl("http://storage.example/piece.json"), /publicly accessible HTTPS/);
+  assert.throws(() => resolvePublicTokenUrl("https://localhost/piece.json"), /publicly accessible HTTPS/);
 });
