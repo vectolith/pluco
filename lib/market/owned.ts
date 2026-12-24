@@ -8,6 +8,8 @@ import { resolveUri, safeImageUri } from "./uri";
 const OWNERSHIP_ABI = [
   "function totalMinted() view returns (uint256)",
   "function ownerOf(uint256 tokenId) view returns (address)",
+  "function balanceOf(address owner) view returns (uint256)",
+  "function tokenOfOwnerByIndex(address owner,uint256 index) view returns (uint256)",
   "function tokenURI(uint256 tokenId) view returns (string)",
   "function name() view returns (string)",
 ];
@@ -83,28 +85,46 @@ export async function readOwnedItems(address: string): Promise<OwnedItemsResult>
 
   for (const collection of collections) {
     const contract = new Contract(collection.address, OWNERSHIP_ABI, provider);
-    let minted: number;
+    let tokenIds: number[] = [];
+    let enumerable = false;
     try {
-      const raw = await contract.totalMinted();
-      const value = BigInt(raw);
-      if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
-        unsupportedCollections++;
-        partial = true;
-        continue;
-      }
-      minted = Number(value);
+      const balance = BigInt(await contract.balanceOf(address));
+      if (balance > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Wallet NFT balance exceeds the supported range.");
+      const count = Number(balance);
+      if (count > MAX_TOKENS_PER_COLLECTION) partial = true;
+      const bounded = Math.min(count, MAX_TOKENS_PER_COLLECTION);
+      tokenIds = await mapConcurrent(Array.from({ length: bounded }, (_, index) => index), CONCURRENCY,
+        async (index) => Number(await contract.tokenOfOwnerByIndex(address, index)));
+      enumerable = true;
     } catch {
-      unsupportedCollections++;
-      continue;
+      // Many ERC-721 contracts do not implement ERC-721 Enumerable.
+      // Fall back only when the collection exposes an explicit minted counter.
     }
 
-    if (minted > MAX_TOKENS_PER_COLLECTION) partial = true;
-    const count = Math.min(minted, MAX_TOKENS_PER_COLLECTION);
-    const tokenIds = Array.from({ length: count }, (_, index) => index + 1);
+    if (!enumerable) {
+      let minted: number;
+      try {
+        const value = BigInt(await contract.totalMinted());
+        if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
+          unsupportedCollections++;
+          partial = true;
+          continue;
+        }
+        minted = Number(value);
+      } catch {
+        unsupportedCollections++;
+        continue;
+      }
+      if (minted > MAX_TOKENS_PER_COLLECTION) partial = true;
+      tokenIds = Array.from({ length: Math.min(minted, MAX_TOKENS_PER_COLLECTION) }, (_, index) => index + 1);
+    }
+
     const owned = await mapConcurrent(tokenIds, CONCURRENCY, async (tokenId) => {
       try {
-        const owner = String(await contract.ownerOf(tokenId));
-        if (owner.toLowerCase() !== address.toLowerCase()) return null;
+        if (!enumerable) {
+          const owner = String(await contract.ownerOf(tokenId));
+          if (owner.toLowerCase() !== address.toLowerCase()) return null;
+        }
         const uri = String(await contract.tokenURI(tokenId));
         return { tokenId, uri };
       } catch {
