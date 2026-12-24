@@ -5,6 +5,7 @@ import { Interface } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { ArtworkUploader } from "@/components/artwork-uploader";
+import { WalletButtons } from "@/components/wallet-buttons";
 import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 
@@ -31,7 +32,7 @@ function encodeMint(uri: string): string {
 }
 
 export default function MintPage() {
-  const { account, provider, connect, switchChain, switchToBase, onBase, connecting, error } = useWallet();
+  const { account, provider, switchChain, switchToBase, onBase, error } = useWallet();
   const [config, setConfig] = useState<ChainConfig | null>(null);
   const [selectedContract, setSelectedContract] = useState("");
   const [uri, setUri] = useState("");
@@ -257,13 +258,10 @@ export default function MintPage() {
                 </Link>
               </>
             ) : !account ? (
-              <button
-                onClick={() => connect()}
-                disabled={connecting}
-                className="focus-ring w-full rounded-full bg-paper px-6 py-4 text-sm font-semibold text-ink disabled:opacity-50"
-              >
-                {connecting ? "Connecting…" : "Connect wallet"}
-              </button>
+              <div>
+                <p className="mb-4 text-sm text-body">Choose how you want to connect.</p>
+                <WalletButtons />
+              </div>
             ) : !onBase ? (
               <button onClick={() => void switchToBase().catch(() => undefined)} className="focus-ring w-full rounded-full bg-paper px-6 py-4 text-sm font-semibold text-ink">
                 Switch to Base
