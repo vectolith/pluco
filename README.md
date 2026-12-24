@@ -45,7 +45,7 @@ That setting alone does not establish that live contract reads are valid.
 
 ## Tests
 
-154 Foundry tests across deployed V1 behavior and separate, non-deployed V2 successor proposals:
+Foundry tests cover the currently deployed marketplace behavior and the complete unified PLUCO marketplace implementation, including fixed-price listings and escrow-backed offers:
 
 ```bash
 cd contracts && forge test
@@ -56,13 +56,15 @@ non-custodial sale re-checks, pull-payment withdrawals, fee caps, and a fuzz tes
 the sale split always sums to the price. CI runs the Foundry suite and the public-RPC deployment verification; see
 `docs/contracts-ci.md`.
 
-## Deployed V1 and successor proposals
+## One PLUCO marketplace
 
-The configured Base contracts are the immutable V1 deployment. Keep the V1 source and deployment manifest aligned with the verified on-chain runtime; do not edit deployed V1 source in place. Security hardening and feature changes belong in separately versioned successor contracts. V2 marketplace and originals proposals are maintained separately and are not deployed or enabled by this repository's current frontend configuration. The V2 tests cover royalty/fee boundaries, malformed royalty interfaces, safe NFT delivery, zero-address controls, pull-payment accounting, callbacks and provenance immutability.
+PLUCO is one marketplace product and one unified marketplace codebase. Fixed-price listings, price updates, cancellations, purchases, offers, offer acceptance, expiry, escrow refunds, royalties, protocol fees and withdrawals belong to the same marketplace contract interface. There is no separate offers product or customer-facing V1/V2 split.
 
-## Known V1 marketplace limitations (immutable deployment)
+The currently configured Base marketplace address is already deployed and immutable. Its bytecode cannot be edited in place. The unified implementation in `contracts/src/VectolithMarketplaceV2.sol` is the replacement deployment candidate; it must be tested, reviewed, deployed and verified before `public/config.json` is switched to its address. Existing listings and purchases on the configured address remain available during migration. Do not claim the unified offers are live until that deployment and frontend integration are complete.
 
-The deployed V1 marketplace is immutable and has two known settlement/control limitations that the separate V2 proposal addresses. First, V1 does not re-check registry activation during purchase, so a collection delisted after a listing is created may still be purchasable through that existing V1 listing; frontend gallery filtering is not an on-chain settlement control. Second, V1 caps EIP-2981 royalties at the gross sale price and then subtracts the protocol fee independently. If the royalty consumes more than the price remaining after the fee, settlement arithmetic reverts and the sale cannot complete. This boundary is covered by a regression test. V2 reserves the protocol fee first and caps royalty against the remainder, and checks registry status at purchase time; V2 is not deployed or enabled. Buyers should verify collection status and the actual deployed contract before transacting. These are documented limitations, not claims of an independent security audit.
+## Existing deployed marketplace limitations
+
+The currently deployed marketplace is immutable and has two known settlement/control limitations that the unified marketplace implementation addresses. First, V1 does not re-check registry activation during purchase, so a collection delisted after a listing is created may still be purchasable through that existing V1 listing; frontend gallery filtering is not an on-chain settlement control. Second, V1 caps EIP-2981 royalties at the gross sale price and then subtracts the protocol fee independently. If the royalty consumes more than the price remaining after the fee, settlement arithmetic reverts and the sale cannot complete. This boundary is covered by a regression test. The unified implementation reserves the protocol fee first, caps royalty against the remainder, checks registry status at purchase time, and safely delivers NFTs. It is not deployed or enabled yet. Buyers should verify collection status and the actual deployed contract before transacting. These are documented limitations, not claims of an independent security audit.
 
 ## Product contents
 
@@ -191,3 +193,8 @@ To deploy by hand: `npm run deploy` (builds, then publishes to `gh-pages`). It n
 ## Offers and bids
 
 The existing deployed V1 marketplace does not support offers. PLUCO will not display browser-local or simulated bids as real offers. A separately deployed offer-book successor is being developed to escrow native ETH on Base, enforce expiry and cancellation onchain, allow only the current NFT owner to accept, safely transfer the NFT, and account for seller proceeds, creator royalties and marketplace fees. Until that successor is deployed and verified, onchain offers are not available in the live marketplace. Existing V1 listings and purchases continue to use their current deployed settlement contract.
+
+
+## Onchain offers and listings
+
+Offers are funded with native ETH when created; the contract holds the escrow until the current NFT owner accepts, or the bidder cancels / anyone expires the offer. Refunds and sale proceeds use pull-payment credits. Offer acceptance re-checks current ownership, collection registration and marketplace approval, then uses safe ERC-721 delivery. Settlement reserves the marketplace fee first and caps EIP-2981 royalties to the remaining sale amount. Offer history is enumerable through bounded pagination. These capabilities are implemented in the unified marketplace candidate and are not live on Base until its deployment and frontend configuration are completed.
