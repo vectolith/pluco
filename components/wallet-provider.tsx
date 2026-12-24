@@ -74,7 +74,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     const currentGeneration = generation.current;
     let live = true;
     let unsubscribe: (() => void) | undefined;
-    void loadChainConfig().then(({ reownProjectId }) => {
+    void loadChainConfig().then(async ({ reownProjectId }) => {
       if (!live || generation.current !== currentGeneration) return;
       const { getHostedWallet, hostedSession } = await import("@/lib/reown");
       const app = getHostedWallet(reownProjectId);
