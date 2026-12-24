@@ -145,7 +145,7 @@ export default function MintPage() {
       <PageHero
         eyebrow="VECTOLITH"
         title="One-of-one digital art, on-chain."
-        body="Every piece is a single ERC-721 token with its own metadata and a 7.5% royalty that follows it forever. No editions, no reruns."
+        body="Every piece is a single ERC-721 token with its own metadata. The collection exposes EIP-2981 royalty information; its owner can change the royalty setting, and resale venues decide whether to honor it. No editions, no reruns."
       />
 
       <section className="wrap py-16">
