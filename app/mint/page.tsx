@@ -9,31 +9,18 @@ import { WalletButtons } from "@/components/wallet-buttons";
 import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 
-const MINT_SELECTOR = "0xd85d3d27"; // mint(string)
-const OWNER_SELECTOR = "0x8da5cb5b"; // owner()
-const OWNER_MINT_INTERFACE = new Interface(["function ownerMint(address to, string uri) returns (uint256 tokenId)"]);
-const READS: Record<string, string> = {
-  totalMinted: "0xa2309ff8",
-  maxSupply: "0xd5abeb01",
-  saleOpen: "0x99288dbb",
-  mintPrice: "0x6817c76c",
-  owner: OWNER_SELECTOR,
-};
+const READS = ["totalMinted", "maxSupply", "saleOpen", "mintPrice", "owner"] as const;
 
-function encodeOwnerMint(to: string, uri: string): string {
-  return OWNER_MINT_INTERFACE.encodeFunctionData("ownerMint", [to, uri]);
-}
+type OriginalsArtifact = { abi: Interface["fragments"] };
 
-function encodeMint(uri: string): string {
-  const bytes = new TextEncoder().encode(uri);
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  const padded = hex.padEnd(Math.max(64, Math.ceil(hex.length / 64) * 64), "0");
-  return MINT_SELECTOR + BigInt(32).toString(16).padStart(64, "0") + BigInt(bytes.length).toString(16).padStart(64, "0") + padded;
+function encodeRead(contractInterface: Interface, functionName: typeof READS[number]): string {
+  return contractInterface.encodeFunctionData(functionName);
 }
 
 export default function MintPage() {
   const { account, provider, switchChain, switchToBase, onBase, error } = useWallet();
   const [config, setConfig] = useState<ChainConfig | null>(null);
+  const [contractInterface, setContractInterface] = useState<Interface | null>(null);
   const [selectedContract, setSelectedContract] = useState("");
   const [uri, setUri] = useState("");
   const [busy, setBusy] = useState(false);
@@ -59,21 +46,32 @@ export default function MintPage() {
 
   useEffect(() => {
     loadChainConfig().then(setConfig);
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+    void fetch(basePath + "/contracts/VectolithOriginals.json")
+      .then((response) => {
+        if (!response.ok) throw new Error("The verified collection ABI could not be loaded.");
+        return response.json();
+      })
+      .then((artifact: { abi?: unknown }) => {
+        if (!Array.isArray(artifact.abi)) throw new Error("The collection artifact does not contain an ABI.");
+        setContractInterface(new Interface(artifact.abi as ConstructorParameters<typeof Interface>[0]));
+      })
+      .catch(() => setContractInterface(null));
     const requested = new URLSearchParams(window.location.search).get("collection");
     if (requested && /^0x[0-9a-fA-F]{40}$/.test(requested)) setSelectedContract(requested);
   }, []);
 
   useEffect(() => {
     const { provider, contract, onBase } = readContext;
-    if (!provider || !contract || !onBase) return;
+    if (!provider || !contract || !onBase || !contractInterface) return;
     let active = true;
     const id = window.setTimeout(() => {
       setSnapshot({ context: readContext, data: null, error: null });
       void (async () => {
         try {
           const results = await Promise.all(
-            Object.values(READS).map((data) =>
-              provider.request({ method: "eth_call", params: [{ to: contract, data }, "latest"] }),
+            READS.map((functionName) =>
+              provider.request({ method: "eth_call", params: [{ to: contract, data: encodeRead(contractInterface, functionName) }, "latest"] }),
             ),
           );
           const data = {
@@ -93,10 +91,10 @@ export default function MintPage() {
       active = false;
       window.clearTimeout(id);
     };
-  }, [readContext, refresh]);
+  }, [readContext, refresh, contractInterface]);
 
   async function mint() {
-    if (!provider || !account || !contract || !config || !priceLoaded) return;
+    if (!provider || !account || !contract || !config || !contractInterface || !priceLoaded) return;
     const target = uri.trim();
     if (!target) {
       setStatus("Add the metadata URI for this piece first.");
@@ -108,7 +106,7 @@ export default function MintPage() {
       await switchChain(config.chainId);
       const currentPrice = BigInt(await provider.request({
         method: "eth_call",
-        params: [{ to: contract, data: READS.mintPrice }, "latest"],
+        params: [{ to: contract, data: encodeRead(contractInterface, "mintPrice") }, "latest"],
       }) as string);
       if (currentPrice !== priceWei) {
         setSnapshot((previous) => previous?.context === readContext && previous.data
@@ -117,7 +115,7 @@ export default function MintPage() {
         setStatus("The mint price changed. Review the updated price before trying again.");
         return;
       }
-      const transaction = { from: account, to: contract, data: encodeMint(target), value: "0x" + currentPrice.toString(16) };
+      const transaction = { from: account, to: contract, data: contractInterface.encodeFunctionData("mint", [target]), value: "0x" + currentPrice.toString(16) };
       await provider.request({ method: "eth_call", params: [transaction, "latest"] });
       const hash = (await provider.request({
         method: "eth_sendTransaction",
@@ -154,12 +152,12 @@ export default function MintPage() {
   }
 
   async function reserveMint() {
-    if (!provider || !account || !contract || !uri.trim() || !isCollectionOwner || soldOut) return;
+    if (!provider || !account || !contract || !contractInterface || !uri.trim() || !isCollectionOwner || soldOut) return;
     setBusy(true);
     setStatus("Confirm the creator mint in your wallet…");
     try {
       await switchChain(config?.chainId ?? 8453);
-      const transaction = { from: account, to: contract, data: encodeOwnerMint(account, uri.trim()) };
+      const transaction = { from: account, to: contract, data: contractInterface.encodeFunctionData("ownerMint", [account, uri.trim()]) };
       await provider.request({ method: "eth_call", params: [transaction, "latest"] });
       const hash = String(await provider.request({ method: "eth_sendTransaction", params: [transaction] }));
       setTxHash(hash);
