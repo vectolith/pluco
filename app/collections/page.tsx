@@ -10,20 +10,23 @@ export default function CollectionsPage() {
       <PageHero
         eyebrow="Discover"
         title="Collections, considered."
-        body="Explore collections currently registered on Base. The live registry is the source of truth; PLUCO does not substitute sample collections or fabricated inventory."
+        body="Explore collections currently registered on Base."
       />
-      <section className="px-5 sm:px-6">
-        <div className="mx-auto max-w-7xl">
-          <p className="eyebrow">Registered on Base</p>
-          <div className="mt-4">
-            <LiveCollections limit={12} />
+      <section className="wrap py-12 sm:py-14">
+        <div className="mx-auto w-full max-w-[1180px]">
+          <div className="mb-6 text-center">
+            <p className="eyebrow">Registered on Base</p>
+            <h2 className="mt-2 text-[22px] sm:text-[26px]">Explore collections</h2>
           </div>
+          <LiveCollections limit={12} />
         </div>
       </section>
-      <section className="wrap pb-24 pt-16">
-        <div className="border-t border-line pt-8">
+      <section className="wrap pb-20 pt-8">
+        <div className="mx-auto max-w-[820px] border-t border-line pt-7 text-center">
           <p className="eyebrow">Editorial directory</p>
-          <p className="mt-3 max-w-2xl text-sm leading-6 text-body">There are no editorial collection profiles published yet. This section will show profiles only when their details and status are ready to be published.</p>
+          <p className="mt-3 text-sm leading-6 text-mute">
+            Creator-led collection profiles will appear here when their details are ready to publish.
+          </p>
         </div>
       </section>
     </main>
