@@ -6,15 +6,15 @@ export const metadata: Metadata = { title: "Legal" };
 const sections = [
   {
     h: "Software, as is",
-    p: "VECTOLITH is software. The contracts and this interface are provided as is, without warranty. You are responsible for the wallets and transactions you sign.",
+    p: "PLUCO is software. The contracts and this interface are provided as is, without warranty. You are responsible for the wallets and transactions you sign.",
   },
   {
     h: "Fees",
-    p: "A 2.5% protocol fee applies to secondary sales and is hard-capped at 5% in the contract. Minting and listing carry no VECTOLITH fee. Network gas is paid to Base, not to VECTOLITH.",
+    p: "The deployed marketplace currently charges 2.5% on secondary sales, with a 5% contract cap. The deployed reference collection currently routes 2.5% of each primary mint to the treasury; newly launched collections set their own mint fee at deployment, capped at 10%. Listing has no protocol fee. Collection royalties are separate and controlled by each collection contract. Rates can change within the applicable contract limits. Base network gas is paid separately.",
   },
   {
     h: "No custody",
-    p: "VECTOLITH never holds your tokens or your funds. Sellers keep the token until a sale settles, and payments route directly to the seller, the artist and the treasury.",
+    p: "PLUCO does not custody your tokens. Marketplace sale proceeds are credited onchain to the seller, royalty receiver and treasury for withdrawal.",
   },
   {
     h: "Content",
@@ -32,7 +32,7 @@ export default function LegalPage() {
       <PageHero
         eyebrow="Legal"
         title="The fine print, plainly."
-        body="A short summary of what VECTOLITH is, what it charges and what it does not do."
+        body="A short summary of PLUCO's current fee model and user responsibilities."
       />
       <section className="wrap grid gap-16 py-16 lg:grid-cols-[0.6fr_1.4fr]">
         <div>
