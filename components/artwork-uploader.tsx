@@ -106,7 +106,7 @@ export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => v
         {busy ? "Uploading…" : "Upload artwork and prepare piece"}
       </button>
       {status ? <p role="status" aria-live="polite" className="mt-3 text-xs leading-5 text-body">{status}</p> : null}
-      <p className="mt-3 text-[11px] leading-5 text-faint">Files are stored in PLUCO’s public artwork bucket. Uploads require a signed-in PLUCO account; your connected wallet separately approves the mint transaction. <a href="https://github.com/vectolith/pluco-network/blob/main/docs/artwork-storage.md" target="_blank" rel="noreferrer" className="link-underline text-body">Storage setup details</a>.</p>
+      <p className="mt-3 text-[11px] leading-5 text-faint">Files are stored in PLUCO’s public artwork bucket. Uploads require a signed-in PLUCO account; your connected wallet separately approves the mint transaction. See the <a href="/docs" className="link-underline text-body">documentation</a> for details.</p>
     </div>
   );
 }
