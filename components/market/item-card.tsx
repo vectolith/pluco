@@ -27,8 +27,8 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
   return (
     <article
       className={cn(
-        "group relative overflow-hidden rounded-2xl border bg-surface transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_16px_44px_rgba(0,0,0,.4)]",
-        selected ? "border-accent ring-2 ring-accent/40" : "border-line"
+        "market-card group relative overflow-hidden rounded-xl border bg-surface transition duration-200 hover:-translate-y-0.5 hover:border-line-strong hover:shadow-[0_8px_24px_rgba(0,0,0,.09)]",
+        selected ? "border-paper" : "border-line"
       )}
     >
       {onSelect && item.priceEth !== null ? (
@@ -38,7 +38,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
           aria-pressed={Boolean(selected)}
           onClick={() => onSelect(item.id)}
           className={cn(
-            "focus-ring absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border text-[12px] backdrop-blur transition",
+            "focus-ring absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border border-white/20 text-[12px] backdrop-blur transition",
             selected
               ? "border-accent bg-accent text-white"
               : "border-white/25 bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
@@ -74,11 +74,11 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
           ) : null}
         </div>
 
-        <div className="p-3.5">
+        <div className="p-2.5 sm:p-3">
           <p className="truncate text-[12px] text-mute">{item.collectionName}</p>
           <p className="mt-0.5 truncate text-[14px] font-semibold text-paper">{item.name}</p>
 
-          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-ink/60 px-3 py-2">
+          <div className="mt-2 flex items-center justify-between gap-2 border-t border-line px-0 pt-2">
             <span className="text-[10px] uppercase tracking-[.12em] text-faint">{item.priceEth === null ? "Status" : "Price"}</span>
             <span className="flex items-center gap-1.5 text-[13px] font-semibold text-paper">
               {item.priceEth === null ? (
@@ -99,7 +99,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
 
 export function ItemGrid({ items, selectedIds, onSelect }: { items: MarketItem[]; selectedIds?: Set<string>; onSelect?: (id: string) => void }) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="market-grid">
       {items.map((item) => (
         <ItemCard key={item.id} item={item} selected={selectedIds?.has(item.id)} onSelect={onSelect} />
       ))}
