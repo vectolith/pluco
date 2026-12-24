@@ -36,7 +36,7 @@ export function WalletHub() {
     try {
       const config = await loadChainConfig();
       const { getHostedWallet } = await import("@/lib/reown");
-      await getHostedWallet(config.reownProjectId).open();
+      await getHostedWallet(config.reownProjectId).open({ view: "Connect" });
       setNotice("Choose the Buy or on-ramp option in the wallet panel. Provider availability, payment methods and fees depend on your region.");
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Wallet funding is currently unavailable.");
