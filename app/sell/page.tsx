@@ -55,7 +55,7 @@ export default function SellPage() {
     } finally { setBusy(false); }
   }
 
-  return <main><PageHero eyebrow="Sell" title="List a piece." body="Keep custody of your NFT. Approve and list it on the VECTOLITH marketplace on Base."/>
+  return <main><PageHero eyebrow="Sell" title="List a piece." body="Keep custody of your NFT. Approve and list it on the PLUCO marketplace on Base."/>
     <section className="wrap grid gap-12 py-16 lg:grid-cols-[.8fr_1.2fr]">
       <div><p className="eyebrow">Non-custodial</p><h2 className="mt-4 text-[26px] leading-[1.15]">List from your wallet.</h2><p className="mt-5 max-w-[320px] text-[13px] leading-6 text-mute">Your NFT stays in your wallet until the sale. The active marketplace fee is configured onchain; EIP-2981 royalties may also apply. Listing is not guaranteed until confirmed onchain.</p><div className="mt-8"><Button href="/marketplace">Go to marketplace</Button></div></div>
       <div className="border border-line bg-surface p-6 sm:p-8">
