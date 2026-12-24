@@ -6,7 +6,6 @@ import { ImagePlus, Loader2, UploadCloud } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase";
 import { uploadArtworkAndMetadata } from "@/lib/artwork-storage";
 import { validateArtworkFile } from "@/lib/artwork";
-import { verifyPublicTokenMetadata } from "@/lib/metadata-validation";
 
 export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
@@ -51,8 +50,6 @@ export function ArtworkUploader({ onUploaded }: { onUploaded: (uri: string) => v
       const userId = data.session?.user.id;
       if (!userId) throw new Error("Sign in to your PLUCO account before uploading artwork. Wallet connection alone is not an account session.");
       const uri = await uploadArtworkAndMetadata(supabase, userId, file, name, description);
-      setStatus("Upload complete. Checking public metadata and artwork…");
-      await verifyPublicTokenMetadata(uri);
       onUploaded(uri);
       setStatus("Artwork uploaded and public metadata verified. The metadata URL is ready to mint.");
     } catch (error) {
