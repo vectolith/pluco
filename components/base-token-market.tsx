@@ -42,6 +42,28 @@ type Quote = {
   toolDetails?: { name?: string; logoURI?: string };
 };
 type TokenResponse = { tokens?: Record<string, Token[]> };
+type DexPair = {
+  chainId: string;
+  baseToken?: { address?: string };
+  quoteToken?: { address?: string };
+  priceUsd?: string;
+  priceNative?: string;
+  priceChange?: { h24?: number };
+  liquidity?: { usd?: number };
+  volume?: { h24?: number };
+  marketCap?: number;
+  fdv?: number;
+  url?: string;
+};
+type MarketStats = {
+  priceUsd?: string;
+  change24h?: number;
+  liquidityUsd?: number;
+  volume24h?: number;
+  marketCap?: number;
+  fdv?: number;
+  pairUrl?: string;
+};
 
 const nativeToken: Token = {
   address: NATIVE, chainId: BASE, symbol: "ETH", name: "Ether", decimals: 18,
@@ -88,6 +110,9 @@ export function BaseTokenMarket() {
   const [acknowledgeUnverified, setAcknowledgeUnverified] = useState(false);
   const [fromBalance, setFromBalance] = useState("—");
   const [toBalance, setToBalance] = useState("—");
+  const [marketStats, setMarketStats] = useState<Record<string, MarketStats>>({});
+  const [marketDataUpdatedAt, setMarketDataUpdatedAt] = useState("");
+  const [marketDataStale, setMarketDataStale] = useState(false);
   const [clock, setClock] = useState(Date.now());
   const requestId = useRef(0);
 
@@ -137,6 +162,52 @@ export function BaseTokenMarket() {
     const timer = window.setInterval(() => setClock(Date.now()), 1_000);
     return () => window.clearInterval(timer);
   }, []);
+
+  const loadMarketStats = useCallback(async () => {
+    const candidates = new Map<string, Token>();
+    for (const token of [...tokens.filter((item) => item.address !== NATIVE).sort((a, b) => Number(b.volumeUSD24H || 0) - Number(a.volumeUSD24H || 0)).slice(0, 28), from, ...(to ? [to] : [])]) {
+      if (token.address !== NATIVE) candidates.set(token.address.toLowerCase(), token);
+    }
+    if (!candidates.size) return;
+    try {
+      const addresses = Array.from(candidates.values()).map((token) => token.address).join(",");
+      const response = await fetch("https://api.dexscreener.com/tokens/v1/base/" + addresses, { cache: "no-store" });
+      if (!response.ok) throw new Error("Market-data service is temporarily unavailable.");
+      const pairs = await response.json() as DexPair[];
+      const stats: Record<string, MarketStats> = {};
+      for (const token of candidates.values()) {
+        const address = token.address.toLowerCase();
+        const matches = pairs.filter((pair) => pair.chainId === "base" &&
+          (pair.baseToken?.address?.toLowerCase() === address || pair.quoteToken?.address?.toLowerCase() === address));
+        matches.sort((a, b) => Number(b.liquidity?.usd || 0) - Number(a.liquidity?.usd || 0));
+        const pair = matches[0];
+        if (!pair) continue;
+        const direct = pair.baseToken?.address?.toLowerCase() === address;
+        const inversePrice = !direct && Number(pair.priceNative) > 0 && Number(pair.priceUsd) > 0
+          ? String(Number(pair.priceUsd) / Number(pair.priceNative)) : undefined;
+        stats[address] = {
+          priceUsd: direct ? pair.priceUsd : inversePrice,
+          change24h: direct ? pair.priceChange?.h24 : undefined,
+          liquidityUsd: pair.liquidity?.usd,
+          volume24h: pair.volume?.h24,
+          marketCap: pair.marketCap,
+          fdv: pair.fdv,
+          pairUrl: typeof pair.url === "string" && pair.url.startsWith("https://dexscreener.com/") ? pair.url : undefined,
+        };
+      }
+      setMarketStats(stats);
+      setMarketDataUpdatedAt(new Date().toLocaleTimeString());
+      setMarketDataStale(false);
+    } catch {
+      setMarketDataStale(true);
+    }
+  }, [from, to, tokens]);
+
+  useEffect(() => {
+    void loadMarketStats();
+    const refresh = window.setInterval(() => void loadMarketStats(), 60_000);
+    return () => window.clearInterval(refresh);
+  }, [loadMarketStats]);
 
   const addCustomToken = useCallback(async () => {
     if (!browser || !validAddress(customAddress)) {
@@ -373,8 +444,23 @@ export function BaseTokenMarket() {
           <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Base assets</h3><span className="text-[10px] text-mute">{tokens.length} discovered</span></div>
           <p className="mt-2 text-[11px] leading-5 text-mute">Curated assets from the routing provider. The list is not a complete registry of Base tokens; use contract lookup for other assets.</p>
           <div className="mt-4 grid grid-cols-2 gap-2">
-            {tokens.filter((token) => token.priceUSD).slice(0, 6).map((token) => <div key={token.address} className="rounded-lg border border-line bg-ink p-3"><p className="text-[12px] font-medium text-paper">{token.symbol}</p><p className="mt-1 text-[11px] text-mute">{money(token.priceUSD)}</p><p className="mt-1 text-[9px] text-faint">MCap {money(token.marketCapUSD)} · 24h vol {money(token.volumeUSD24H)}</p><p className="mt-1 text-[9px] text-faint">{token.verificationStatus || "status unavailable"}</p></div>)}
+            {tokens.filter((token) => token.priceUSD || marketStats[token.address.toLowerCase()]).sort((a, b) => Number(marketStats[b.address.toLowerCase()]?.liquidityUsd || 0) - Number(marketStats[a.address.toLowerCase()]?.liquidityUsd || 0)).slice(0, 6).map((token) => {
+              const stats = marketStats[token.address.toLowerCase()];
+              const price = stats?.priceUsd || token.priceUSD;
+              const marketCap = stats?.marketCap || token.marketCapUSD;
+              const volume = stats?.volume24h || token.volumeUSD24H;
+              return <div key={token.address} className="rounded-lg border border-line bg-ink p-3">
+                <p className="text-[12px] font-medium text-paper">{token.symbol}</p>
+                <p className="mt-1 text-[11px] text-mute">{money(price)}</p>
+                <p className="mt-1 text-[9px] text-faint">24h {typeof stats?.change24h === "number" ? (stats.change24h > 0 ? "+" : "") + stats.change24h.toFixed(2) + "%" : "—"}</p>
+                <p className="mt-1 text-[9px] text-faint">Liquidity {money(stats?.liquidityUsd)} · Vol {money(volume)}</p>
+                <p className="mt-1 text-[9px] text-faint">MCap {money(marketCap)} · FDV {money(stats?.fdv)}</p>
+                <p className="mt-1 text-[9px] text-faint">{token.verificationStatus || "status unavailable"}</p>
+                {stats?.pairUrl && <a href={stats.pairUrl} target="_blank" rel="noreferrer" className="mt-2 inline-flex text-[9px] text-mute underline underline-offset-4">View pool</a>}
+              </div>;
+            })}
           </div>
+          <p className="mt-3 text-[9px] leading-4 text-faint">Market data by DexScreener · {marketDataStale ? "last known data; refresh failed" : marketDataUpdatedAt ? "updated " + marketDataUpdatedAt : "waiting for first update"}. Reference prices use the deepest eligible Base pool; actual swap quotes may differ.</p>
           {loadingTokens && <p className="mt-3 text-[11px] text-mute">Loading curated token data…</p>}
           <button type="button" onClick={() => { setShowPicker("to"); setQuery(""); }} className="mt-4 inline-flex items-center gap-1.5 text-[11px] text-paper underline underline-offset-4">Browse tokens <Search size={12} /></button>
         </section>
