@@ -25,12 +25,12 @@ The repository includes a deployment manifest at
 `contracts/art/deployments/base.json`. It records Base mainnet (chain ID 8453),
 the same three addresses shown above, an owner/treasury/royalty receiver, and
 transaction hashes for deployment, registration, minting, listing, purchase and
-withdrawal. The manifest is repository-supplied evidence. The Foundry CI workflow now independently checks all eight transaction receipts, verifies the three expected contract addresses and non-empty deployed bytecode, and reads current owner/treasury roles, marketplace registry, fee settings, supply, mint price, active registration and EIP-2981 royalty state from the public Base RPC. See [the passing contract verification run](https://github.com/vectolith/pluco-network/actions/runs/51422105700).
+withdrawal. The manifest is repository-supplied evidence. The Foundry CI workflow now independently checks all eight transaction receipts, verifies the three expected contract addresses and non-empty deployed bytecode, and reads current owner/treasury roles, marketplace registry, fee settings, supply, mint price, active registration and EIP-2981 royalty state from the public Base RPC. See [the passing contract verification run](https://github.com/vectolith/pluco-network/actions/runs/51562070187).
 
 The earlier reference to `contracts/deployments/base.json` was a path error;
 the actual manifest is under `contracts/art/deployments/base.json`. The current
 status is **deployment declared; chain state and normalized executable runtime
-matching passed on workflow run 51422105700**. That workflow checked all eight
+matching passed on workflow run 51562070187**. That workflow checked all eight
 manifest transaction receipts, expected contract addresses, owner/treasury
 state, fees, supply, mint price, active registration, mint/list state and
 EIP-2981 royalty configuration. The runtime verifier compares deployed
