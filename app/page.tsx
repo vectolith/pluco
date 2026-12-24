@@ -22,6 +22,7 @@ export default function HomePage() {
           <div className="mt-7 flex flex-wrap justify-center gap-3">
             <Link href="/explore" className="btn h-11">Explore art</Link>
             <Link href="/mint" className="btn-secondary h-11">Create a piece</Link>
+            <Link href="/trade" className="btn-secondary h-11">Trade tokens</Link>
           </div>
         </div>
       </section>
