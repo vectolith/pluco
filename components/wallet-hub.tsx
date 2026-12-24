@@ -7,7 +7,7 @@ import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig } from "@/lib/chain-config";
 
 export function WalletHub() {
-  const { account, provider, onBase, connecting, options, error, connect, switchToBase, disconnect } = useWallet();
+  const { account, provider, onBase, connecting, options, error, activeName, connect, switchToBase, disconnect } = useWallet();
   const [balance, setBalance] = useState<string | null>(null);
   const [balanceError, setBalanceError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -34,10 +34,21 @@ export function WalletHub() {
     setBusy(true);
     setNotice(null);
     try {
+      if (!account) {
+        const config = await loadChainConfig();
+        const { getHostedWallet } = await import("@/lib/reown");
+        await getHostedWallet(config.reownProjectId).open();
+        setNotice("Connect a wallet first. Once connected, open Fund wallet to view available payment providers.");
+        return;
+      }
+      if (!activeName?.toLowerCase().includes("hosted wallet")) {
+        setNotice("For in-app card or bank funding, connect this wallet through WalletConnect. You can also use your wallet app's Buy feature or transfer ETH directly to this address on Base.");
+        return;
+      }
       const config = await loadChainConfig();
-      const { getHostedWallet } = await import("@/lib/reown");
-      await getHostedWallet(config.reownProjectId).open({ view: "Connect" });
-      setNotice("Choose the Buy or on-ramp option in the wallet panel. Provider availability, payment methods and fees depend on your region.");
+      const { openHostedOnRamp } = await import("@/lib/reown");
+      await openHostedOnRamp(config.reownProjectId);
+      setNotice("Choose an available payment provider. Supported methods, fees and limits depend on your region and provider.");
     } catch (cause) {
       setNotice(cause instanceof Error ? cause.message : "Wallet funding is currently unavailable.");
     } finally {
@@ -136,7 +147,7 @@ export function WalletHub() {
       {notice && <p role="status" className="mt-3 text-[12px] leading-5 text-mute">{notice}</p>}
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-[12px] leading-6 text-mute">
-          <strong className="font-medium text-paper">Importing an existing wallet:</strong> import your recovery phrase or private key only inside the wallet app you trust (for example, your wallet&apos;s own import flow), then connect that wallet to PLUCO. Never paste a recovery phrase or private key into a marketplace. You can also receive ETH by sending it to the connected address on the Base network.
+          <strong className="font-medium text-paper">Import an existing wallet:</strong> open your trusted wallet app, use its Import wallet flow, and then return here to connect it. PLUCO never asks for your recovery phrase or private key. To fund this wallet, use its own Buy feature or send ETH on Base to the address above.
         </p>
       </div>
     </section>
