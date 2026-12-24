@@ -3,6 +3,7 @@ pragma solidity 0.8.26;
 
 import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
+import {Pausable} from "@openzeppelin/contracts/utils/Pausable.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
 interface ICollectionRegistry {
@@ -17,7 +18,7 @@ interface ICollectionRegistry {
  * responses, uses safe NFT delivery, and rejects zero-address admin configuration.
  * The existing deployed marketplace remains immutable; this implementation reuses its registry and preserves existing collections.
  */
-contract PLUCOMarketplace is Ownable, ReentrancyGuard {
+contract PLUCOMarketplace is Ownable, ReentrancyGuard, Pausable {
     struct Offer {
         address bidder;
         address collection;
@@ -88,7 +89,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard {
         feeBps = feeBps_;
     }
 
-    function list(address collection, uint256 tokenId, uint256 price) external returns (uint256 listingId) {
+    function list(address collection, uint256 tokenId, uint256 price) external whenNotPaused returns (uint256 listingId) {
         if (!registry.isActive(collection)) revert NotRegistered();
         if (IERC721(collection).ownerOf(tokenId) != msg.sender) revert NotOwnerOfToken();
         if (
@@ -128,7 +129,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard {
         emit Delisted(listingId);
     }
 
-    function buy(uint256 listingId) external payable nonReentrant {
+    function buy(uint256 listingId) external payable nonReentrant whenNotPaused {
         Listing storage listing = _listing(listingId);
         if (msg.value != listing.price) revert WrongValue(listing.price);
 
@@ -170,7 +171,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard {
 
     /// @notice Place a fully escrowed native-ETH offer on a registered NFT.
     function makeOffer(address collection, uint256 tokenId, uint64 expiresAt)
-        external payable returns (uint256 offerId)
+        external payable whenNotPaused returns (uint256 offerId)
     {
         if (msg.value == 0) revert BadPrice();
         if (expiresAt <= block.timestamp) revert InvalidExpiry();
@@ -201,7 +202,7 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard {
     }
 
     /// @notice Current NFT owner accepts a funded offer; sale and NFT delivery are atomic.
-    function acceptOffer(uint256 offerId) external nonReentrant {
+    function acceptOffer(uint256 offerId) external nonReentrant whenNotPaused {
         Offer storage offer = _activeOffer(offerId);
         if (block.timestamp > offer.expiresAt) revert OfferExpiredError();
         if (!registry.isActive(offer.collection)) revert NotRegistered();
@@ -259,6 +260,11 @@ contract PLUCOMarketplace is Ownable, ReentrancyGuard {
         if (!ok) revert TransferFailed();
         emit Withdrawn(msg.sender, amount);
     }
+
+    /// @notice Emergency stop for new market activity; refunds and withdrawals remain available.
+    function pause() external onlyOwner { _pause(); }
+
+    function unpause() external onlyOwner { _unpause(); }
 
     function setRegistry(address registry_) external onlyOwner {
         if (address(registry_) == address(0)) revert ZeroAddress();
