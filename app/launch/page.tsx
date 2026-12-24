@@ -71,7 +71,7 @@ export default function LaunchPage() {
   const [perWallet, setPerWallet] = useState("3");
   const [royalty, setRoyalty] = useState("");
   const [treasury, setTreasury] = useState(TREASURY_DEFAULT);
-  const [feeBps, setFeeBps] = useState("500");
+  const [feeBps, setFeeBps] = useState("250");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [address, setAddress] = useState("");
