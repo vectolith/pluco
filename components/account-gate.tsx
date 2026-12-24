@@ -26,16 +26,42 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     const supabase = supabaseBrowser();
     let live = true;
-    void supabase.auth.getSession().then(({ data }) => {
-      if (!live) return;
-      setSession(data.session);
-      setReady(true);
-    });
+    const sessionTimeout = window.setTimeout(() => {
+      if (live) {
+        setError("We couldn't restore your session. Please sign in again.");
+        setReady(true);
+      }
+    }, 8000);
+
+    void supabase.auth
+      .getSession()
+      .then(({ data, error: sessionError }) => {
+        if (!live) return;
+        if (sessionError) {
+          setError("We couldn't restore your session. Please sign in again.");
+        }
+        setSession(data.session);
+        setReady(true);
+      })
+      .catch(() => {
+        if (!live) return;
+        setError("We couldn't restore your session. Please sign in again.");
+        setReady(true);
+      })
+      .finally(() => {
+        window.clearTimeout(sessionTimeout);
+      });
+
     const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
+      if (!live) return;
       setSession(next);
+      setReady(true);
+      setError(null);
     });
+
     return () => {
       live = false;
+      window.clearTimeout(sessionTimeout);
       sub.subscription.unsubscribe();
     };
   }, []);
