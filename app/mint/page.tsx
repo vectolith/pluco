@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Interface } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { useWallet } from "@/components/wallet-provider";
@@ -8,7 +9,7 @@ import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from 
 
 const MINT_SELECTOR = "0xd85d3d27"; // mint(string)
 const OWNER_SELECTOR = "0x8da5cb5b"; // owner()
-const OWNER_MINT_SELECTOR = "0x6f9fb98a"; // ownerMint(address,string)
+const OWNER_MINT_INTERFACE = new Interface(["function ownerMint(address to, string uri) returns (uint256 tokenId)"]);
 const READS: Record<string, string> = {
   totalMinted: "0xa2309ff8",
   maxSupply: "0xd5abeb01",
@@ -18,11 +19,7 @@ const READS: Record<string, string> = {
 };
 
 function encodeOwnerMint(to: string, uri: string): string {
-  const addressWord = to.replace(/^0x/, "").toLowerCase().padStart(64, "0");
-  const bytes = new TextEncoder().encode(uri);
-  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
-  const padded = hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
-  return OWNER_MINT_SELECTOR + addressWord + BigInt(64).toString(16).padStart(64, "0") + BigInt(bytes.length).toString(16).padStart(64, "0") + padded;
+  return OWNER_MINT_INTERFACE.encodeFunctionData("ownerMint", [to, uri]);
 }
 
 function encodeMint(uri: string): string {
