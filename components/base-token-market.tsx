@@ -7,6 +7,7 @@ import { useWallet } from "@/components/wallet-provider";
 
 const API = "https://li.quest/v1";
 const BASE = 8453;
+const TRADING_ENABLED = process.env.NEXT_PUBLIC_TRADING_ENABLED === "true";
 const NATIVE = ZeroAddress;
 const ERC20_ABI = [
   "function name() view returns (string)",
@@ -296,6 +297,10 @@ export function BaseTokenMarket() {
   }, [account, acknowledgeUnverified, amount, from, slippage, to, unverified]);
 
   const executeSwap = useCallback(async () => {
+    if (!TRADING_ENABLED) {
+      setFailure("Token trading is paused until connected-wallet approval, swap and receipt verification is complete.");
+      return;
+    }
     if (!quote || !browser || !account || !provider) {
       setFailure("Connect a wallet and request a fresh quote first.");
       return;
@@ -386,7 +391,8 @@ export function BaseTokenMarket() {
             <RefreshCw size={15} className={loadingTokens ? "animate-spin" : ""} />
           </button>
         </div>
-        <p className="mt-2 text-[12px] leading-6 text-mute">Trade supported Base assets directly from your wallet. Every swap is quoted against live liquidity; no route is shown when a viable route cannot be found.</p>
+        <p className="mt-2 text-[12px] leading-6 text-mute">Inspect supported Base assets and request live routing quotes. Token approvals and swaps remain disabled until the connected-wallet transaction lifecycle is verified.</p>
+        {!TRADING_ENABLED && <div className="mt-4 rounded-lg border border-line bg-paper/[.04] p-3 text-[11px] leading-5 text-body" role="status">Trading is not enabled yet. You can inspect live quotes, but PLUCO will not request token approvals or submit swap transactions.</div>}
 
         <div className="mt-7 rounded-xl border border-line bg-ink p-4">
           <div className="flex items-center justify-between text-[11px] text-mute"><label htmlFor="swap-amount">You pay</label><span>Balance: {fromBalance} {from.symbol}</span></div>
@@ -432,7 +438,9 @@ export function BaseTokenMarket() {
         ) : !onBase ? (
           <button type="button" onClick={() => void switchToBase().catch((error) => setFailure(errorMessage(error)))} className="btn mt-5 w-full">Switch to Base</button>
         ) : quote && quoteFresh ? (
-          <button type="button" disabled={busy} onClick={() => void executeSwap()} className="btn mt-5 w-full disabled:opacity-50">{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />} {busy ? "Processing…" : "Confirm swap in wallet"}</button>
+          TRADING_ENABLED
+            ? <button type="button" disabled={busy} onClick={() => void executeSwap()} className="btn mt-5 w-full disabled:opacity-50">{busy ? <LoaderCircle size={15} className="animate-spin" /> : <Check size={15} />} {busy ? "Processing…" : "Confirm swap in wallet"}</button>
+            : <button type="button" disabled className="btn mt-5 w-full cursor-not-allowed opacity-50">Trading not enabled</button>
         ) : (
           <button type="button" disabled={loadingQuote || loadingTokens || !to || busy} onClick={() => void getQuote()} className="btn mt-5 w-full disabled:opacity-50">{loadingQuote ? <LoaderCircle size={15} className="animate-spin" /> : null}{loadingQuote ? "Finding a route…" : "Get swap quote"}</button>
         )}
