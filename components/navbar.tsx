@@ -122,7 +122,7 @@ export function Navbar() {
       </header>
 
       {open && (
-        <div className="fixed inset-x-0 bottom-0 top-[58px] z-[60]">
+        <div className="fixed inset-0 z-[60]">
           <button
             type="button"
             aria-label="Close navigation drawer"
