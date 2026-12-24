@@ -44,7 +44,6 @@ function Check({ label, count, active, onChange }: { label: string; count?: numb
 
 const STATUS: { key: StatusFilter; label: string }[] = [
   { key: "buy-now", label: "Buy now" },
-  { key: "unlisted", label: "Not listed" },
   { key: "all", label: "All items" },
 ];
 
