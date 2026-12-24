@@ -29,8 +29,8 @@ receipt="$(cast receipt "$tx_hash" --rpc-url "$RPC_URL" --json)"
 [[ "$(jq -r '.status' <<<"$receipt")" == "0x1" ]] || { echo "Deployment transaction failed." >&2; exit 1; }
 actual_address="$(jq -er '.contractAddress' <<<"$receipt")"
 [[ "${actual_address,,}" == "${address,,}" ]] || { echo "Deployment receipt address mismatch." >&2; exit 1; }
-actual_block="$(jq -er '.blockNumber' <<<"$receipt")"
-[[ "$((actual_block))" == "$expected_block" ]] || { echo "Deployment block mismatch." >&2; exit 1; }
+actual_block="$(cast to-dec "$(jq -er '.blockNumber' <<<"$receipt")")"
+[[ "$actual_block" == "$expected_block" ]] || { echo "Deployment block mismatch." >&2; exit 1; }
 
 code="$(cast code "$address" --rpc-url "$RPC_URL")"
 [[ "$code" != "0x" ]] || { echo "No runtime code at $address." >&2; exit 1; }
