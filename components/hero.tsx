@@ -58,7 +58,7 @@ export function Hero() {
 
         {featured.length > 0 && (
           <div className="mt-14 grid w-full max-w-[980px] grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-5">
-            {featured.map((item) => (
+            {featured.map((item, index) => (
               <Link
                 key={item.id}
                 href={"/items/view/?id=" + encodeURIComponent(item.id)}
@@ -66,7 +66,7 @@ export function Hero() {
               >
                 <div className="aspect-[4/5] overflow-hidden rounded-xl bg-surface-2">
                   {/* eslint-disable-next-line @next/next/no-img-element -- artwork is served from user-selected content gateways */}
-                  <img src={item.image!} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+                  <img src={item.image!} alt={item.name} loading={index === 0 ? "eager" : "lazy"} fetchPriority={index === 0 ? "high" : "auto"} decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
                 </div>
                 <div className="flex items-center justify-between gap-2 px-2 pb-1 pt-3">
                   <p className="truncate text-[13px] font-medium text-paper">{item.name}</p>
