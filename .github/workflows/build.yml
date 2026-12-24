@@ -35,3 +35,58 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run build
+      - name: Smoke test Cloudflare Pages production host
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          site_url="https://pluco.pages.dev"
+          html_file="$(mktemp)"
+          asset_file="$(mktemp)"
+          route_file="$(mktemp)"
+          trap 'rm -f "$html_file" "$asset_file" "$route_file"' EXIT
+
+          ready=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url/" -o "$html_file"; then
+              ready=1
+              break
+            fi
+            sleep 10
+          done
+          if [ "$ready" -ne 1 ]; then
+            echo "Cloudflare Pages production homepage did not become reachable." >&2
+            exit 1
+          fi
+
+          grep -Fq '<title>PLUCO | Discover, collect and sell art on Base</title>' "$html_file"
+          grep -Fq 'Your next favourite piece is waiting.' "$html_file"
+
+          script_path="$(grep -oE 'src="[^"]+\.js[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
+          style_path="$(grep -oE 'href="[^"]+\.css[^"]*"' "$html_file" | head -n 1 | cut -d '"' -f 2)"
+          test -n "$script_path"
+          test -n "$style_path"
+          case "$script_path" in /_next/*) ;; *) echo "Unexpected JS path: $script_path" >&2; exit 1 ;; esac
+          case "$style_path" in /_next/*) ;; *) echo "Unexpected CSS path: $style_path" >&2; exit 1 ;; esac
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url$script_path" -o "$asset_file"
+          test -s "$asset_file"
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url$style_path" -o "$asset_file"
+          test -s "$asset_file"
+
+          for route in launch mint collections studio explore marketplace sell connect profile/view docs trade about activity protocol creators community contact legal rankings items/view verification; do
+            route_ready=0
+            for attempt in $(seq 1 6); do
+              if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url/$route/" -o "$route_file"; then
+                route_ready=1
+                break
+              fi
+              sleep 5
+            done
+            if [ "$route_ready" -ne 1 ]; then
+              echo "Cloudflare Pages route did not become available: /$route/" >&2
+              exit 1
+            fi
+            grep -Fq 'self.__next_f' "$route_file"
+          done
+
+          echo "Cloudflare Pages production homepage, root-relative assets, and all primary routes are reachable."
