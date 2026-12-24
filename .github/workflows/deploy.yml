@@ -57,7 +57,10 @@ jobs:
           set -euo pipefail
           site_url="https://vectolith.github.io/pluco-network/"
           html_file="$(mktemp)"
-          trap 'rm -f "$html_file"' EXIT
+          auth_health_file="$(mktemp)"
+          auth_settings_file="$(mktemp)"
+          auth_response_file="$(mktemp)"
+          trap 'rm -f "$html_file" "$auth_health_file" "$auth_settings_file" "$auth_response_file"' EXIT
 
           for attempt in $(seq 1 18); do
             if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url" -o "$html_file"; then
@@ -89,4 +92,21 @@ jobs:
 
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$script_path" -o /dev/null
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$style_path" -o /dev/null
-          echo "GitHub Pages homepage, Next.js JavaScript, and CSS assets are reachable."
+          supabase_url="$(sed -n 's/^const FALLBACK_URL = "\\([^"]*\\)";$/\\1/p' lib/supabase.ts)"
+          supabase_key="$(sed -n 's/^const FALLBACK_KEY = "\\([^"]*\\)";$/\\1/p' lib/supabase.ts)"
+          test -n "$supabase_url"
+          test -n "$supabase_key"
+
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$supabase_url/auth/v1/health" -H "apikey: $supabase_key" -o "$auth_health_file"
+          grep -Eq '"name"[[:space:]]*:[[:space:]]*"GoTrue"' "$auth_health_file"
+
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$supabase_url/auth/v1/settings" -H "apikey: $supabase_key" -o "$auth_settings_file"
+          jq -e '.external.email == true and .disable_signup == false' "$auth_settings_file" >/dev/null
+
+          auth_status="$(curl --silent --show-error --location --connect-timeout 10 --max-time 30 --output "$auth_response_file" --write-out '%{http_code}' --request POST "$supabase_url/auth/v1/token?grant_type=password" -H "apikey: $supabase_key" -H "Content-Type: application/json" --data '{"email":"pages-smoke-check@invalid.pluco","password":"invalid-smoke-password"}')"
+          case "$auth_status" in
+            400|422) ;;
+            *) echo "Supabase password-auth endpoint returned unexpected HTTP $auth_status." >&2; cat "$auth_response_file" >&2; exit 1 ;;
+          esac
+
+          echo "GitHub Pages homepage, Next.js assets, and Supabase email/password authentication endpoints are reachable."
