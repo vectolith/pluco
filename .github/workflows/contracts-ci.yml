@@ -14,6 +14,7 @@ on:
       - "public/config.json"
       - "docs/SECURITY_REVIEW_NOTES.md"
       - ".github/workflows/contracts-ci.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read

@@ -3,6 +3,8 @@
 The repository's Foundry suite and Base deployment verifier run in GitHub Actions
 through [`.github/workflows/contracts-ci.yml`](../.github/workflows/contracts-ci.yml).
 
+Both contract workflows can also be started manually from GitHub Actions for an explicit verification run.
+
 The workflow runs for contract, test, configuration, deployment-manifest,
 verifier-script, and workflow changes on pull requests and on `main`. It checks
 out recursive submodules, installs Foundry, and runs:

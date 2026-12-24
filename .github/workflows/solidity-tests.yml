@@ -10,6 +10,7 @@ on:
     paths:
       - "contracts/**"
       - ".github/workflows/solidity-tests.yml"
+  workflow_dispatch:
 
 permissions:
   contents: read
