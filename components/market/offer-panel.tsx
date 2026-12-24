@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BrowserProvider, Contract, formatEther, parseEther } from "ethers";
+import { BrowserProvider, Contract, JsonRpcProvider, formatEther, parseEther } from "ethers";
 import { Loader2 } from "lucide-react";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
@@ -43,18 +43,8 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     const config = await loadChainConfig();
     setEnabled(config.marketplaceOffersEnabled === true);
     if (config.marketplaceOffersEnabled !== true) return;
-    const read = new Contract(config.marketplace, ABI, new BrowserProvider(
-      { request: async (args: { method: string; params?: unknown[] }) => {
-        const response = await fetch("https://mainnet.base.org", {
-          method: "POST",
-          headers: { "content-type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: args.method, params: args.params ?? [] }),
-        });
-        const json = await response.json();
-        if (json.error) throw new Error(json.error.message);
-        return json.result;
-      } } as never, BASE_MAINNET));
-    const total = BigInt(await read.offerCount());
+    const read = new Contract(config.marketplace, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
+    const total = BigInt(await read.getOfferCount(collection, BigInt(tokenId)));
     const offset = total > 50n ? total - 50n : 0n;
     const ids: bigint[] = await read.getOffers(collection, BigInt(tokenId), offset, 50);
     const values = await Promise.all(ids.map(async (id) => {
@@ -67,7 +57,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
         active: Boolean(row[5]),
       };
     }));
-    setRows(values.filter((row) => row.active && row.expiresAt >= BigInt(Math.floor(Date.now() / 1000)))
+    setRows(values.filter((row) => row.active)
       .sort((a, b) => a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0));
   }, [collection, tokenId]);
 
@@ -155,7 +145,9 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
                 <p className="num text-[13px] text-paper">{formatEther(row.amount)} ETH</p>
                 <p className="truncate font-mono text-[10px] text-faint">{row.bidder.slice(0, 6)}…{row.bidder.slice(-4)} · expires {new Date(Number(row.expiresAt) * 1000).toLocaleDateString()}</p>
               </div>
-              {mine ? <button type="button" onClick={() => void act("cancel", row.id)} disabled={busy} className="text-[11px] underline">Cancel</button>
+              {row.expiresAt < BigInt(Math.floor(Date.now() / 1000))
+                ? <button type="button" onClick={() => void act("expire", row.id)} disabled={busy} className="text-[11px] underline">Release expired escrow</button>
+                : mine ? <button type="button" onClick={() => void act("cancel", row.id)} disabled={busy} className="text-[11px] underline">Cancel</button>
                 : account ? <button type="button" onClick={() => void act("accept", row.id)} disabled={busy} className="text-[11px] underline">Accept</button> : null}
             </div>
           );
