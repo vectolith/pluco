@@ -69,7 +69,18 @@ img { display: block; }
 
 main { display: block; padding-top: 64px; }
 
-.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: 24px; }
+
+/* Compact marketplace rhythm and restrained motion. */
+@keyframes pluco-enter { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes pluco-live { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(17,17,17,.22); } 50% { opacity: .65; box-shadow: 0 0 0 4px rgba(17,17,17,0); } }
+.market-enter { animation: pluco-enter .42s both; }
+.live-indicator { animation: pluco-live 2s ease-in-out infinite; }
+.market-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+@media (min-width: 640px) { .market-grid { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; } }
+@media (min-width: 1024px) { .market-grid { grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; } }
+@media (min-width: 1440px) { .market-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
+@media (prefers-reduced-motion: reduce) { .market-enter, .live-indicator { animation: none !important; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 @media (max-width: 640px) {
   .wrap { padding-inline: 20px; }
 }
@@ -149,6 +160,9 @@ main { display: block; padding-top: 64px; }
     transition: background 0.2s, border-color 0.2s;
   }
   .btn-secondary:hover { border-color: var(--line-strong); background: #e5e5e3; }
+
+  /* Marketplace components use hairline borders, never heavy outlines. */
+  .market-shell, .market-card { border-width: 1px; border-color: var(--line); }
 
   .card {
     background: var(--surface);
