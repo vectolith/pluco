@@ -277,6 +277,11 @@ export function BaseTokenMarket() {
           (result.transactionRequest.chainId !== undefined && result.transactionRequest.chainId !== BASE) ||
           !result.estimate?.toAmount || !result.estimate?.toAmountMin ||
           result.action?.fromToken?.chainId !== BASE || result.action?.toToken?.chainId !== BASE ||
+          result.action?.fromToken?.address?.toLowerCase() !== from.address.toLowerCase() ||
+          result.action?.toToken?.address?.toLowerCase() !== to.address.toLowerCase() ||
+          result.action?.fromAmount !== rawAmount.toString() ||
+          BigInt(result.estimate.toAmount) <= 0n || BigInt(result.estimate.toAmountMin) <= 0n ||
+          BigInt(result.estimate.toAmountMin) > BigInt(result.estimate.toAmount) ||
           result.action?.fromToken?.verificationStatus === "flagged" || result.action?.toToken?.verificationStatus === "flagged") {
         throw new Error("The routing provider returned an incomplete or non-Base quote. No transaction can be sent.");
       }
