@@ -7,12 +7,23 @@ import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 
 const MINT_SELECTOR = "0xd85d3d27"; // mint(string)
+const OWNER_SELECTOR = "0x8da5cb5b"; // owner()
+const OWNER_MINT_SELECTOR = "0x6f9fb98a"; // ownerMint(address,string)
 const READS: Record<string, string> = {
   totalMinted: "0xa2309ff8",
   maxSupply: "0xd5abeb01",
   saleOpen: "0x99288dbb",
   mintPrice: "0x6817c76c",
+  owner: OWNER_SELECTOR,
 };
+
+function encodeOwnerMint(to: string, uri: string): string {
+  const addressWord = to.replace(/^0x/, "").toLowerCase().padStart(64, "0");
+  const bytes = new TextEncoder().encode(uri);
+  const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+  const padded = hex.padEnd(Math.ceil(hex.length / 64) * 64, "0");
+  return OWNER_MINT_SELECTOR + addressWord + BigInt(64).toString(16).padStart(64, "0") + BigInt(bytes.length).toString(16).padStart(64, "0") + padded;
+}
 
 function encodeMint(uri: string): string {
   const bytes = new TextEncoder().encode(uri);
@@ -35,7 +46,7 @@ export default function MintPage() {
   const readContext = useMemo(() => ({ provider, contract, onBase }), [provider, contract, onBase]);
   const [snapshot, setSnapshot] = useState<{
     context: typeof readContext;
-    data: { minted: number; supply: number; open: boolean; priceWei: bigint } | null;
+    data: { minted: number; supply: number; open: boolean; priceWei: bigint; owner: string } | null;
     error: string | null;
   } | null>(null);
   const current = snapshot?.context === readContext ? snapshot : null;
@@ -44,6 +55,7 @@ export default function MintPage() {
   const open = current?.data?.open ?? null;
   const priceWei = current?.data?.priceWei ?? BigInt(0);
   const priceLoaded = current?.data != null;
+  const isCollectionOwner = Boolean(account && current?.data?.owner && account.toLowerCase() === current.data.owner.toLowerCase());
 
   useEffect(() => {
     loadChainConfig().then(setConfig);
@@ -67,6 +79,7 @@ export default function MintPage() {
             supply: Number(BigInt(results[1] as string)),
             open: BigInt(results[2] as string) === BigInt(1),
             priceWei: BigInt(results[3] as string),
+            owner: "0x" + String(results[4]).slice(-40),
           };
           if (active) setSnapshot({ context: readContext, data, error: null });
         } catch {
@@ -133,6 +146,42 @@ export default function MintPage() {
     } catch (e) {
       const code = (e as { code?: number }).code;
       setStatus(code === 4001 ? "Request rejected in the wallet." : e instanceof Error ? e.message : "Mint failed.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function reserveMint() {
+    if (!provider || !account || !contract || !uri.trim() || !isCollectionOwner || soldOut) return;
+    setBusy(true);
+    setStatus("Confirm the creator mint in your wallet…");
+    try {
+      await switchChain(config?.chainId ?? 8453);
+      const transaction = { from: account, to: contract, data: encodeOwnerMint(account, uri.trim()) };
+      await provider.request({ method: "eth_call", params: [transaction, "latest"] });
+      const hash = String(await provider.request({ method: "eth_sendTransaction", params: [transaction] }));
+      setTxHash(hash);
+      setStatus("Creator mint submitted. Waiting for confirmation…");
+      let receipt: { status?: string } | null = null;
+      for (let attempt = 0; attempt < 40; attempt++) {
+        receipt = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }) as { status?: string } | null;
+        if (receipt) break;
+        await new Promise((resolve) => window.setTimeout(resolve, 2500));
+      }
+      if (!receipt) {
+        setStatus("Creator mint is still pending or the receipt timed out. Verify it on BaseScan before assuming it completed.");
+        return;
+      }
+      if (receipt.status !== "0x1") {
+        setStatus("Creator mint reverted. No piece was created.");
+        return;
+      }
+      setUri("");
+      setStatus("Piece created and confirmed on Base. The creator reserve mint does not charge the public mint price; network gas still applies.");
+      setRefresh((value) => value + 1);
+    } catch (e) {
+      const code = (e as { code?: number }).code;
+      setStatus(code === 4001 ? "Request rejected in the wallet." : e instanceof Error ? e.message : "Creator mint failed.");
     } finally {
       setBusy(false);
     }
@@ -218,7 +267,7 @@ export default function MintPage() {
               <button onClick={() => void switchToBase().catch(() => undefined)} className="focus-ring w-full rounded-full bg-paper px-6 py-4 text-sm font-semibold text-ink">
                 Switch to Base
               </button>
-            ) : soldOut ? (
+            ) : soldOut && !isCollectionOwner ? (
               <p className="text-sm text-body">Sold out. Secondary listings live on OpenSea and Rarible.</p>
             ) : (
               <>
@@ -244,6 +293,16 @@ export default function MintPage() {
                         ? "Mint for " + formatEth(priceWei) + " ETH"
                         : "Loading mint price…"}
                 </button>
+                {isCollectionOwner && !soldOut ? (
+                  <button
+                    onClick={reserveMint}
+                    disabled={busy || !uri.trim()}
+                    className="focus-ring mt-3 w-full rounded-full border border-line px-6 py-4 text-sm font-semibold text-paper disabled:opacity-50"
+                  >
+                    {busy ? "Waiting for wallet…" : "Create piece as collection owner"}
+                  </button>
+                ) : null}
+                {isCollectionOwner ? <p className="mt-2 text-xs leading-5 text-faint">Creator reserve mint: no public mint price; Base network gas still applies. This requires the connected wallet to own this collection.</p> : null}
               </>
             )}
 
