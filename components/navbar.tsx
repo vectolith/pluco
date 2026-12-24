@@ -79,12 +79,12 @@ export function Navbar() {
   return (
     <>
       <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
-        <div className="wrap grid h-[58px] grid-cols-[1fr_auto_1fr] items-center gap-3">
+        <div className="wrap relative flex h-[58px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center">
             <Logo small />
           </div>
 
-          <nav className="hidden items-center justify-center gap-1 md:flex" aria-label="Primary">
+          <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center justify-center gap-1 md:flex" aria-label="Primary">
             {primary.map(([label, href]) => (
               <Link
                 key={href}
@@ -96,7 +96,7 @@ export function Navbar() {
             ))}
           </nav>
 
-          <div className="flex min-w-0 items-center justify-end gap-2">
+          <div className="ml-auto flex min-w-0 items-center justify-end gap-2">
             <form onSubmit={search} className="relative hidden min-w-0 max-w-[300px] flex-1 lg:block" role="search">
               <Search size={14} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-faint" />
               <input
