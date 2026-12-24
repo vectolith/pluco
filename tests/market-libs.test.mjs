@@ -21,7 +21,7 @@ function item(overrides = {}) {
     traits: [],
     rarityRank: null,
     listedAt: null,
-    source: "demo",
+    source: "chain",
     ...overrides,
   };
 }

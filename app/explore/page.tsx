@@ -17,7 +17,7 @@ export default function ExplorePage() {
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
             <h1 className="text-[34px] leading-[1.05] sm:text-[44px]">Explore items</h1>
             <p className="max-w-[360px] text-[13px] leading-6 text-mute">
-              Live listings from the marketplace contract on Base, alongside the curated inventory that ships with the network.
+              Live listings read directly from the marketplace contract on Base.
             </p>
           </div>
         </div>

@@ -1,15 +1,11 @@
 /**
- * The marketplace's data model.
- *
- * Two sources feed it: contracts on Base (registry + marketplace + ERC-721
- * metadata), and the curated demo collections that ship with the site so the
- * product is usable before anyone registers. Every row carries a source field
- * so the interface can say which one it came from rather than blurring them.
+ * Marketplace data model. Published inventory and activity are sourced from
+ * Base contracts and their emitted events; unavailable chain data stays null.
  */
 
 export type Trait = { type: string; value: string };
 
-export type ItemSource = "chain" | "demo";
+export type ItemSource = "chain";
 
 export type MarketItem = {
   /** Stable key: "<collection>:<tokenId>". */
@@ -22,14 +18,14 @@ export type MarketItem = {
   image: string | null;
   /** Cheapest active listing for display, in ETH. Null when unlisted. */
   priceEth: number | null;
-  /** Exact onchain listing amount in wei. Null for demo inventory or unlisted tokens. */
+  /** Exact onchain listing amount in wei. Null when no active listing exists. */
   priceWei: string | null;
   listingId: number | null;
   seller: string | null;
   traits: Trait[];
   /** Rank within the collection by trait rarity, 1 = rarest. Null without traits. */
   rarityRank: number | null;
-  /** Unix seconds. Only demo data carries these; chain reads have no timestamp. */
+  /** Unix seconds from indexed block data; null when no timestamp is available. */
   listedAt: number | null;
   source: ItemSource;
 };
@@ -50,11 +46,11 @@ export type CollectionSummary = {
   ownerCount: number | null;
   source: ItemSource;
   description: string;
-  /** Curated demo stats. Undefined for chain collections the contracts do not report on. */
+  /** Populate only from indexed onchain events; unavailable values remain null. */
   volumeEth?: number | null;
   floorChange7d?: number | null;
   topOfferEth?: number | null;
-  /** Sample price history, oldest first. Demo only. */
+  /** Historical onchain floor samples, oldest first; null until indexed. */
   priceHistory?: { t: number; p: number }[];
 };
 
@@ -67,7 +63,7 @@ export type ActivityEvent = {
   priceEth: number | null;
   from: string | null;
   to: string | null;
-  /** Unix seconds, demo rows only. */
+  /** Unix seconds from the event block; null when unavailable. */
   at: number | null;
   source: ItemSource;
 };

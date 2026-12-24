@@ -7,7 +7,7 @@ import { ArrowRight, Search } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
 import { formatEth } from "@/lib/market/format";
 import { EthIcon } from "./eth-icon";
-import { GenerativeTile } from "./market/generative-tile";
+import { ArtworkUnavailable } from "./market/generative-tile";
 
 /** Home hero: headline, search, and a collage of live listings from Base. */
 export function Hero() {
@@ -105,7 +105,7 @@ export function Hero() {
                     // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
                     <img src={item.image} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                   ) : item ? (
-                    <GenerativeTile seed={item.id} label={item.name} />
+                    <ArtworkUnavailable label={item.name} />
                   ) : (
                     <div className="grid h-full place-items-center">
                       <span className="text-[11px] uppercase tracking-[.3em] text-white/60">PLUCO</span>

@@ -6,7 +6,7 @@ import { ethLabel, formatEth } from "@/lib/market/format";
 import { MarketItem } from "@/lib/market/types";
 import { cn } from "@/lib/cn";
 import { EthIcon } from "@/components/eth-icon";
-import { GenerativeTile } from "./generative-tile";
+import { ArtworkUnavailable } from "./generative-tile";
 
 const ACCENTS = [
   "from-[#2081e2]/40 via-[#1a1a2e] to-ink",
@@ -57,7 +57,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
             <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
           ) : (
             <div className="h-full w-full">
-              <GenerativeTile seed={item.id} label={item.name} />
+              <ArtworkUnavailable label={item.name} />
             </div>
           )}
 

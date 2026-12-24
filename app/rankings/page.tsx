@@ -12,7 +12,7 @@ export default function RankingsPage() {
           <p className="eyebrow">Rankings</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
             <h1 className="text-[34px] leading-[1.05] sm:text-[44px]">Top collections</h1>
-            <p className="max-w-[360px] text-[13px] leading-6 text-mute">Floor is the lowest active ask. Volume, owners and the 7d change on curated collections are demo figures; the V1 contracts do not report them for chain collections, so those show a dash.</p>
+            <p className="max-w-[360px] text-[13px] leading-6 text-mute">Floor is the lowest active ask. The V1 contracts do not expose historical volume, holder counts, top offers, token supply or 7-day floor changes; those values remain unavailable rather than estimated.</p>
           </div>
         </div>
       </section>

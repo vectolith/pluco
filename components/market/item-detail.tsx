@@ -16,6 +16,7 @@ import { PriceSpark } from "./price-chart";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 import { basescanAddress } from "@/lib/onchain";
+import { ArtworkUnavailable } from "./generative-tile";
 
 const marketInterface = new Interface(["function buy(uint256 listingId)"]);
 
@@ -143,8 +144,6 @@ export function ItemDetail() {
     );
   }
 
-  const isChain = item.source === "chain";
-
   return (
     <article>
       <nav className="flex flex-wrap items-center gap-2 text-[12px] text-faint">
@@ -166,9 +165,7 @@ export function ItemDetail() {
               // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
               <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
             ) : (
-              <div className="grid h-full place-items-center bg-gradient-to-br from-white/[.14] via-[#121212] to-ink">
-                <span className="text-[11px] uppercase tracking-[.3em] text-paper/50">{item.category}</span>
-              </div>
+              <ArtworkUnavailable label={item.name} />
             )}
           </div>
 
@@ -195,11 +192,7 @@ export function ItemDetail() {
               <h1 className="mt-2 text-[30px] leading-tight">{item.name}</h1>
 
           <p className="mt-2 flex items-center gap-2 text-[12px] text-mute">
-            {isChain ? (
-              <span className="border border-line-strong px-1.5 py-0.5 text-[10px] uppercase tracking-[.12em] text-paper">On Base</span>
-            ) : (
-              <span className="border border-line px-1.5 py-0.5 text-[10px] uppercase tracking-[.12em] text-mute">Curated · demo</span>
-            )}
+            <span className="border border-line-strong px-1.5 py-0.5 text-[10px] uppercase tracking-[.12em] text-paper">On Base</span>
             <span className="num">Token #{item.tokenId}</span>
           </p>
 
@@ -215,7 +208,7 @@ export function ItemDetail() {
                 </p>
               ) : item.listingId === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
-                  Curated inventory — this piece is not onchain, so it cannot be bought with a transaction.
+                  This token has no active marketplace listing and cannot be purchased here.
                 </p>
               ) : (
                 <button type="button" onClick={() => void buy()} disabled={busy || purchaseComplete} className="btn justify-center text-[12.5px] disabled:opacity-50">
@@ -262,10 +255,10 @@ export function ItemDetail() {
 
                   <dl className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface text-[12px]">
             {[
-              ["Contract", collection?.address ?? "Curated"],
+              ["Contract", collection?.address ?? "—"],
               ["Token ID", String(item.tokenId)],
-              ["Chain", isChain ? "Base (8453)" : "Off-chain demo"],
-              ["Standard", isChain ? "ERC-721" : "—"],
+              ["Chain", "Base (8453)"],
+              ["Standard", "ERC-721"],
               ["Collection floor", collection?.floorEth != null ? ethLabel(collection.floorEth) : "—"],
             ].map(([label, value]) => (
               <div key={label} className="flex items-center justify-between gap-3 px-3.5 py-2.5">

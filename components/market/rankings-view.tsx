@@ -114,7 +114,6 @@ export function RankingsView() {
                     ) : (
                       <Link href={"/collections/" + row.key} className="text-[13px] font-semibold text-paper hover:text-accent-2">{row.name}</Link>
                     )}
-                    {row.source === "demo" ? <span className="rounded-full border border-line px-2 py-0.5 text-[9px] uppercase tracking-[.1em] text-faint">demo</span> : null}
                   </div>
                 </td>
                 <td className="num px-4 py-3 text-right text-[12.5px] font-medium text-paper">
