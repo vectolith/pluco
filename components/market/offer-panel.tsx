@@ -92,6 +92,9 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
       } else if (action === "expire") {
         await market.expireOffer.staticCall(offerId);
         tx = await market.expireOffer(offerId);
+      } else if (action === "withdraw") {
+        await market.withdraw.staticCall();
+        tx = await market.withdraw();
       } else {
         const nft = new Contract(collection, NFT_ABI, signer);
         const owner = String(await nft.ownerOf(BigInt(tokenId)));
