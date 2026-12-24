@@ -9,7 +9,8 @@ import { WalletButton } from "./wallet-button";
 import { AccountBar } from "./account-bar";
 
 const primary = [
-  ["Explore", "/explore"],\n  ["Trade", "/trade"],
+  ["Explore", "/explore"],
+  ["Trade", "/trade"],
   ["Collections", "/collections"],
   ["Activity", "/activity"],
 ];
