@@ -20,7 +20,7 @@ const layers = [
   {
     k: "02",
     t: "Collections",
-    d: "VectolithOriginals is the reference collection: one-of-one tokens, immutable supply, provenance hash and an owner reserve. Any artist can deploy their own or bring an existing contract.",
+    d: "PLUCO Originals is the reference collection: one-of-one tokens, immutable supply, provenance hash and an owner reserve. Any artist can deploy their own or bring an existing contract.",
   },
   {
     k: "03",
@@ -103,8 +103,8 @@ export default function ProtocolPage() {
           <h2 className="mt-4 text-[28px] leading-[1.12] sm:text-[36px]">Verify, don&apos;t trust.</h2>
           <div className="mt-10 border-t border-line">
             {[
-              { name: "VectolithRegistry", addr: REGISTRY },
-              { name: "VectolithMarketplace", addr: MARKETPLACE },
+              { name: "Collection registry", addr: REGISTRY },
+              { name: "Marketplace", addr: MARKETPLACE },
             ].map((c) => (
               <div
                 key={c.name}
@@ -127,8 +127,7 @@ export default function ProtocolPage() {
             ))}
           </div>
           <p className="mt-8 max-w-[620px] text-[13px] leading-6 text-mute">
-            VECTOLITH&apos;s own chain is a later step, and it will settle to Ethereum on the same OP
-            Stack spec Base uses. Until it has wallets and liquidity, Base is where the art lives.
+            PLUCO is available on Base. Collections and ownership can be verified directly onchain.
           </p>
           <div className="mt-8">
             <Button href="/mint">See the reference collection</Button>
