@@ -3,7 +3,7 @@ pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
-import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
+import {PLUCOMarketplace} from "../src/PLUCOMarketplace.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
 contract MarketplaceV2CreditConservationFuzzTest is Test {
@@ -13,12 +13,12 @@ contract MarketplaceV2CreditConservationFuzzTest is Test {
     address treasury=makeAddr("treasury");
     VectolithOriginals art;
     VectolithRegistryV2 registry;
-    VectolithMarketplaceV2 market;
+    PLUCOMarketplace market;
 
     function setUp() public {
         registry=new VectolithRegistryV2(address(this));
         art=new VectolithOriginals("Art","ART",100,0,0,artist,artist,treasury,0);
-        market=new VectolithMarketplaceV2(address(this), address(registry),treasury,250);
+        market=new PLUCOMarketplace(address(this), address(registry),treasury,250);
         vm.prank(artist); art.ownerMint(seller,"ipfs://item");
         vm.prank(artist); registry.register(address(art),"Art","Art","");
         vm.prank(seller); art.setApprovalForAll(address(market),true);
