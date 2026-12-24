@@ -106,21 +106,40 @@ export async function readOwnedItems(address: string): Promise<OwnedItemsResult>
     }
 
     if (!enumerable) {
-      let minted: number;
+      let minted: number | null = null;
       try {
         const value = BigInt(await contract.totalMinted());
-        if (value > BigInt(Number.MAX_SAFE_INTEGER)) {
+        if (value <= BigInt(Number.MAX_SAFE_INTEGER)) minted = Number(value);
+      } catch { /* Generic ERC-721 contracts may not expose a minted counter. */ }
+      if (minted !== null) {
+        if (minted > MAX_TOKENS_PER_COLLECTION) partial = true;
+        tokenIds = Array.from({ length: Math.min(minted, MAX_TOKENS_PER_COLLECTION) }, (_, index) => index + 1);
+      } else {
+        // Generic ERC-721 fallback: discover recent incoming Transfer events,
+        // then verify current ownership through ownerOf. The bounded window
+        // avoids unbounded RPC scans; older transfers are reported as partial.
+        const latest = await provider.getBlockNumber();
+        const first = Math.max(0, latest - 250_000);
+        const transferTopic = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef";
+        const recipientTopic = "0x" + address.toLowerCase().replace(/^0x/, "").padStart(64, "0");
+        const discovered = new Set<number>();
+        try {
+          for (let from = first; from <= latest; from += 10_000) {
+            const to = Math.min(latest, from + 9_999);
+            const logs = await provider.getLogs({ address: collection.address, fromBlock: from, toBlock: to, topics: [transferTopic, null, recipientTopic] });
+            for (const log of logs) {
+              const rawId = BigInt(log.topics[3] ?? "0x0");
+              if (rawId <= BigInt(Number.MAX_SAFE_INTEGER)) discovered.add(Number(rawId));
+            }
+          }
+          tokenIds = Array.from(discovered);
+          partial = true;
+        } catch {
           unsupportedCollections++;
           partial = true;
           continue;
         }
-        minted = Number(value);
-      } catch {
-        unsupportedCollections++;
-        continue;
       }
-      if (minted > MAX_TOKENS_PER_COLLECTION) partial = true;
-      tokenIds = Array.from({ length: Math.min(minted, MAX_TOKENS_PER_COLLECTION) }, (_, index) => index + 1);
     }
 
     const owned = await mapConcurrent(tokenIds, CONCURRENCY, async (tokenId) => {
