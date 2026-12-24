@@ -136,7 +136,7 @@ export function WalletHub() {
       {notice && <p role="status" className="mt-3 text-[12px] leading-5 text-mute">{notice}</p>}
       <div className="mt-5 border-t border-line pt-4">
         <p className="text-[12px] leading-6 text-mute">
-          <strong className="font-medium text-paper">Importing an existing wallet:</strong> import your recovery phrase or private key only inside the wallet app you trust (for example, your wallet's own import flow), then connect that wallet to PLUCO. Never paste a recovery phrase or private key into a marketplace. You can also receive ETH by sending it to the connected address on the Base network.
+          <strong className="font-medium text-paper">Importing an existing wallet:</strong> import your recovery phrase or private key only inside the wallet app you trust (for example, your wallet&apos;s own import flow), then connect that wallet to PLUCO. Never paste a recovery phrase or private key into a marketplace. You can also receive ETH by sending it to the connected address on the Base network.
         </p>
       </div>
     </section>
