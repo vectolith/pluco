@@ -1,10 +1,11 @@
-name: Refresh dependency lockfile
+name: Refresh dependency lockfiles
 
 on:
   push:
     branches: [main]
     paths:
       - package.json
+      - contracts/package.json
   workflow_dispatch:
 
 permissions:
@@ -18,7 +19,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -27,12 +28,18 @@ jobs:
         with:
           node-version: 26
           cache: npm
-      - name: Regenerate the lockfile from declared overrides
+      - name: Regenerate the application lockfile
         run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-      - name: Install exactly from the regenerated lockfile
+      - name: Regenerate the contract-tooling lockfile
+        run: npm --prefix contracts install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Install application dependencies from the lockfile
         run: npm ci --no-audit --no-fund
-      - name: Require a clean dependency audit
+      - name: Install contract-tooling dependencies from the lockfile
+        run: npm --prefix contracts ci --no-audit --no-fund
+      - name: Audit application dependencies
         run: npm audit --audit-level=low
+      - name: Audit contract-tooling dependencies
+        run: npm --prefix contracts audit --audit-level=low
       - name: Test
         run: npm test
       - name: Lint
@@ -41,30 +48,32 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
-      - name: Commit the regenerated lockfile
-        id: lockfile
+      - name: Compile Solidity artifacts
+        run: npm --prefix contracts run compile
+      - name: Commit regenerated lockfiles
+        id: lockfiles
         shell: bash
         run: |
           set -euo pipefail
-          if git diff --quiet -- package-lock.json; then
+          if git diff --quiet -- package-lock.json contracts/package-lock.json; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          git commit -m "Update lockfile with patched wallet dependencies"
+          git config user.email "41898282+vectolith@users.noreply.github.com"
+          git add package-lock.json contracts/package-lock.json
+          git commit -m "Refresh audited application and contract lockfiles"
           git push origin HEAD:main
           echo "changed=true" >> "$GITHUB_OUTPUT"
-      - name: Dispatch final build and deployment checks
-        if: steps.lockfile.outputs.changed == 'true'
+      - name: Dispatch final verification workflows
+        if: steps.lockfiles.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPOSITORY: ${{ github.repository }}
         shell: bash
         run: |
           set -euo pipefail
-          for workflow in build.yml deploy.yml; do
+          for workflow in build.yml deploy.yml contracts-ci.yml; do
             curl --fail-with-body --silent --show-error \
               --request POST \
               --url "https://api.github.com/repos/$GH_REPOSITORY/actions/workflows/$workflow/dispatches" \
