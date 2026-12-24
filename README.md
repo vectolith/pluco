@@ -98,6 +98,16 @@ Wallet connection supports account and network management. The seller and buyer 
 
 PLUCO account sign-in is handled by Supabase Auth using email and password. The account session and wallet session are separate: the current product does not implement verified SIWE sign-in or cryptographic wallet-to-account linking. Reown provides WalletConnect QR and hosted email/social wallet access; those wallet sessions remain dependent on the configured Reown project. Disconnecting an injected wallet clears the local wallet session but does not revoke its site permissions.
 
+## Reown AppKit and wallet funding
+
+PLUCO uses Reown AppKit with the Ethers adapter and Base mainnet (chain ID 8453). The singleton configuration lives in `lib/reown.ts`; it imports `createAppKit` from `@reown/appkit/react`, sets PLUCO metadata, and enables the On-Ramp feature. The AppKit metadata URL is the site origin (not the GitHub Pages subpath), as required for Reown domain verification.
+
+The public project ID is read from `public/config.json` and can be overridden at build time with `NEXT_PUBLIC_REOWN_PROJECT_ID`. A Reown project ID is public configuration, not a secret. In the Reown Dashboard, allowlist the deployed site origin `https://vectolith.github.io` and enable the Authentication, Email/Social and Onramps feature toggles for the project. The Reown Starter plan includes Onramps at no cost, subject to its usage limits and provider availability.
+
+To fund a wallet, connect it in the Reown modal, open the connected-account view, select **Buy Crypto**, and choose **ETH on Base (8453)**. The deployed marketplace settles purchases in native ETH. Payment methods, provider fees, limits and availability vary by region and provider. If a user connected a browser-injected wallet outside AppKit, they can connect that same wallet in the Reown modal to use its in-app Buy Crypto flow, or use the wallet app's own purchase flow / transfer ETH to the address.
+
+Existing wallets must be imported inside the user's trusted wallet application before connecting to PLUCO. PLUCO never requests, receives or stores recovery phrases or private keys. Reown On-Ramp is an action inside the connected-account modal; it is not a standalone AppKit modal view.
+
 ## Requirements
 
 - Node.js version specified in `.nvmrc` (CI uses the pinned version)
