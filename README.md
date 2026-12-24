@@ -114,13 +114,13 @@ npm run dev   # http://localhost:3000
 To preview with the same base path as production:
 
 ```sh
-NEXT_PUBLIC_BASE_PATH=/vectolith npm run dev
+NEXT_PUBLIC_BASE_PATH=/pluco-network npm run dev
 ```
 
 ## Build and export
 
 ```sh
-NEXT_PUBLIC_BASE_PATH=/vectolith npm run build   # prerenders every route into ./out
+NEXT_PUBLIC_BASE_PATH=/pluco-network npm run build   # prerenders every route into ./out
 npx serve out                                # serve the export locally
 ```
 
