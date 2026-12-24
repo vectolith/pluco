@@ -106,3 +106,10 @@ The V2 registry records a **verified collection controller**: the wallet that de
 ## Creator attestation V2 proposal
 
 `src/VectolithCreatorAttestationV2.sol` is an opt-in EIP-712 signed-claim prototype. It accepts EOA signatures and ERC-1271 smart-wallet signatures, supports expiry and creator-controlled revocation, and permits competing claims to remain separately inspectable. Token-scoped claims require the ERC-721 token to exist when the claim is submitted; collection-wide claims use the `COLLECTION_WIDE` sentinel. These checks prove only that the signing key authorized the stated claim and, for token claims, that the token existed at submission. They do **not** verify legal identity, copyright ownership or the truth of authorship. It is not deployed, is not integrated into consumer badges, and requires independent review before any release.
+
+
+## USDC marketplace successor (not deployed)
+
+PLUCOUSDCMarketplace is a separately named successor that settles purchases, escrowed offers, refunds, seller proceeds, royalties and protocol fees exclusively in ERC-20 USDC. It uses SafeERC20 and six-decimal token units. The Base deployment script pins settlement to Circle's native Base USDC contract at `0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913`, verifies the token's onchain symbol and decimals, and checks constructor state and runtime bytecode after deployment. It does not accept native ETH as sale or offer consideration.
+
+Compile and test with `npm run compile` and `forge test`. The explicit mainnet deployment command is `npm run deploy:usdc:base`; it requires a funded deployer and a private key supplied only through the environment. Do not run it without release approval. The script writes a deployment manifest only after a confirmed receipt and state checks. The current ETH marketplace and its existing listings remain immutable; this USDC successor is not active until separately deployed, independently reviewed, verified on Base, and the consumer frontend is migrated. The frontend must not advertise USDC settlement before that cutover is complete.
