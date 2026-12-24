@@ -38,6 +38,8 @@ const TOKEN_ABI = [
   "function saleOpen() view returns (bool)",
   "function tokenURI(uint256 tokenId) view returns (string)",
   "function ownerOf(uint256 tokenId) view returns (address)",
+  "function getApproved(uint256 tokenId) view returns (address)",
+  "function isApprovedForAll(address owner,address operator) view returns (bool)",
   "function royaltyInfo(uint256 tokenId, uint256 salePrice) view returns (address receiver, uint256 amount)",
 ];
 
@@ -216,12 +218,17 @@ export async function readListings(max = 24): Promise<ReadResult<ChainListing[]>
     const resolved = await Promise.all(
       active.map(async (row) => {
         const token = new Contract(row.collection, TOKEN_ABI, getProvider());
-        const [collectionInfo, uri] = await Promise.all([
+        const [collectionInfo, uri, owner, approved, approvedAll] = await Promise.all([
           registry
             ? (registry.get(row.collection) as Promise<{ name: string; category: string; active: boolean }>).then((item) => ({ name: item.name, category: item.category, active: item.active })).catch(() => ({ name: "", category: "", active: true }))
             : Promise.resolve({ name: "", category: "", active: true }),
           token.tokenURI(row.tokenId).catch(() => ""),
+          token.ownerOf(row.tokenId).catch(() => ""),
+          token.getApproved(row.tokenId).catch(() => ""),
+          token.isApprovedForAll(row.seller, row.marketplace).catch(() => false),
         ]);
+        const stillOwned = String(owner).toLowerCase() === row.seller.toLowerCase();
+        const stillApproved = String(approved).toLowerCase() === row.marketplace.toLowerCase() || Boolean(approvedAll);
         return {
           listingId: row.id,
           marketplace: row.marketplace,
@@ -234,12 +241,13 @@ export async function readListings(max = 24): Promise<ReadResult<ChainListing[]>
           priceEth: formatEther(row.price),
           tokenURI: String(uri ?? ""),
           registryActive: collectionInfo.active,
+          tradable: stillOwned && stillApproved,
         };
       }),
     );
     const listings = resolved
-      .filter((row) => row.registryActive)
-      .map(({ registryActive: _registryActive, ...row }) => row);
+      .filter((row) => row.registryActive && row.tradable)
+      .map(({ registryActive: _registryActive, tradable: _tradable, ...row }) => row);
     return { data: listings, error: null, configured: true };
   } catch (err) {
     return { data: [], error: explain(err), configured: true };
