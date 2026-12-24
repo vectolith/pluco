@@ -204,7 +204,7 @@ export default function MintPage() {
   return (
     <main>
       <PageHero
-        eyebrow="VECTOLITH"
+        eyebrow="PLUCO"
         title="One-of-one digital art, on-chain."
         body="Every piece is a single ERC-721 token with its own metadata. The collection exposes EIP-2981 royalty information; its owner can change the royalty setting, and resale venues decide whether to honor it. No editions, no reruns."
       />
