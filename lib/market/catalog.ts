@@ -8,7 +8,7 @@
  * counts, sale history, listing timestamps) stays null and renders as a dash.
  */
 
-import { ChainCollection, readListings, readRegistry } from "@/lib/onchain";
+import { ChainCollection, readAllRegistry, readListings } from "@/lib/onchain";
 import { withRarity } from "./rarity";
 import { resolveUri, safeImageUri } from "./uri";
 import { ActivityEvent, CollectionSummary, MarketItem, Offer, Trait } from "./types";
@@ -91,7 +91,7 @@ function summarize(
 
 /** Live catalog. Only registered collections and active listings read from Base are included. */
 export async function loadCatalog(limit = 220): Promise<Catalog> {
-  const [registryResult, listingsResult] = await Promise.all([readRegistry(0, 48), readListings(limit)]);
+  const [registryResult, listingsResult] = await Promise.all([readAllRegistry(), readListings(limit)]);
   const registry: ChainCollection[] = registryResult.data;
   const listings = listingsResult.data;
 
