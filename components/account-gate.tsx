@@ -83,18 +83,27 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
     setMessage(null);
     const supabase = supabaseBrowser();
     const creds = { email: email.trim(), password };
-    const result =
-      mode === "signin"
-        ? await supabase.auth.signInWithPassword(creds)
-        : await supabase.auth.signUp(creds);
-    setBusy(false);
-    if (result.error) {
-      setError(result.error.message);
-      return;
-    }
-    if (mode === "signup" && !result.data.session) {
-      setMessage("Check your email to confirm your account, then sign in.");
-      setMode("signin");
+    try {
+      const result =
+        mode === "signin"
+          ? await supabase.auth.signInWithPassword(creds)
+          : await supabase.auth.signUp(creds);
+      if (result.error) {
+        setError(result.error.message);
+        return;
+      }
+      if (mode === "signup" && !result.data.session) {
+        setMessage("Check your email to confirm your account, then sign in.");
+        setMode("signin");
+      }
+    } catch (cause) {
+      setError(
+        cause instanceof Error
+          ? cause.message
+          : "We couldn't reach the account service. Check your connection and try again.",
+      );
+    } finally {
+      setBusy(false);
     }
   }
 
