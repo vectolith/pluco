@@ -9,7 +9,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.run_id }}
+  group: pluco-github-pages-deploy
   cancel-in-progress: false
 
 jobs:
