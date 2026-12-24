@@ -142,4 +142,33 @@ contract VectolithMarketplaceOffersTest is Test {
         vm.expectRevert(PLUCOMarketplace.OfferPageTooLarge.selector);
         market.getOffers(address(art), 1, 0, 101);
     }
+
+    function test_EmergencyPauseBlocksNewOffersButKeepsRefundsAvailable() public {
+        uint256 id = _offer();
+        market.pause();
+        vm.prank(bidder);
+        vm.expectRevert();
+        market.makeOffer{value: OFFER}(address(art), 1, uint64(block.timestamp + 1 days));
+        vm.prank(bidder);
+        market.cancelOffer(id);
+        assertEq(market.credits(bidder), OFFER);
+        vm.prank(bidder);
+        market.withdraw();
+        assertEq(market.credits(bidder), 0);
+        market.unpause();
+    }
+
+    function test_EmergencyPauseBlocksSettlementButNotSellerCancellation() public {
+        vm.prank(seller);
+        uint256 listingId = market.list(address(art), 1, OFFER);
+        market.pause();
+        vm.deal(bidder, OFFER);
+        vm.prank(bidder);
+        vm.expectRevert();
+        market.buy{value: OFFER}(listingId);
+        vm.prank(seller);
+        market.cancel(listingId);
+        assertEq(art.ownerOf(1), seller);
+        market.unpause();
+    }
 }
