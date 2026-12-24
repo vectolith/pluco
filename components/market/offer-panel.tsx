@@ -10,6 +10,8 @@ const ABI = [
   "function getOfferCount(address collection,uint256 tokenId) view returns(uint256)",
   "function getOffers(address collection,uint256 tokenId,uint256 offset,uint256 limit) view returns(uint256[])",
   "function offers(uint256 offerId) view returns(address bidder,address collection,uint256 tokenId,uint256 amount,uint64 expiresAt,bool active)",
+  "function credits(address account) view returns(uint256)",
+  "function withdraw()",
   "function makeOffer(address collection,uint256 tokenId,uint64 expiresAt) payable returns(uint256)",
   "function cancelOffer(uint256 offerId)",
   "function expireOffer(uint256 offerId)",
@@ -35,6 +37,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
   const [enabled, setEnabled] = useState(false);
   const [amount, setAmount] = useState("");
   const [rows, setRows] = useState<OfferRow[]>([]);
+  const [creditBalance, setCreditBalance] = useState(0n);
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [txHash, setTxHash] = useState("");
@@ -44,6 +47,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     setEnabled(config.marketplaceOffersEnabled === true);
     if (config.marketplaceOffersEnabled !== true) return;
     const read = new Contract(config.marketplace, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
+    setCreditBalance(account ? BigInt(await read.credits(account)) : 0n);
     const total = BigInt(await read.getOfferCount(collection, BigInt(tokenId)));
     const offset = total > 50n ? total - 50n : 0n;
     const ids: bigint[] = await read.getOffers(collection, BigInt(tokenId), offset, 50);
@@ -59,11 +63,11 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
     }));
     setRows(values.filter((row) => row.active)
       .sort((a, b) => a.amount > b.amount ? -1 : a.amount < b.amount ? 1 : 0));
-  }, [collection, tokenId]);
+  }, [collection, tokenId, account]);
 
   useEffect(() => { void refresh().catch((error) => setStatus(error instanceof Error ? error.message : "Offers could not be loaded.")); }, [refresh]);
 
-  async function act(action: "make" | "cancel" | "expire" | "accept", offerId?: bigint) {
+  async function act(action: "make" | "cancel" | "expire" | "accept" | "withdraw", offerId?: bigint) {
     if (!provider || !account) { setStatus("Connect a wallet to continue."); return; }
     setBusy(true); setStatus(""); setTxHash("");
     try {
@@ -109,7 +113,7 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
       setStatus("Transaction submitted. Waiting for Base confirmation…");
       const receipt = await tx.wait();
       if (!receipt || receipt.status !== 1) throw new Error("Transaction did not confirm successfully.");
-      setStatus(action === "make" ? "Offer escrowed on Base." : action === "accept" ? "Offer accepted and NFT transferred." : action === "cancel" ? "Offer cancelled. Escrow is available to withdraw." : "Expired offer released. Escrow is available to withdraw.");
+      setStatus(action === "make" ? "Offer escrowed on Base." : action === "accept" ? "Offer accepted and NFT transferred." : action === "cancel" ? "Offer cancelled. Escrow is available to withdraw." : action === "expire" ? "Expired offer released. Escrow is available to withdraw." : "ETH credit withdrawn to your wallet.");
       await refresh();
     } catch (error) {
       const code = (error as { code?: number }).code;
@@ -130,6 +134,12 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
         <p className="text-[11px] uppercase tracking-[.14em] text-faint">Onchain offers</p>
         <button type="button" onClick={() => void refresh()} disabled={busy} className="text-[11px] text-mute underline">Refresh</button>
       </div>
+      {account && creditBalance > 0n ? (
+        <div className="mt-3 flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2">
+          <div><p className="text-[10px] text-faint">Withdrawable marketplace balance</p><p className="num text-[13px] text-paper">{formatEther(creditBalance)} ETH</p></div>
+          <button type="button" onClick={() => void act("withdraw")} disabled={busy} className="btn-secondary text-[11px]">Withdraw ETH</button>
+        </div>
+      ) : null}
       {account ? (
         <div className="mt-3 flex gap-2">
           <input value={amount} onChange={(event) => setAmount(event.target.value)} inputMode="decimal" placeholder="Offer in ETH" aria-label="Offer amount in ETH" className="min-w-0 flex-1 rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper" />
