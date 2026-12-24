@@ -7,7 +7,6 @@ export default function RankingsPage() {
   return (
     <main>
       <section className="relative overflow-hidden border-b border-line">
-        <div className="pointer-events-none absolute -left-32 -top-40 h-[420px] w-[420px] rounded-full bg-accent/20 blur-[120px]" />
         <div className="wrap relative py-10">
           <p className="eyebrow">Rankings</p>
           <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
