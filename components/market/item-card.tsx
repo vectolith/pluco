@@ -9,10 +9,10 @@ import { EthIcon } from "@/components/eth-icon";
 import { ArtworkUnavailable } from "./generative-tile";
 
 const ACCENTS = [
-  "from-[#2081e2]/40 via-[#1a1a2e] to-ink",
-  "from-[#7b61ff]/35 via-[#18181b] to-ink",
-  "from-[#12b3a8]/30 via-[#141d1c] to-ink",
-  "from-[#e2b167]/30 via-[#1e1a14] to-ink",
+  "from-neutral-400/40 via-neutral-200 to-ink",
+  "from-neutral-500/35 via-neutral-100 to-ink",
+  "from-neutral-300/40 via-neutral-200 to-ink",
+  "from-neutral-600/25 via-neutral-100 to-ink",
 ];
 
 function accentFor(item: MarketItem): string {
