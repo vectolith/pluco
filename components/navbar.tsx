@@ -13,6 +13,7 @@ const left = [
   ["Collections", "/collections"],
   ["Rankings", "/rankings"],
   ["Activity", "/activity"],
+  ["Portfolio", "/profile/view"],
 ];
 
 const right = [
