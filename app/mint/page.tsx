@@ -9,6 +9,7 @@ import { WalletButtons } from "@/components/wallet-buttons";
 import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 import { verifyPublicTokenMetadata } from "@/lib/metadata-validation";
+import { verifyMintReceipt } from "@/lib/mint-receipt";
 
 const READS = ["totalMinted", "maxSupply", "saleOpen", "mintPrice", "owner"] as const;
 
@@ -124,7 +125,7 @@ export default function MintPage() {
       })) as string;
       setTxHash(hash);
       setStatus("Transaction submitted. Waiting for confirmation…");
-      let receipt: { status?: string } | null = null;
+      let receipt: { status?: string; logs?: Array<{ address?: string; topics?: string[]; data?: string }> } | null = null;
       for (let attempt = 0; attempt < 40; attempt++) {
         receipt = (await provider.request({
           method: "eth_getTransactionReceipt",
@@ -137,12 +138,16 @@ export default function MintPage() {
         setStatus("Transaction is still pending or receipt timed out. Verify it on BaseScan before assuming the mint completed.");
         return;
       }
-      if (receipt.status !== "0x1") {
-        setStatus("Mint transaction reverted. The mint was not completed.");
-        return;
-      }
+      const tokenId = await verifyMintReceipt({
+        receipt,
+        contractInterface,
+        contract,
+        recipient: account,
+        metadataUri: target,
+        provider,
+      });
       setUri("");
-      setStatus("Mint confirmed on Base.");
+      setStatus("Mint confirmed on Base. Token #" + tokenId + " is owned by your connected wallet and its on-chain metadata URI matches the uploaded artwork.");
       setRefresh((value) => value + 1);
     } catch (e) {
       const code = (e as { code?: number }).code;
@@ -167,7 +172,7 @@ export default function MintPage() {
       setStatus("Creator mint submitted. Waiting for confirmation…");
       let receipt: { status?: string } | null = null;
       for (let attempt = 0; attempt < 40; attempt++) {
-        receipt = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }) as { status?: string } | null;
+        receipt = await provider.request({ method: "eth_getTransactionReceipt", params: [hash] }) as { status?: string; logs?: Array<{ address?: string; topics?: string[]; data?: string }> } | null;
         if (receipt) break;
         await new Promise((resolve) => window.setTimeout(resolve, 2500));
       }
@@ -175,12 +180,16 @@ export default function MintPage() {
         setStatus("Creator mint is still pending or the receipt timed out. Verify it on BaseScan before assuming it completed.");
         return;
       }
-      if (receipt.status !== "0x1") {
-        setStatus("Creator mint reverted. No piece was created.");
-        return;
-      }
+      const tokenId = await verifyMintReceipt({
+        receipt,
+        contractInterface,
+        contract,
+        recipient: account,
+        metadataUri: uri.trim(),
+        provider,
+      });
       setUri("");
-      setStatus("Piece created and confirmed on Base. The creator reserve mint does not charge the public mint price; network gas still applies.");
+      setStatus("Piece #" + tokenId + " created and verified on Base. Its owner and on-chain metadata URI match this wallet and artwork. The creator reserve mint does not charge the public mint price; network gas still applies.");
       setRefresh((value) => value + 1);
     } catch (e) {
       const code = (e as { code?: number }).code;
