@@ -79,6 +79,7 @@ export default function LaunchPage() {
   const [saleOpen, setSaleOpen] = useState(false);
   const [registryAddress, setRegistryAddress] = useState("");
   const [registrationHash, setRegistrationHash] = useState("");
+  const [registrationComplete, setRegistrationComplete] = useState(false);
 
   const net = networkFor(chainId);
 
@@ -118,6 +119,8 @@ export default function LaunchPage() {
   async function deploy() {
     setStatus("");
     setTxHash("");
+    setRegistrationHash("");
+    setRegistrationComplete(false);
     setAddress("");
     if (!artifact) {
       setStatus("Contract artifact did not load. Reload the page.");
@@ -200,6 +203,7 @@ export default function LaunchPage() {
         setStatus("Collection deployed, but registry registration reverted. You can still create pieces from the collection page; register it separately after checking the transaction.");
         return;
       }
+      setRegistrationComplete(true);
       setStatus("Collection deployed and registered on Base. You can now create a piece from this collection.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Deployment failed.");
@@ -391,7 +395,9 @@ export default function LaunchPage() {
                   </a>
                 ) : null}
                 <p className="mt-3 text-[11px] leading-5 text-faint">
-                  The collection is registered on Base and is available in PLUCO’s public collection directory. No site configuration edit or redeployment is required.
+                  {registrationComplete
+                    ? "The collection is registered on Base and available in PLUCO’s public directory. No site configuration edit or redeployment is required."
+                    : "The collection deployment is confirmed. Public directory registration is not yet confirmed; check the registration transaction before assuming it is listed."}
                 </p>
               </div>
             ) : (
