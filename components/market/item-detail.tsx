@@ -166,7 +166,7 @@ export function ItemDetail() {
               <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface-2">
             {item.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
-              <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
+              <img src={item.image} alt={item.name} fetchPriority="high" decoding="async" className="h-full w-full object-contain" />
             ) : (
               <ArtworkUnavailable label={item.name} />
             )}
