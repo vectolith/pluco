@@ -30,7 +30,7 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - name: Audit installed dependencies
-        run: npm audit --audit-level=high
+        run: npm audit --audit-level=low
       - run: npm test
       - run: npm run lint
       - run: npm run typecheck
