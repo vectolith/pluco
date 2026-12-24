@@ -21,6 +21,7 @@ const right = [
   ["Mint", "/mint"],
   ["Sell", "/sell"],
   ["How it works", "/protocol"],
+  ["Docs", "/docs"],
 ];
 
 export function Navbar() {
