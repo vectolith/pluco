@@ -214,3 +214,6 @@ bash scripts/verify-unified-marketplace.sh
 ```
 
 Set `MARKETPLACE_OWNER`, `MARKETPLACE_REGISTRY`, `TREASURY`, and `PROTOCOL_FEE_BPS` explicitly when the deployment differs from the defaults. Never put a private key in source control or public CI variables. The deployment script writes a local deployment manifest and deliberately leaves frontend offers disabled. The manifest must be reviewed and committed only after the address and deployment transaction are confirmed. Source verification and independent security review are still required before changing `marketplace` or enabling `marketplaceOffersEnabled` in `public/config.json`.
+
+
+During the cutover, keep the previous marketplace address in `legacyMarketplace` and its original deployment transaction in `legacyMarketplaceDeploymentTx`. The active `marketplace` and `marketplaceDeploymentTx` point to the unified contract. The gallery reads listings from both addresses, routes each purchase and seller management action to the contract that created that listing, and filters listings whose seller no longer owns the NFT or whose marketplace approval has been revoked. This preserves settlement for existing listings rather than silently stranding them at cutover.
