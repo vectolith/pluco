@@ -11,8 +11,9 @@ const ABI = [
   "function cancel(uint256 listingId)",
 ];
 
-export function ListingManager({ listingId, seller, priceWei }: {
+export function ListingManager({ listingId, seller, priceWei, marketplaceAddress }: {
   listingId: number;
+  marketplaceAddress: string;
   seller: string;
   priceWei: string;
 }) {
@@ -40,11 +41,11 @@ export function ListingManager({ listingId, seller, priceWei }: {
       const nextPrice = action === "price" ? parseEther(price.trim()) : 0n;
       if (action === "price" && nextPrice <= 0n) throw new Error("Enter a price greater than zero.");
       const config = await loadChainConfig();
-      if (!config.marketplace || config.chainId !== BASE_MAINNET) throw new Error("The Base marketplace is not configured.");
+      if (!marketplaceAddress || config.chainId !== BASE_MAINNET) throw new Error("The Base marketplace is not configured.");
       await switchChain(BASE_MAINNET);
       const wallet = new BrowserProvider(provider as never);
       const signer = await wallet.getSigner();
-      const market = new Contract(config.marketplace, ABI, signer);
+      const market = new Contract(marketplaceAddress, ABI, signer);
       if (action === "price") {
         await market.updatePrice.staticCall(listingId, nextPrice);
         const tx = await market.updatePrice(listingId, nextPrice);
