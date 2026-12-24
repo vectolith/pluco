@@ -85,6 +85,7 @@ export function BaseTokenMarket() {
   const [failure, setFailure] = useState("");
   const [slippage, setSlippage] = useState("0.5");
   const [customAddress, setCustomAddress] = useState("");
+  const [clock, setClock] = useState(Date.now());
   const requestId = useRef(0);
 
   const browser = useMemo(() => provider ? new BrowserProvider(provider as unknown as Eip1193Provider) : null, [provider]);
@@ -122,7 +123,7 @@ export function BaseTokenMarket() {
     }
   }, []);
 
-  useEffect(() => { void loadTokens(); }, [loadTokens]);
+  useEffect(() => {\n    void loadTokens();\n    const refresh = window.setInterval(() => void loadTokens(), 60_000);\n    return () => window.clearInterval(refresh);\n  }, [loadTokens]);\n\n  useEffect(() => {\n    const timer = window.setInterval(() => setClock(Date.now()), 1_000);\n    return () => window.clearInterval(timer);\n  }, []);
 
   const addCustomToken = useCallback(async () => {
     if (!browser || !validAddress(customAddress)) {
@@ -184,7 +185,7 @@ export function BaseTokenMarket() {
       const data = await response.json();
       if (!response.ok) throw new Error(data?.message || data?.error || "No executable route is available for this pair and amount.");
       const result = data as Quote;
-      if (!result.transactionRequest?.to || !/^0x[0-9a-fA-F]+$/.test(result.transactionRequest.data || "") ||
+      if (!validAddress(result.transactionRequest?.to || "") || !/^0x[0-9a-fA-F]+$/.test(result.transactionRequest.data || "") ||\n          (result.transactionRequest.chainId !== undefined && result.transactionRequest.chainId !== BASE) ||
           !result.estimate?.toAmount || !result.estimate?.toAmountMin ||
           result.action?.fromToken?.chainId !== BASE || result.action?.toToken?.chainId !== BASE) {
         throw new Error("The routing provider returned an incomplete or non-Base quote. No transaction can be sent.");
@@ -263,7 +264,7 @@ export function BaseTokenMarket() {
     setQuery("");
   }
 
-  const quoteFresh = Boolean(quote && Date.now() - quoteAt <= 30_000);
+  const quoteFresh = Boolean(quote && clock - quoteAt <= 30_000);
   const unverified = Boolean(from.verificationStatus === "unverified" || to?.verificationStatus === "unverified");
 
   return (
@@ -334,7 +335,7 @@ export function BaseTokenMarket() {
 
       <aside className="space-y-5">
         <section className="rounded-2xl border border-line bg-surface p-5 sm:p-6">
-          <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Quote details</h3>{quote && <span className="text-[10px] text-mute">{Math.max(0, Math.ceil((30_000 - (Date.now() - quoteAt)) / 1000))}s left</span>}</div>
+          <div className="flex items-center justify-between"><h3 className="text-[15px] font-semibold">Quote details</h3>{quote && <span className="text-[10px] text-mute">{Math.max(0, Math.ceil((30_000 - (clock - quoteAt)) / 1000))}s left</span>}</div>
           {!quote ? <p className="mt-4 text-[12px] leading-6 text-mute">Your estimated output, minimum received amount, and route fees will appear here after a live quote is returned.</p> : (
             <div className="mt-4 space-y-3 text-[12px]">
               <div className="flex justify-between gap-4"><span className="text-mute">Expected output</span><span className="num text-paper">{displayAmount(quote.estimate.toAmount, to?.decimals || 18)} {to?.symbol}</span></div>
