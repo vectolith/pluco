@@ -226,6 +226,10 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         emit OfferAccepted(offerId, msg.sender, amount, royalty, fee);
     }
 
+    function getOfferCount(address collection, uint256 tokenId) external view returns (uint256) {
+        return _offersByToken[collection][tokenId].length;
+    }
+
     /// @notice Return paginated offer IDs for a token; consumers must filter inactive/expired offers.
     function getOffers(address collection, uint256 tokenId, uint256 offset, uint256 limit)
         external view returns (uint256[] memory ids)
