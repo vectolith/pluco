@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { artworkExtension, ARTWORK_BUCKET, buildArtworkMetadata, validateArtworkFile } from "./artwork";
+import { verifyPublicTokenMetadata } from "./metadata-validation";
 
 export async function uploadArtworkAndMetadata(
   supabase: SupabaseClient,
@@ -58,5 +59,14 @@ export async function uploadArtworkAndMetadata(
     throw new Error("The artwork uploaded, but its metadata could not be saved: " + metadataResult.error.message);
   }
 
-  return storage.getPublicUrl(metadataPath).data.publicUrl;
+  const metadataUrl = storage.getPublicUrl(metadataPath).data.publicUrl;
+  try {
+    await verifyPublicTokenMetadata(metadataUrl);
+  } catch (error) {
+    await storage.remove([imagePath, metadataPath]);
+    const reason = error instanceof Error ? error.message : "Public metadata could not be verified.";
+    throw new Error("The upload was removed because its public metadata check failed: " + reason);
+  }
+
+  return metadataUrl;
 }
