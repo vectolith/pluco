@@ -27,7 +27,16 @@ const groups = [
     links: [
       ["Mint artwork", "/mint"],
       ["Sell artwork", "/sell"],
+      ["Creator claims", "/claims"],
       ["Launch a collection", "/launch"],
+    ],
+  },
+  {
+    title: "Discover",
+    links: [
+      ["Rankings", "/rankings"],
+      ["Creators", "/creators"],
+      ["Community", "/community"],
     ],
   },
   {
