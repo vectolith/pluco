@@ -89,4 +89,27 @@ jobs:
             grep -Fq 'self.__next_f' "$route_file"
           done
 
-          echo "Cloudflare Pages production homepage, root-relative assets, and all primary routes are reachable."
+          trade_html="$(mktemp)"
+          found_trading_gate=0
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url/trade/" -o "$trade_html"; then
+              while IFS= read -r asset_path; do
+                [ -n "$asset_path" ] || continue
+                case "$asset_path" in /_next/*) ;; *) continue ;; esac
+                if curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "$site_url$asset_path" -o "$asset_file"; then
+                  if grep -Fq 'Trading not enabled' "$asset_file" || grep -Fq 'Trading is not enabled yet' "$asset_file"; then
+                    found_trading_gate=1
+                    break
+                  fi
+                fi
+              done < <(grep -oE 'src="[^"]+\.js[^"]*"' "$trade_html" | cut -d '"' -f 2)
+            fi
+            if [ "$found_trading_gate" -eq 1 ]; then break; fi
+            sleep 10
+          done
+          if [ "$found_trading_gate" -ne 1 ]; then
+            echo "The deployed trade bundle does not expose the required disabled-trading gate." >&2
+            exit 1
+          fi
+
+          echo "Cloudflare Pages production homepage, root-relative assets, primary routes, and disabled-trading gate are reachable."
