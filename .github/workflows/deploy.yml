@@ -104,6 +104,16 @@ jobs:
 
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$script_path" -o /dev/null
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$style_path" -o /dev/null
+
+          route_file="$(mktemp)"
+          trap 'rm -f "$html_file" "$auth_health_file" "$auth_settings_file" "$auth_response_file" "$route_file"' EXIT
+          for route in launch mint collections; do
+            curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "${site_url}${route}/" -o "$route_file"
+            grep -Fq 'self.__next_f' "$route_file"
+          done
+          curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "${site_url}mint/?collection=0x0000000000000000000000000000000000000001" -o "$route_file"
+          grep -Fq 'self.__next_f' "$route_file"
+
           supabase_url="$(sed -n 's/^const FALLBACK_URL = "\([^"]*\)";$/\1/p' lib/supabase.ts)"
           supabase_key="$(sed -n 's/^const FALLBACK_KEY = "\([^"]*\)";$/\1/p' lib/supabase.ts)"
           test -n "$supabase_url"
