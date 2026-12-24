@@ -54,7 +54,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
             // Marketplace art is arbitrary user content from any gateway, so a
             // plain image element is used rather than a configured loader.
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
           ) : (
             <div className="h-full w-full">
               <ArtworkUnavailable label={item.name} />
