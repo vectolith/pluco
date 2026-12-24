@@ -272,13 +272,14 @@ export default function MintPage() {
             ) : (
               <>
                 <label className="block">
-                  <span className="text-xs text-body">Metadata URI for this piece</span>
+                  <span className="text-xs text-body">Metadata JSON URI for this piece</span>
                   <input
                     value={uri}
                     onChange={(e) => setUri(e.target.value)}
                     placeholder="ipfs://… or https://…"
                     className="focus-ring mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-paper"
                   />
+                  <span className="mt-2 block text-xs leading-5 text-faint">This must link to a public ERC-721 metadata JSON document containing the piece name and image URL. It is not an image upload field.</span>
                 </label>
                 <button
                   onClick={mint}
