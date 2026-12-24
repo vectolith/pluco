@@ -4,7 +4,7 @@ import { Logo } from "./logo";
 const columns = [
   ["Market", [["Explore", "/explore"], ["Collections", "/collections"], ["Rankings", "/rankings"], ["Activity", "/activity"]]],
   ["Create", [["Mint", "/mint"], ["Sell", "/sell"], ["Creator claims", "/claims"], ["Launch", "/launch"]]],
-  ["Protocol", [["How it works", "/protocol"], ["Fees", "/protocol"], ["Verification", "/verification"]]],
+  ["Help", [["Documentation", "/docs"], ["How it works", "/protocol"], ["Contact", "/contact"]]],
   ["Company", [["About", "/about"], ["Community", "/community"], ["Contact", "/contact"], ["Legal", "/legal"]]],
 ];
 
@@ -36,9 +36,8 @@ export function Footer() {
         <div className="wrap flex flex-col items-center justify-center gap-3 py-5 text-center text-[12px] text-faint">
           <span>© 2026 VECTOLITH</span>
           <span className="flex flex-wrap items-center justify-center gap-x-6">
-            <span>Base · Ethereum L2</span>
-            <span>Settles in ETH</span>
-            <span>2.5% marketplace fee</span>
+            <Link href="/docs" className="hover:text-paper">Help & documentation</Link>
+            <Link href="/legal" className="hover:text-paper">Terms & privacy</Link>
           </span>
         </div>
       </div>
