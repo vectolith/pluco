@@ -41,7 +41,7 @@ const guides = [
 ];
 
 const faqs = [
-  ["What is PLUCO?", "PLUCO is a marketplace for discovering, collecting, and selling digital artwork."],
+  ["What is PLUCO?", "PLUCO brings together a digital art marketplace and a Base token market, so people can discover, collect, create, sell, and swap supported assets."],
   ["Do I need a wallet?", "You can browse the marketplace without connecting a wallet. A compatible wallet is needed when you want to make onchain transactions or manage assets."],
   ["Can I swap Base tokens on PLUCO?", "Yes. The token market requests executable quotes for supported Base token pairs. Availability depends on liquidity and routing support. Review the minimum received amount, fees, slippage, and exact wallet transaction before signing. Base gas is paid in ETH. Unverified tokens may be risky."],
   ["How do I buy a piece?", "Open an available listing, review the artwork and price, connect your wallet, and confirm the purchase in your wallet. Always review the transaction details before approving."],
