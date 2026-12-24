@@ -42,7 +42,8 @@ const guides = [
 
 const faqs = [
   ["What is PLUCO?", "PLUCO is a marketplace for discovering, collecting, and selling digital artwork."],
-  ["Do I need a wallet?", "You can browse the marketplace without connecting a wallet. A compatible wallet is needed when you want to make onchain transactions or manage assets."],\n  ["Can I swap Base tokens on PLUCO?", "Yes. The token market requests executable quotes for supported Base token pairs. Availability depends on liquidity and routing support. Review the minimum received amount, fees, slippage, and exact wallet transaction before signing. Base gas is paid in ETH. Unverified tokens may be risky."],
+  ["Do I need a wallet?", "You can browse the marketplace without connecting a wallet. A compatible wallet is needed when you want to make onchain transactions or manage assets."],
+  ["Can I swap Base tokens on PLUCO?", "Yes. The token market requests executable quotes for supported Base token pairs. Availability depends on liquidity and routing support. Review the minimum received amount, fees, slippage, and exact wallet transaction before signing. Base gas is paid in ETH. Unverified tokens may be risky."],
   ["How do I buy a piece?", "Open an available listing, review the artwork and price, connect your wallet, and confirm the purchase in your wallet. Always review the transaction details before approving."],
   ["How do I create and sell artwork?", "Start by creating a collection, then mint a piece and list it for sale. Your wallet will ask you to approve the relevant onchain actions."],
   ["Where is my artwork stored?", "Artwork media and token ownership are separate. The token records ownership onchain, while the media is served from the storage location associated with the artwork. Availability can depend on that storage provider."],
