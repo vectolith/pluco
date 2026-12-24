@@ -161,7 +161,7 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       owned,
       collection.address,
       collection.artist,
-      "Registered on Base through the VECTOLITH registry.",
+      "Registered on Base through the PLUCO registry.",
       "chain",
       null
     );
