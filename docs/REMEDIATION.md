@@ -1,47 +1,60 @@
-# Remediation log — 2026-10-28
+# Dependency and release remediation — 2026-12-24
 
-Re-run of the dependency and build remediation plan after the license, README and CI
-work. Every item below was checked on a fresh clone; commands are reproducible.
+## Current verified state
 
-## Findings (new)
+Both npm dependency trees are clean at the recorded revision.
 
-| # | Finding | Severity | Where |
+| Scope | Vulnerable dependency found | Remediation | Locked version |
 | --- | --- | --- | --- |
-| 1 | PostCSS XSS via unescaped `</style>` in stringify output (GHSA-qx2v-qp2m-jg93, CVSS 6.1) | high | `next/node_modules/postcss` < 8.5.23 |
-| 2 | PostCSS arbitrary file read / path traversal via attacker-controlled `sourceMappingURL` (GHSA-6g55-p6wh-862q, GHSA-fxqj-rqcc-2cmp, GHSA-r28c-9q8g-f849) | high | same bundled copy |
-| 3 | `next` advisory range 9.3.4-canary.0 – 16.3.0-preview.10, because it depends on the vulnerable PostCSS | moderate | direct dependency |
-| 4 | CI never fails on vulnerable dependencies; `npm audit` was not part of the pipeline | process gap | `.github/workflows/build.yml` |
-| 5 | Build badge on any page is a cached image, so it can show a green run that is no longer current | product gap | new dashboard |
+| Application | `es-toolkit` through Reown / WalletConnect | Root package override | `1.53.1` |
+| Application | `semver` through Reown AppKit | Version-specific root override | `7.8.6` |
+| Solidity tooling | `semver` in the contract toolchain | Contract package override | `5.7.3` |
 
-`npm audit` before the change: 2 vulnerabilities (1 moderate, 1 high), fix only available by
-moving to `next@16.4.3` (semver-major — no patched 15.x exists because the vulnerable
-PostCSS ships inside the Next.js package).
+The fixes address the December 2026 advisories for code injection in `es-toolkit/compat` and regular-expression denial of service in `semver`. The overrides preserve the current Reown AppKit major version rather than forcing the breaking downgrade proposed by `npm audit fix --force`.
 
-## Remediation applied
+The refreshed lockfiles are committed on `main`. The dependency refresh workflow regenerates both lockfiles from the declared overrides, installs from each lockfile, audits both trees, runs the application checks and compiles the Solidity artifacts, then commits any lockfile changes and dispatches the release verification workflows.
 
-1. Upgraded `next` from `^15.2.0` to `16.4.3` (exact pin) and regenerated
-   `package-lock.json`. `npm audit` now reports **0 vulnerabilities**.
-2. Verified the upgrade end to end: `npx tsc --noEmit` clean, `next build` prerenders all
-   routes including the six collection pages, and the new `/dashboard` route renders.
-3. Added `npm audit --audit-level=high` to the Build check so a new high-severity advisory
-   fails CI instead of landing silently.
-4. Added `/dashboard` with a live Build check badge that polls the Actions API every 30s,
-   refreshes on tab focus, and shows "unreachable" instead of a stale green.
+## Required CI gates
 
-## Still open (deliberately not changed)
+- Application: `npm ci`, `npm audit --audit-level=low`, `npm test`, `npm run lint`, `npm run typecheck`, and `npm run build`.
+- Contract tooling: `npm --prefix contracts ci`, `npm --prefix contracts audit --audit-level=low`, and `npm --prefix contracts run compile`.
+- Contracts: Foundry compilation and tests, deployment-verifier syntax and runtime-verifier tests, then public Base RPC verification against the deployment manifest.
+- Deployment: repeat the application gates before publishing GitHub Pages, then smoke-test the published homepage, JavaScript and CSS assets, and Supabase Auth health/configuration.
 
-- `npm run lint` calls `next lint`, which was removed in Next.js 16. It is not used by CI,
-  but the script should move to ESLint's own CLI (`eslint .`) before anyone runs it.
-- The site is still demo-only: no wallet, RPC endpoint or analytics sentinel is present, so
-  there is nothing user-facing to harden there yet.
-- Repository is private; the public Actions badge and `/dashboard` status API only resolve
-  once the repo is public (or when the page is served with an authenticated proxy).
+## Latest successful evidence
 
-## How to reproduce
+All of the following runs completed successfully on `main` revision `4469f1cfb6228d6f8789c1611c5e6f3d3d9c1688`:
 
-```sh
+- [Dependency lockfile refresh](https://github.com/vectolith/pluco-network/actions/runs/51561845045) — both dependency audits, tests, lint, TypeScript, Next.js build and Solidity artifact compilation.
+- [Application build check](https://github.com/vectolith/pluco-network/actions/runs/51562063339) — dependency audit, tests, lint, TypeScript and production build.
+- [GitHub Pages deployment](https://github.com/vectolith/pluco-network/actions/runs/51562066819) — all pre-deployment gates, publication and deployment smoke test.
+- [Contract verification](https://github.com/vectolith/pluco-network/actions/runs/51562070187) — contract dependency audit, Solidity compilation and Foundry tests, verifier checks and public Base deployment/runtime verification.
+
+## Remaining release limitations
+
+Passing CI is not an independent security audit and does not prove every real-user transaction path.
+
+- The deployed V1 contracts are immutable. Their known settlement and registry limitations are documented in [the V2 hardening notes](marketplace-v2-security-hardening.md). V2 remains a separate, non-deployed proposal and must not be treated as active.
+- Explorer verified-source status and an independent specialist review of the exact deployed contracts remain outstanding.
+- CI verifies that Supabase Auth is reachable and configured, but no valid user account session was tested.
+- No wallet signature, mint, listing, purchase or withdrawal was submitted as part of these checks. Real transactions require a user's wallet approval and funds.
+
+## Reproduction
+
+From the repository root:
+
+```bash
 npm ci
-npm audit --audit-level=high
-npx tsc --noEmit
+npm audit --audit-level=low
+npm test
+npm run lint
+npm run typecheck
 npm run build
+
+npm --prefix contracts ci
+npm --prefix contracts audit --audit-level=low
+npm --prefix contracts run compile
+
+cd contracts
+forge test
 ```
