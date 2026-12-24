@@ -40,7 +40,8 @@ export function Navbar() {
       <div className="wrap flex h-[58px] items-center gap-3 lg:gap-5">
         <div className="flex shrink-0 items-center">
           <Logo small />
-          <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex" aria-label="Primary">
+        </div>
+        <nav className="hidden flex-1 items-center justify-center gap-1 xl:flex" aria-label="Primary">
             {left.map(([n, h]) => (
               <Link
                 key={h}
@@ -50,8 +51,7 @@ export function Navbar() {
                 {n}
               </Link>
             ))}
-          </nav>
-        </div>
+        </nav>
 
         <form onSubmit={search} className="relative hidden min-w-0 max-w-[360px] flex-1 md:block xl:hidden" role="search">
           <Search size={15} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-faint" />
