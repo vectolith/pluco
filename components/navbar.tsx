@@ -9,7 +9,7 @@ import { WalletButton } from "./wallet-button";
 import { AccountBar } from "./account-bar";
 
 const primary = [
-  ["Explore", "/explore"],
+  ["Explore", "/explore"],\n  ["Trade", "/trade"],
   ["Collections", "/collections"],
   ["Activity", "/activity"],
 ];
@@ -164,7 +164,7 @@ export function Navbar() {
 
               <nav aria-label="Main navigation">
                 <p className="mb-2 px-2 text-[10px] font-semibold uppercase tracking-[.18em] text-faint">Browse</p>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-4 gap-2">
                   {primary.map(([label, href]) => (
                     <Link
                       key={href}
