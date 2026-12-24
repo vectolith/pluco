@@ -3,12 +3,12 @@ pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
-import {VectolithMarketplaceV2} from "../src/VectolithMarketplaceV2.sol";
+import {PLUCOMarketplace} from "../src/PLUCOMarketplace.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
 contract RejectingCreditRecipient {
-    VectolithMarketplaceV2 public market;
-    constructor(VectolithMarketplaceV2 market_) { market = market_; }
+    PLUCOMarketplace public market;
+    constructor(PLUCOMarketplace market_) { market = market_; }
     function withdraw() external { market.withdraw(); }
     receive() external payable { revert("reject payout"); }
 }
@@ -20,12 +20,12 @@ contract MarketplaceV2WithdrawFailureAccountingTest is Test {
     address treasury = makeAddr("treasury");
     VectolithOriginals art;
     VectolithRegistryV2 registry;
-    VectolithMarketplaceV2 market;
+    PLUCOMarketplace market;
 
     function setUp() public {
         registry = new VectolithRegistryV2(address(this));
         art = new VectolithOriginals("Art", "ART", 5, 0, 0, artist, artist, treasury, 0);
-        market = new VectolithMarketplaceV2(address(this), address(registry), treasury, 250);
+        market = new PLUCOMarketplace(address(this), address(registry), treasury, 250);
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://piece");
         vm.prank(artist);
@@ -48,7 +48,7 @@ contract MarketplaceV2WithdrawFailureAccountingTest is Test {
         uint256 contractBalanceBefore = address(market).balance;
         assertEq(credit, 0.075 ether);
 
-        vm.expectRevert(VectolithMarketplaceV2.TransferFailed.selector);
+        vm.expectRevert(PLUCOMarketplace.TransferFailed.selector);
         recipient.withdraw();
 
         assertEq(market.credits(address(recipient)), credit);
