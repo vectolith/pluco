@@ -137,23 +137,21 @@ export default function HomePage() {
       </section>
 
       <section className="wrap py-16 lg:py-20">
-        <div className="relative overflow-hidden rounded-3xl border border-line bg-gradient-to-br from-[#12233d] via-[#1a1a2e] to-[#2a1a3d] px-8 py-12 sm:px-12">
-          <div className="pointer-events-none absolute -right-20 -top-24 h-72 w-72 rounded-full bg-accent/30 blur-[100px]" />
-          <div className="pointer-events-none absolute -bottom-24 left-1/3 h-72 w-72 rounded-full bg-[#7b61ff]/25 blur-[100px]" />
+        <div className="relative overflow-hidden rounded-3xl border border-line bg-surface-2 px-8 py-12 sm:px-12">
           <div className="relative flex flex-col gap-8 sm:flex-row sm:items-center sm:justify-between">
             <div>
-              <h2 className="text-[26px] leading-[1.15] text-white sm:text-[32px]">
+              <h2 className="text-[26px] leading-[1.15] text-paper sm:text-[32px]">
                 Open to everyone.
                 <br />
                 Made for creators and collectors.
               </h2>
-              <p className="mt-3 max-w-[420px] text-[13px] leading-6 text-white/70">
+              <p className="mt-3 max-w-[420px] text-[13px] leading-6 text-body">
                 No gatekeeper and no application form. Creators can bring a collection to PLUCO and collectors can discover it.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
               <Link href="/connect" className="btn h-11">Connect a wallet</Link>
-              <Link href="/mint" className="h-11 inline-flex items-center rounded-full border border-white/20 bg-white/10 px-5 text-[13px] font-semibold text-white backdrop-blur transition hover:bg-white/20">
+              <Link href="/mint" className="btn-secondary h-11">
                 Mint a piece
               </Link>
             </div>
