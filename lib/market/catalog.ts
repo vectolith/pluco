@@ -133,6 +133,7 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
       priceEth: price,
       priceWei: listing.priceWei,
       listingId: listing.listingId,
+      listingMarketplace: listing.marketplace,
       seller: listing.seller,
       traits: meta.traits,
       rarityRank: null,
