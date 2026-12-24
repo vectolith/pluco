@@ -183,7 +183,8 @@ export default function LaunchPage() {
         return;
       }
       setAddress(deployed);
-      if (!registryAddress) {
+      const activeRegistry = registryAddress || (await loadChainConfig()).registry;
+      if (!activeRegistry) {
         setStatus("Collection deployed. The registry address is not configured, so the collection was not added to the public directory.");
         return;
       }
@@ -191,7 +192,7 @@ export default function LaunchPage() {
       const registrationData = REGISTRY_INTERFACE.encodeFunctionData("register", [deployed, name.trim(), "Digital Art", ""]);
       const registerHash = String(await provider!.request({
         method: "eth_sendTransaction",
-        params: [{ from: account, to: registryAddress, data: registrationData }],
+        params: [{ from: account, to: activeRegistry, data: registrationData }],
       }));
       setRegistrationHash(registerHash);
       const registerReceipt = await waitFor(registerHash);
