@@ -5,7 +5,9 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC721} from "@openzeppelin/contracts/token/ERC721/IERC721.sol";
 import {Math} from "@openzeppelin/contracts/utils/math/Math.sol";
-import {VectolithRegistryV2} from "./VectolithRegistryV2.sol";
+interface ICollectionRegistry {
+    function isActive(address collection) external view returns (bool);
+}
 
 /**
  * @title VectolithMarketplaceV2
@@ -33,7 +35,7 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         bool active;
     }
 
-    VectolithRegistryV2 public registry;
+    ICollectionRegistry public registry;
     address public treasury;
     uint96 public feeBps;
 
@@ -78,10 +80,10 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     error BidderCannotAccept();
     error OfferPageTooLarge();
 
-    constructor(address owner_, VectolithRegistryV2 registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
+    constructor(address owner_, address registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
         if (address(registry_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
         if (feeBps_ > 500) revert FeeTooHigh();
-        registry = registry_;
+        registry = ICollectionRegistry(registry_);
         treasury = treasury_;
         feeBps = feeBps_;
     }
@@ -258,10 +260,11 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         emit Withdrawn(msg.sender, amount);
     }
 
-    function setRegistry(VectolithRegistryV2 registry_) external onlyOwner {
+    function setRegistry(address registry_) external onlyOwner {
         if (address(registry_) == address(0)) revert ZeroAddress();
-        registry = registry_;
-        emit RegistrySet(address(registry_));
+        if (registry_ == address(0)) revert ZeroAddress();
+        registry = ICollectionRegistry(registry_);
+        emit RegistrySet(registry_);
     }
 
     function setTreasury(address treasury_) external onlyOwner {
