@@ -1,32 +1,29 @@
 # Fees
 
-VECTOLITH earns from activity, not from gatekeeping. Registration and listing are free for anyone.
+PLUCO charges protocol fees only where the deployed contracts define them. Collection registration and marketplace listing have no PLUCO protocol fee; users still pay Base network gas for transactions.
 
-Every payment is native ETH on Base (chain id 8453). No wrapped tokens, no ERC-20 allowance
-step, no separate gas token: a buyer sends ETH, the contract splits it, and the rest is credited
-to the seller to withdraw. Prices in the UI are read live from the contract with `mintPrice()`.
+All amounts are native ETH on Base (chain ID 8453). The marketplace credits sale proceeds onchain using pull payments; recipients withdraw their own credits. Primary mint fees in the reference collection are forwarded to its treasury in the mint transaction.
 
-| Action | Who pays | VECTOLITH takes |
-| --- | --- | --- |
-| Register a collection | nobody | 0 |
-| List a token | nobody | 0 |
-| Mint from VectolithOriginals | minter | 5% of the mint price (cap 10%) |
-| Secondary sale on VectolithMarketplace | buyer | 2.5% of the sale (cap 5%) |
+## Current contract settings
 
-The rest of a primary mint goes to the collection owner. On a resale the split is:
-seller proceeds + artist royalty (EIP-2981) + VECTOLITH fee.
+| Action | Who pays | Current setting | Contract limit |
+| --- | --- | --- | --- |
+| Register a collection | Registrant pays Base gas | No PLUCO protocol fee | No protocol fee |
+| List a token | Seller pays Base gas | No PLUCO protocol fee | No protocol fee |
+| Mint from the deployed reference collection | Minter | 2.5% of mint price to treasury | 10% maximum |
+| Secondary sale on the deployed marketplace | Buyer | 2.5% of sale price to treasury | 5% maximum |
+| Resale royalty | Buyer, from sale proceeds | 7.5% default on the reference collection | Collection owner can change the royalty setting |
 
-Both fees are basis points held by the contract and changeable only by the owner, under a hard cap
-in code so the fee can never be raised past what the README promises without a redeploy.
+The reference collection's 2.5% mint fee and the marketplace's 2.5% secondary-sale fee are the settings recorded in the verified Base deployment manifest. Newly launched collections choose their own primary mint fee during deployment, up to the contract's 10% cap. The marketplace owner can change the secondary-sale fee up to its 5% cap. The reference collection owner can change its EIP-2981 royalty setting; 7.5% is the deployed default, not an immutable promise. Third-party marketplaces decide whether and how to honor EIP-2981 royalties.
 
-Registration itself costs no fee, only Base gas: about 260,000 gas per collection, which at
-today's Base gas price is roughly $0.003.
+## Secondary-sale settlement
 
-Every fee is paid in ETH on Base to the VECTOLITH treasury:
+The V1 marketplace calculates the protocol fee and EIP-2981 royalty, then credits the seller, royalty receiver and treasury. The deployed V1 contract has documented limitations: a sufficiently high royalty can cause settlement to revert, and an existing listing can remain purchasable after its collection is delisted from the registry. The separately tested V2 proposal addresses these cases but is not deployed or enabled. Review [the V2 hardening notes](marketplace-v2-security-hardening.md) and [the internal V1 security review](SECURITY_REVIEW_NOTES.md) before relying on the marketplace.
 
-    treasury: 0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9
+## Treasury
 
-On a primary mint in VectolithOriginals the fee is forwarded to that address in the same transaction.
-On a marketplace sale it is credited to that address and withdrawn with `withdraw()` as native ETH.
-Both deploy scripts default to this address; TREASURY in the environment can override it, so check
-the constructor argument logged at deploy if you ever change it.
+The deployment manifest records the current treasury:
+
+`0xcaEC37D3AdcE9a141BF5d78895cb3074Fae77AD9`
+
+Primary mint fees are sent to the treasury by the reference collection. Secondary-sale fees are credited to the treasury in the marketplace and withdrawn through `withdraw()`. Check the deployed contract state and manifest before transacting; owner-controlled settings may change within the limits above.
