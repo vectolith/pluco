@@ -8,6 +8,7 @@ import { ArtworkUploader } from "@/components/artwork-uploader";
 import { WalletButtons } from "@/components/wallet-buttons";
 import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
+import { verifyPublicTokenMetadata } from "@/lib/metadata-validation";
 
 const READS = ["totalMinted", "maxSupply", "saleOpen", "mintPrice", "owner"] as const;
 
@@ -99,8 +100,10 @@ export default function MintPage() {
       return;
     }
     setBusy(true);
-    setStatus("Confirm the transaction in your wallet…");
+    setStatus("Checking public metadata and artwork…");
     try {
+      await verifyPublicTokenMetadata(target);
+      setStatus("Metadata and artwork are publicly reachable. Confirm the transaction in your wallet…");
       await switchChain(config.chainId);
       const currentPrice = BigInt(await provider.request({
         method: "eth_call",
@@ -152,8 +155,10 @@ export default function MintPage() {
   async function reserveMint() {
     if (!provider || !account || !contract || !contractInterface || !uri.trim() || !isCollectionOwner || soldOut) return;
     setBusy(true);
-    setStatus("Confirm the creator mint in your wallet…");
+    setStatus("Checking public metadata and artwork…");
     try {
+      await verifyPublicTokenMetadata(uri.trim());
+      setStatus("Metadata and artwork are publicly reachable. Confirm the creator mint in your wallet…");
       await switchChain(config?.chainId ?? 8453);
       const transaction = { from: account, to: contract, data: contractInterface.encodeFunctionData("ownerMint", [account, uri.trim()]) };
       await provider.request({ method: "eth_call", params: [transaction, "latest"] });
