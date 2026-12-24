@@ -7,6 +7,7 @@ import { Menu, Search, X } from "lucide-react";
 import { Logo } from "./logo";
 import { WalletButton } from "./wallet-button";
 import { AccountBar } from "./account-bar";
+import { WalletButton } from "./wallet-button";
 
 const primary = [
   ["Explore", "/explore"],
@@ -107,6 +108,7 @@ export function Navbar() {
                 className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-[12px] text-paper outline-none transition placeholder:text-faint focus:border-line-strong focus:bg-surface-2"
               />
             </form>
+            <WalletButton className="h-9 px-3 text-[12px]" />
             <button
               type="button"
               aria-label={open ? "Close navigation drawer" : "Open navigation drawer"}
