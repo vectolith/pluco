@@ -125,3 +125,80 @@ test("storage verifies public metadata and removes failed uploads before returni
   assert.match(source, /storage\.remove\(\[imagePath, metadataPath\]\)/);
   assert.ok(source.indexOf("await verifyPublicTokenMetadata(metadataUrl)") < source.indexOf("return metadataUrl"));
 });
+
+
+test("mint receipt verification proves the minted token, recipient and stored metadata URI", async () => {
+  const { Interface } = await import("ethers");
+  const { verifyMintReceipt } = await import("../lib/mint-receipt.ts");
+  const artifact = JSON.parse(readFileSync(new URL("../public/contracts/VectolithOriginals.json", import.meta.url), "utf8"));
+  const contractInterface = new Interface(artifact.abi);
+  const contract = "0x1111111111111111111111111111111111111111";
+  const recipient = "0x2222222222222222222222222222222222222222";
+  const metadataUri = "https://storage.example/piece.json";
+  const tokenId = 17n;
+  const mintLog = contractInterface.encodeEventLog(contractInterface.getEvent("ArtMinted"), [recipient, tokenId, metadataUri]);
+  const transferLog = contractInterface.encodeEventLog(contractInterface.getEvent("Transfer"), [
+    "0x0000000000000000000000000000000000000000",
+    recipient,
+    tokenId,
+  ]);
+  const receipt = {
+    status: "0x1",
+    logs: [
+      { address: contract, topics: transferLog.topics, data: transferLog.data },
+      { address: contract, topics: mintLog.topics, data: mintLog.data },
+    ],
+  };
+  const provider = {
+    async request({ method }) {
+      if (method !== "eth_call") throw new Error("Unexpected RPC method");
+      const callIndex = this.calls++;
+      return callIndex === 0
+        ? contractInterface.encodeFunctionResult("ownerOf", [recipient])
+        : contractInterface.encodeFunctionResult("tokenURI", [metadataUri]);
+    },
+    calls: 0,
+  };
+
+  assert.equal(await verifyMintReceipt({
+    receipt,
+    contractInterface,
+    contract,
+    recipient,
+    metadataUri,
+    provider,
+  }), tokenId.toString());
+});
+
+test("mint receipt verification rejects wrong recipients, missing mint events and failed receipts", async () => {
+  const { Interface } = await import("ethers");
+  const { verifyMintReceipt } = await import("../lib/mint-receipt.ts");
+  const artifact = JSON.parse(readFileSync(new URL("../public/contracts/VectolithOriginals.json", import.meta.url), "utf8"));
+  const contractInterface = new Interface(artifact.abi);
+  const contract = "0x1111111111111111111111111111111111111111";
+  const recipient = "0x2222222222222222222222222222222222222222";
+  const metadataUri = "https://storage.example/piece.json";
+  const other = "0x3333333333333333333333333333333333333333";
+  const mintLog = contractInterface.encodeEventLog(contractInterface.getEvent("ArtMinted"), [other, 17n, metadataUri]);
+  const transferLog = contractInterface.encodeEventLog(contractInterface.getEvent("Transfer"), [
+    "0x0000000000000000000000000000000000000000", other, 17n,
+  ]);
+  const receipt = {
+    status: "0x1",
+    logs: [
+      { address: contract, topics: mintLog.topics, data: mintLog.data },
+      { address: contract, topics: transferLog.topics, data: transferLog.data },
+    ],
+  };
+  const provider = { async request() { throw new Error("Should not query ownership for an invalid receipt"); } };
+
+  await assert.rejects(verifyMintReceipt({
+    receipt, contractInterface, contract, recipient, metadataUri, provider,
+  }), /does not prove that the expected artwork token was minted/);
+  await assert.rejects(verifyMintReceipt({
+    receipt: { ...receipt, status: "0x0" }, contractInterface, contract, recipient, metadataUri, provider,
+  }), /transaction did not succeed/);
+  await assert.rejects(verifyMintReceipt({
+    receipt: { status: "0x1", logs: [] }, contractInterface, contract, recipient, metadataUri, provider,
+  }), /does not contain the expected PLUCO artwork mint event/);
+});
