@@ -107,7 +107,7 @@ jobs:
 
           route_file="$(mktemp)"
           trap 'rm -f "$html_file" "$auth_health_file" "$auth_settings_file" "$auth_response_file" "$route_file"' EXIT
-          for route in launch mint collections; do
+          for route in launch mint collections studio explore marketplace sell profile/view; do
             curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "${site_url}${route}/" -o "$route_file"
             grep -Fq 'self.__next_f' "$route_file"
           done
