@@ -18,6 +18,7 @@ import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
 import { basescanAddress } from "@/lib/onchain";
 import { ArtworkUnavailable } from "./generative-tile";
 import { ListingManager } from "./listing-manager";
+import { OfferPanel } from "./offer-panel";
 
 const marketInterface = new Interface(["function buy(uint256 listingId)"]);
 
@@ -205,7 +206,7 @@ export function ItemDetail() {
             <div className="mt-4 flex flex-col gap-2">
               {item.priceEth === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
-                  Nothing is listed for this token. Offers are unavailable until the V2 offer book is deployed; browser-local entries are not market bids.
+                  Nothing is listed for this token. Offers are unavailable until the unified onchain offer system is deployed and verified.
                 </p>
               ) : item.listingId === null ? (
                 <p className="border border-line px-3 py-2.5 text-[12px] leading-5 text-mute">
@@ -244,10 +245,7 @@ export function ItemDetail() {
             <ListingManager key={item.id + ":" + item.listingId} listingId={item.listingId} seller={item.seller} priceWei={item.priceWei} />
           ) : null}
 
-                  <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
-                    <p className="text-[11px] text-faint">Offers</p>
-                <p className="mt-2 text-[12px] leading-5 text-mute">Onchain offers are not available yet. The V2 offer book has not been deployed, so PLUCO does not display browser-local entries as bids.</p>
-              </div>
+          {collection?.address ? <OfferPanel collection={collection.address} tokenId={item.tokenId} /> : null}
 
               {collection?.priceHistory && collection.priceHistory.length > 1 ? (
                     <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
