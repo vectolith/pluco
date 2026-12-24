@@ -44,6 +44,7 @@ jobs:
         working-directory: contracts
         run: |
           npm ci --no-audit --no-fund
+          npm audit --audit-level=low
           npm run compile
       - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
         with:
