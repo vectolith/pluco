@@ -29,24 +29,24 @@ export function Hero() {
   }
 
   return (
-    <section className="relative overflow-hidden border-b border-line">
+    <section className="market-enter relative overflow-hidden border-b border-line">
       <div className="grid-noise absolute inset-0 opacity-30" />
-      <div className="wrap relative grid gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+      <div className="wrap relative grid gap-7 py-9 sm:py-11 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-14">
         <div>
-          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[12px] text-body backdrop-blur">
-            <span className="h-1.5 w-1.5 rounded-full bg-black" />
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3 py-1 text-[11px] text-body backdrop-blur">
+            <span className="live-indicator h-1.5 w-1.5 rounded-full bg-black" />
             Live on Base · settles in ETH
           </span>
 
-          <h1 className="mt-6 text-[38px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[50px] lg:text-[54px]">
+          <h1 className="mt-4 max-w-[720px] text-[34px] font-semibold leading-[1.04] tracking-[-0.045em] sm:text-[44px] lg:text-[50px]">
             Discover, collect, and sell extraordinary art
           </h1>
 
-          <p className="mt-6 max-w-[520px] text-[15px] leading-7 text-body">
+          <p className="mt-3 max-w-[520px] text-[14px] leading-6 text-body">
             PLUCO is an open art marketplace on Base. Browse collections, collect pieces, or bring your own work — no application, no gatekeeper.
           </p>
 
-          <form onSubmit={search} className="mt-8 flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.08)]" role="search">
+          <form onSubmit={search} className="mt-5 flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.08)]" role="search">
             <Search size={17} className="ml-3 shrink-0 text-faint" />
             <input
               value={query}
@@ -60,18 +60,18 @@ export function Hero() {
             </button>
           </form>
 
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/explore" className="btn-secondary h-11">Explore items</Link>
             <Link href="/mint" className="btn-secondary h-11">Create a piece</Link>
           </div>
 
-          <dl className="mt-10 grid max-w-[560px] grid-cols-3 gap-3">
+          <dl className="mt-6 grid max-w-[560px] grid-cols-3 gap-2">
             {[
               ["Items listed", listed.toLocaleString()],
               ["Collections", collections.toLocaleString()],
               ["Marketplace fee", "2.5%"],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-2xl border border-line bg-surface/70 px-4 py-3 backdrop-blur">
+              <div key={label} className="rounded-xl border border-line bg-surface/70 px-3 py-2.5 backdrop-blur">
                 <dt className="text-[11px] text-faint">{label}</dt>
                 <dd className="num mt-1 text-[20px] font-semibold text-paper">{value}</dd>
               </div>
@@ -79,7 +79,7 @@ export function Hero() {
           </dl>
         </div>
 
-        <div className="relative hidden h-[460px] sm:block">
+        <div className="relative hidden h-[380px] sm:block">
           {(featured.length ? featured : [null, null, null]).map((item, index) => {
             const offsets = [
               "left-0 top-10 -rotate-6",
