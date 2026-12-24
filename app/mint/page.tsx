@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Interface } from "ethers";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
+import { ArtworkUploader } from "@/components/artwork-uploader";
 import { useWallet } from "@/components/wallet-provider";
 import { formatEth, loadChainConfig, networkFor, short, type ChainConfig } from "@/lib/chain-config";
 
@@ -271,8 +272,9 @@ export default function MintPage() {
               <p className="text-sm text-body">Sold out. Secondary listings live on OpenSea and Rarible.</p>
             ) : (
               <>
-                <label className="block">
-                  <span className="text-xs text-body">Metadata JSON URI for this piece</span>
+                <ArtworkUploader onUploaded={setUri} />
+                <label className="mt-5 block">
+                  <span className="text-xs text-body">Metadata JSON URI <span className="text-faint">(or paste an existing public URI)</span></span>
                   <input
                     value={uri}
                     onChange={(e) => setUri(e.target.value)}
