@@ -167,8 +167,8 @@ public/contracts/VectolithOriginals.json, written by npm run compile in contract
 
 - one-of-one tokens, each with its own metadata URI
 - price, supply and wallet limit fixed at deploy
-- 7.5% EIP-2981 royalty on every resale
-- primary mint fee to treasury, hard-capped at 10%
+- 7.5% default EIP-2981 royalty at deployment; the collection owner can change it, and resale venues decide whether to honor it
+- primary mint fee routed to the treasury; the deployer sets it at launch, hard-capped at 10% (the reference deployment is currently 2.5%)
 - owner reserve minting without payment
 
 Verified end to end against a local EVM: deploy, sale gate, exact-price check,
