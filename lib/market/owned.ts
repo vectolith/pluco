@@ -94,7 +94,11 @@ export async function readOwnedItems(address: string): Promise<OwnedItemsResult>
       if (count > MAX_TOKENS_PER_COLLECTION) partial = true;
       const bounded = Math.min(count, MAX_TOKENS_PER_COLLECTION);
       tokenIds = await mapConcurrent(Array.from({ length: bounded }, (_, index) => index), CONCURRENCY,
-        async (index) => Number(await contract.tokenOfOwnerByIndex(address, index)));
+        async (index) => {
+          const tokenId = BigInt(await contract.tokenOfOwnerByIndex(address, index));
+          if (tokenId > BigInt(Number.MAX_SAFE_INTEGER)) throw new Error("Token ID exceeds the supported portfolio range.");
+          return Number(tokenId);
+        });
       enumerable = true;
     } catch {
       // Many ERC-721 contracts do not implement ERC-721 Enumerable.
