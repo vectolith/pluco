@@ -32,13 +32,14 @@ function encodeMint(uri: string): string {
 export default function MintPage() {
   const { account, provider, connect, switchChain, switchToBase, onBase, connecting, error } = useWallet();
   const [config, setConfig] = useState<ChainConfig | null>(null);
+  const [selectedContract, setSelectedContract] = useState("");
   const [uri, setUri] = useState("");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState("");
   const [txHash, setTxHash] = useState<string | null>(null);
   const [refresh, setRefresh] = useState(0);
 
-  const contract = config?.originals || "";
+  const contract = selectedContract || config?.originals || "";
   const net = config ? networkFor(config.chainId) : null;
   const readContext = useMemo(() => ({ provider, contract, onBase }), [provider, contract, onBase]);
   const [snapshot, setSnapshot] = useState<{
@@ -56,6 +57,8 @@ export default function MintPage() {
 
   useEffect(() => {
     loadChainConfig().then(setConfig);
+    const requested = new URLSearchParams(window.location.search).get("collection");
+    if (requested && /^0x[0-9a-fA-F]{40}$/.test(requested)) setSelectedContract(requested);
   }, []);
 
   useEffect(() => {
