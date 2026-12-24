@@ -92,8 +92,8 @@ jobs:
 
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$script_path" -o /dev/null
           curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 "https://vectolith.github.io$style_path" -o /dev/null
-          supabase_url="$(sed -n 's/^const FALLBACK_URL = "\\([^"]*\\)";$/\\1/p' lib/supabase.ts)"
-          supabase_key="$(sed -n 's/^const FALLBACK_KEY = "\\([^"]*\\)";$/\\1/p' lib/supabase.ts)"
+          supabase_url="$(sed -n 's/^const FALLBACK_URL = "\([^"]*\)";$/\1/p' lib/supabase.ts)"
+          supabase_key="$(sed -n 's/^const FALLBACK_KEY = "\([^"]*\)";$/\1/p' lib/supabase.ts)"
           test -n "$supabase_url"
           test -n "$supabase_key"
 
