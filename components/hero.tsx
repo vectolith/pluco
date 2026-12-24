@@ -62,7 +62,7 @@ export function Hero() {
 
           <div className="mt-5 flex flex-wrap gap-2">
             <Link href="/explore" className="btn-secondary h-11">Explore items</Link>
-            <Link href="/mint" className="btn-secondary h-11">Create a piece</Link>
+            <Link href="/launch" className="btn-secondary h-11">Create a collection</Link>
           </div>
 
           <dl className="mt-6 grid max-w-[560px] grid-cols-3 gap-2">
