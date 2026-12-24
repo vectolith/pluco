@@ -16,6 +16,15 @@ import {VectolithRegistryV2} from "./VectolithRegistryV2.sol";
  * It deliberately does not alter or claim to upgrade the deployed V1 contract.
  */
 contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
+    struct Offer {
+        address bidder;
+        address collection;
+        uint256 tokenId;
+        uint256 amount;
+        uint64 expiresAt;
+        bool active;
+    }
+
     struct Listing {
         address seller;
         address collection;
@@ -32,12 +41,19 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     mapping(uint256 => Listing) public listings;
     mapping(address => mapping(uint256 => uint256)) public activeListing;
     mapping(address => uint256) public credits;
+    uint256 public offerCount;
+    mapping(uint256 => Offer) public offers;
+    mapping(address => mapping(uint256 => uint256[])) private _offersByToken;
 
     event Listed(uint256 indexed listingId, address indexed collection, uint256 indexed tokenId, address seller, uint256 price);
     event PriceUpdated(uint256 indexed listingId, uint256 price);
     event Delisted(uint256 indexed listingId);
     event Sold(uint256 indexed listingId, address indexed buyer, uint256 price, uint256 royalty, uint256 fee);
     event Withdrawn(address indexed account, uint256 amount);
+    event OfferMade(uint256 indexed offerId, address indexed collection, uint256 indexed tokenId, address bidder, uint256 amount, uint64 expiresAt);
+    event OfferCancelled(uint256 indexed offerId);
+    event OfferExpired(uint256 indexed offerId);
+    event OfferAccepted(uint256 indexed offerId, address indexed seller, uint256 amount, uint256 royalty, uint256 fee);
     event RegistrySet(address registry);
     event TreasurySet(address treasury);
     event FeeSet(uint96 feeBps);
@@ -55,6 +71,10 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     error NothingToWithdraw();
     error InvalidInterfaceResponse();
     error RoyaltyQueryFailed();
+    error InvalidExpiry();
+    error NotBidder();
+    error OfferExpiredError();
+    error OfferNotExpired();
 
     constructor(address owner_, VectolithRegistryV2 registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
         if (address(registry_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
@@ -141,6 +161,83 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         if (sellerProceeds > 0) credits[seller] += sellerProceeds;
 
         emit Sold(listingId, msg.sender, price, royalty, fee);
+    }
+
+
+    /// @notice Place a fully escrowed native-ETH offer on a registered NFT.
+    function makeOffer(address collection, uint256 tokenId, uint64 expiresAt)
+        external payable returns (uint256 offerId)
+    {
+        if (msg.value == 0) revert BadPrice();
+        if (expiresAt <= block.timestamp) revert InvalidExpiry();
+        if (!registry.isActive(collection)) revert NotRegistered();
+        if (IERC721(collection).ownerOf(tokenId) == msg.sender) revert NotOwnerOfToken();
+        offerId = ++offerCount;
+        offers[offerId] = Offer(msg.sender, collection, tokenId, msg.value, expiresAt, true);
+        _offersByToken[collection][tokenId].push(offerId);
+        emit OfferMade(offerId, collection, tokenId, msg.sender, msg.value, expiresAt);
+    }
+
+    /// @notice Cancel an offer and make its escrow refundable through withdraw().
+    function cancelOffer(uint256 offerId) external {
+        Offer storage offer = _activeOffer(offerId);
+        if (offer.bidder != msg.sender) revert NotBidder();
+        offer.active = false;
+        credits[offer.bidder] += offer.amount;
+        emit OfferCancelled(offerId);
+    }
+
+    /// @notice Anyone may release escrow after an offer expires.
+    function expireOffer(uint256 offerId) external {
+        Offer storage offer = _activeOffer(offerId);
+        if (block.timestamp <= offer.expiresAt) revert OfferNotExpired();
+        offer.active = false;
+        credits[offer.bidder] += offer.amount;
+        emit OfferExpired(offerId);
+    }
+
+    /// @notice Current NFT owner accepts a funded offer; sale and NFT delivery are atomic.
+    function acceptOffer(uint256 offerId) external nonReentrant {
+        Offer storage offer = _activeOffer(offerId);
+        if (block.timestamp > offer.expiresAt) revert OfferExpiredError();
+        if (!registry.isActive(offer.collection)) revert NotRegistered();
+        address collection = offer.collection;
+        address bidder = offer.bidder;
+        uint256 tokenId = offer.tokenId;
+        uint256 amount = offer.amount;
+        if (IERC721(collection).ownerOf(tokenId) != msg.sender) revert NotOwnerOfToken();
+        if (IERC721(collection).getApproved(tokenId) != address(this) &&
+            !IERC721(collection).isApprovedForAll(msg.sender, address(this))) revert NotApproved();
+
+        uint256 fee = Math.mulDiv(amount, feeBps, 10_000);
+        uint256 available = amount - fee;
+        (address receiver, uint256 royalty) = _royaltyInfo(collection, tokenId, amount);
+        if (receiver == address(0)) royalty = 0;
+        else if (royalty > available) royalty = available;
+
+        offer.active = false;
+        IERC721(collection).safeTransferFrom(msg.sender, bidder, tokenId);
+        if (fee != 0) credits[treasury] += fee;
+        if (royalty != 0) credits[receiver] += royalty;
+        credits[msg.sender] += available - royalty;
+        emit OfferAccepted(offerId, msg.sender, amount, royalty, fee);
+    }
+
+    /// @notice Return paginated offer IDs for a token; consumers must filter inactive/expired offers.
+    function getOffers(address collection, uint256 tokenId, uint256 offset, uint256 limit)
+        external view returns (uint256[] memory ids)
+    {
+        uint256[] storage all = _offersByToken[collection][tokenId];
+        if (offset >= all.length || limit == 0) return new uint256[](0);
+        uint256 end = offset + limit;
+        if (end > all.length) end = all.length;
+        ids = new uint256[](end - offset);
+        for (uint256 i; i < ids.length; ++i) ids[i] = all[offset + i];
+    }
+
+    function _activeOffer(uint256 offerId) private view returns (Offer storage offer) {
+        offer = offers[offerId];
+        if (!offer.active || offer.bidder == address(0)) revert Inactive();
     }
 
     function withdraw() external nonReentrant {
