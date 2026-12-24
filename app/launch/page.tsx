@@ -247,7 +247,7 @@ export default function LaunchPage() {
       <PageHero
         eyebrow="Launch"
         title="Put a collection on Base."
-        body="This page deploys a collection contract straight from your wallet. No server, no middleman — you sign, you own it."
+        body="Deploy a collection from your wallet, register it in PLUCO’s public directory, then create pieces in that collection. Deployment and registration are separate Base transactions; no server-side private key is involved."
       />
 
       <section className="wrap py-16">
