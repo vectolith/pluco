@@ -88,35 +88,29 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
 
   return (
     <div className="pb-28">
-      <div className="mb-6 grid gap-px border border-line bg-line sm:grid-cols-4">
-        <div className="bg-surface px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Listed now</p>
-          <p className="num mt-1 text-[16px] text-paper">{compact(listedCount)}</p>
-        </div>
-        <div className="bg-surface px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Lowest ask</p>
-          <p className="num mt-1 text-[16px] text-paper">{extent ? formatEth(extent.min) + " ETH" : "—"}</p>
-        </div>
-        <div className="bg-surface px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[.18em] text-faint">Collections</p>
-          <p className="num mt-1 text-[16px] text-paper">{compact(collections.length)}</p>
-        </div>
-        <div className="bg-surface px-4 py-3">
-          <p className="text-[10px] uppercase tracking-[.18em] text-faint">On Base</p>
-          <p className="num mt-1 text-[16px] text-paper">{compact(chainCount)} items</p>
-        </div>
-      </div>
+          <div className="mb-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              ["Listed now", compact(listedCount)],
+              ["Lowest ask", extent ? formatEth(extent.min) + " ETH" : "—"],
+              ["Collections", compact(collections.length)],
+              ["On Base", compact(chainCount) + " items"],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-line bg-surface px-5 py-4">
+                <p className="text-[11px] text-faint">{label}</p>
+                <p className="num mt-1 text-[22px] font-semibold text-paper">{value}</p>
+              </div>
+            ))}
+          </div>
 
           {trending.length ? (
             <section className="mb-8">
               <div className="mb-3 flex items-end justify-between gap-4">
-                <div>
-                  <p className="eyebrow">Trending</p>
-                  <h2 className="mt-1 text-[20px]">Collections moving today</h2>
-                </div>
-                <Link href="/rankings" className="link-underline text-[12px] text-mute hover:text-paper">All rankings</Link>
-              </div>
-              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+                    <div>
+                      <h2 className="text-[22px] sm:text-[26px]">Trending collections</h2>
+                    </div>
+                    <Link href="/rankings" className="link-underline text-[12px] text-mute hover:text-paper">All rankings</Link>
+                  </div>
+                  <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {trending.map((collection) => (
                   <CollectionCard key={collection.key} collection={collection} />
                 ))}
@@ -125,7 +119,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
           ) : null}
 
           {error ? (
-            <p className="mb-5 border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
+                <p className="mb-5 rounded-2xl border border-line bg-surface px-4 py-3 text-[12.5px] text-gold">
           {error} Live inventory is unavailable until the Base read succeeds. No sample inventory is substituted.
         </p>
       ) : null}
@@ -172,15 +166,15 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
           </div>
 
           {items.length === 0 ? (
-            <div className="mt-6 border border-line bg-surface p-10">
-              <p className="eyebrow">Live marketplace</p>
+                <div className="mt-6 rounded-2xl border border-line bg-surface p-10">
+                  <p className="eyebrow">Live marketplace</p>
               <h2 className="mt-3 text-[20px]">No active listings on Base yet.</h2>
               <p className="mt-2 max-w-[460px] text-[13px] leading-6 text-mute">PLUCO only shows listings read from the deployed marketplace contract. No sample tokens, prices or seller wallets are substituted.</p>
               <div className="mt-5 flex flex-wrap gap-3"><Link href="/collections" className="btn btn-secondary text-[12px]">Browse registered collections</Link><Link href="/mint" className="btn text-[12px]">Mint a piece</Link></div>
             </div>
           ) : filtered.length === 0 ? (
-            <div className="mt-6 border border-line bg-surface p-10">
-              <p className="eyebrow">Nothing matches</p>
+                <div className="mt-6 rounded-2xl border border-line bg-surface p-10">
+                  <p className="eyebrow">Nothing matches</p>
               <h2 className="mt-3 text-[20px]">No items for this combination.</h2>
               <p className="mt-2 max-w-[420px] text-[13px] leading-6 text-mute">Loosen a filter or clear the search. Floors and listings update as sellers change them on Base.</p>
               <button type="button" onClick={() => setFilters(defaultFilters())} className="btn btn-secondary mt-5 text-[12px]">Reset filters</button>

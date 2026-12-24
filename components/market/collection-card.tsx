@@ -1,17 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { BadgeCheck } from "lucide-react";
 import { CollectionSummary } from "@/lib/market/types";
 import { compact, formatEth } from "@/lib/market/format";
 import { cn } from "@/lib/cn";
+import { EthIcon } from "@/components/eth-icon";
 import { PriceSpark } from "./price-chart";
 
 const ACCENTS = [
-  "from-white/[.16] via-[#131313] to-ink",
-  "from-white/[.10] via-[#111] to-white/[.06]",
-  "from-white/[.22] via-[#161616] to-ink",
-  "from-white/[.14] via-white/[.06] to-ink",
+  "linear-gradient(135deg,#2081e2 0%,#4a9dff 55%,#7b61ff 100%)",
+  "linear-gradient(135deg,#7b61ff 0%,#9b6bff 55%,#e879f9 100%)",
+  "linear-gradient(135deg,#12b3a8 0%,#22d3ee 55%,#2081e2 100%)",
+  "linear-gradient(135deg,#e2b167 0%,#f97316 55%,#ef4444 100%)",
 ];
 
 function accentFor(key: string): string {
@@ -21,10 +22,10 @@ function accentFor(key: string): string {
 }
 
 export function ChangeBadge({ value }: { value: number | null | undefined }) {
-  if (value === null || value === undefined) return <span className="num text-[11.5px] text-faint">—</span>;
+  if (value === null || value === undefined) return <span className="num text-[12px] text-faint">—</span>;
   const up = value >= 0;
   return (
-    <span className={cn("num text-[11.5px]", up ? "text-emerald-400" : "text-red-400")}>
+    <span className={cn("num text-[12px] font-medium", up ? "text-emerald-400" : "text-red-400")}>
       {up ? "▲ " : "▼ "}
       {Math.abs(value).toFixed(1)}%
     </span>
@@ -39,34 +40,43 @@ export function CollectionCard({ collection }: { collection: CollectionSummary }
   return (
     <Link
       href={href}
-      className="group block overflow-hidden border border-line bg-surface transition hover:-translate-y-0.5 hover:border-line-strong"
+      className="group block overflow-hidden rounded-2xl border border-line bg-surface transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_16px_44px_rgba(0,0,0,.4)]"
     >
-      <div className={cn("relative h-[72px] bg-gradient-to-br", accentFor(collection.key))} />
-      <div className="px-3 pb-3">
-        <div className="-mt-6 flex items-end justify-between">
-          <div className="grid h-12 w-12 place-items-center border border-line-strong bg-ink text-[15px] uppercase text-paper">
+      <div className="relative h-24 opacity-85 transition group-hover:opacity-100" style={{ backgroundImage: accentFor(collection.key) }}>
+        <div className="grid-noise absolute inset-0" />
+      </div>
+
+      <div className="relative px-4 pb-4">
+        <div className="-mt-8 flex items-end justify-between">
+          <div className="relative z-10 grid h-16 w-16 place-items-center overflow-hidden rounded-2xl border-2 border-surface bg-ink text-[20px] font-semibold uppercase text-paper shadow-lg">
             {collection.name.slice(0, 1)}
           </div>
           {collection.priceHistory ? <PriceSpark points={collection.priceHistory} width={72} height={28} /> : null}
         </div>
-        <p className="mt-2 truncate text-[13px] font-medium text-paper">{collection.name}</p>
-        <p className="truncate text-[11px] text-faint">{collection.category}</p>
-        <div className="mt-2 grid grid-cols-3 gap-1 border-t border-line pt-2">
+
+        <p className="mt-3 flex items-center gap-1 truncate text-[14px] font-semibold text-paper">
+          <span className="truncate">{collection.name}</span>
+          <BadgeCheck size={14} className="shrink-0 text-accent-2" />
+        </p>
+        <p className="truncate text-[11.5px] text-mute">{collection.category}</p>
+
+        <div className="mt-3 grid grid-cols-3 gap-1 border-t border-line pt-3">
           <div>
-            <p className="text-[9px] uppercase tracking-[.14em] text-faint">Floor</p>
-            <p className="num text-[11.5px] text-paper">{collection.floorEth === null ? "—" : formatEth(collection.floorEth) + " ETH"}</p>
+            <p className="text-[10px] text-faint">Floor</p>
+            <p className="num mt-0.5 flex items-center gap-1 text-[12px] font-medium text-paper">
+              {collection.floorEth === null ? "—" : <><EthIcon size={9} className="text-accent-2" />{formatEth(collection.floorEth)}</>}
+            </p>
           </div>
           <div>
-            <p className="text-[9px] uppercase tracking-[.14em] text-faint">7d</p>
-            <ChangeBadge value={collection.floorChange7d} />
+            <p className="text-[10px] text-faint">7d</p>
+            <div className="mt-0.5"><ChangeBadge value={collection.floorChange7d} /></div>
           </div>
           <div>
-            <p className="text-[9px] uppercase tracking-[.14em] text-faint">Vol</p>
-            <p className="num text-[11.5px] text-paper">{collection.volumeEth == null ? "—" : compact(collection.volumeEth) + " ETH"}</p>
+            <p className="text-[10px] text-faint">Volume</p>
+            <p className="num mt-0.5 text-[12px] font-medium text-paper">{collection.volumeEth == null ? "—" : compact(collection.volumeEth)}</p>
           </div>
         </div>
       </div>
-      <span className="sr-only"><ArrowUpRight size={12} /></span>
     </Link>
   );
 }

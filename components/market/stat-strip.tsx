@@ -10,13 +10,13 @@ export function StatStrip({ collection }: { collection: CollectionSummary }) {
   ];
 
   return (
-    <dl className="grid grid-cols-2 gap-px border border-line bg-line sm:grid-cols-4">
-      {stats.map((stat) => (
-        <div key={stat.label} className="bg-surface px-4 py-3">
-          <dt className="text-[10px] uppercase tracking-[.18em] text-faint">{stat.label}</dt>
-          <dd className="num mt-1 text-[15px] text-paper">{stat.value}</dd>
-        </div>
-      ))}
-    </dl>
+        <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+          {stats.map((stat) => (
+            <div key={stat.label} className="rounded-2xl border border-line bg-surface px-4 py-3.5">
+              <dt className="text-[11px] text-faint">{stat.label}</dt>
+              <dd className="num mt-1 text-[18px] font-semibold text-paper">{stat.value}</dd>
+            </div>
+          ))}
+        </dl>
   );
 }

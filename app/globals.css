@@ -3,15 +3,18 @@
 /* Theme tokens. Dark is the default identity; light follows the OS setting. */
 :root {
   color-scheme: dark;
-  --ink: #0a0a0a;
-  --surface: #0c0c0c;
-  --surface-2: #141414;
-  --paper: #f4f3f1;
-  --body: #d9d9d9;
+  --ink: #0d0d0d;
+  --surface: #1a1a1a;
+  --surface-2: #262626;
+  --paper: #ffffff;
+  --body: #d4d4d4;
   --mute: #8f8f8f;
   --faint: #6e6e6e;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.18);
+  --line: rgba(255, 255, 255, 0.1);
+  --line-strong: rgba(255, 255, 255, 0.22);
+  --accent: #2081e2;
+  --accent-2: #4a9dff;
+  --accent-ink: #ffffff;
   --gold: #e2b167;
   --danger: #ff8a8a;
   --grain: rgba(255, 255, 255, 0.055);
@@ -24,20 +27,23 @@
 @media (prefers-color-scheme: light) {
   :root {
     color-scheme: light;
-    --ink: #f7f6f4;
+    --ink: #f5f5f5;
     --surface: #ffffff;
-    --surface-2: #ecebe7;
-    --paper: #101010;
+    --surface-2: #ebebeb;
+    --paper: #0d0d0d;
     --body: #3a3a3a;
     --mute: #666666;
     --faint: #8a8a8a;
     --line: rgba(0, 0, 0, 0.1);
     --line-strong: rgba(0, 0, 0, 0.22);
+    --accent: #1868c0;
+    --accent-2: #2081e2;
+    --accent-ink: #ffffff;
     --gold: #85590c;
     --danger: #b4231f;
-        --grain: rgba(0, 0, 0, 0.05);
-        --edge: rgba(0, 0, 0, 0.05);
-        --logo-filter: invert(1);
+    --grain: rgba(0, 0, 0, 0.05);
+    --edge: rgba(0, 0, 0, 0.05);
+    --logo-filter: invert(1);
   }
 }
 
@@ -51,6 +57,8 @@
   --color-faint: var(--faint);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-2: var(--accent-2);
   --color-gold: var(--gold);
   --color-danger: var(--danger);
 }
@@ -75,20 +83,20 @@ body {
 h1, h2, h3, h4 {
   font-family: var(--font-heading), system-ui, Arial, sans-serif;
   letter-spacing: -0.035em;
-  font-weight: 500;
+  font-weight: 600;
   margin: 0;
 }
 
 p { margin: 0; }
 button, input { font: inherit; }
 img { display: block; }
-::selection { background: var(--paper); color: var(--ink); }
+::selection { background: var(--accent); color: #fff; }
 
 /* The header is fixed, so every page clears its 64px height once, here,
    instead of each page remembering a padding-top of its own. */
 main { display: block; padding-top: 64px; }
 
-.wrap { width: 100%; max-width: 1180px; margin-inline: auto; padding-inline: 24px; }
+.wrap { width: 100%; max-width: 1240px; margin-inline: auto; padding-inline: 24px; }
 @media (max-width: 640px) {
   .wrap { padding-inline: 20px; }
 }
@@ -100,7 +108,15 @@ main { display: block; padding-top: 64px; }
 }
 .hair { height: 1px; background: var(--line); width: 100%; }
 .num { font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
-.focus-ring:focus-visible { outline: 1.5px solid var(--paper); outline-offset: 4px; }
+.focus-ring:focus-visible { outline: 2px solid var(--accent-2); outline-offset: 3px; }
+
+.link-underline {
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 4px;
+  transition: text-decoration-color 0.2s;
+}
+.link-underline:hover { text-decoration-color: currentColor; }
 
 .grain {
   position: absolute;
@@ -112,6 +128,59 @@ main { display: block; padding-top: 64px; }
   opacity: 0.6;
 }
 
+.grid-noise {
+  background-image: radial-gradient(var(--grain) 1px, transparent 1px);
+  background-size: 26px 26px;
+}
+
 .edge-fade {
   background: linear-gradient(to bottom, var(--edge), transparent);
+}
+
+/* OpenSea-style controls: pill buttons, rounded surfaces. */
+@layer components {
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 9999px;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent-2) 100%);
+    color: var(--accent-ink);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border: 0;
+    cursor: pointer;
+    transition: filter 0.2s, transform 0.2s;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .btn:active { transform: translateY(1px); }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 2.75rem;
+    padding-inline: 1.25rem;
+    border-radius: 9999px;
+    background: var(--surface-2);
+    color: var(--paper);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    border: 1px solid var(--line);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--line-strong); background: color-mix(in srgb, var(--surface-2) 80%, var(--paper) 8%); }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 1rem;
+  }
 }

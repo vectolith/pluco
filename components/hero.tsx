@@ -1,59 +1,126 @@
 "use client";
 
-import { motion } from "framer-motion";
-import { Button } from "./button";
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { ArrowRight, Search } from "lucide-react";
+import { useCatalog } from "@/lib/market/use-catalog";
+import { formatEth } from "@/lib/market/format";
+import { EthIcon } from "./eth-icon";
+import { GenerativeTile } from "./market/generative-tile";
 
+/** Home hero: headline, search, and a collage of live listings from Base. */
 export function Hero() {
+  const { catalog } = useCatalog();
+  const [query, setQuery] = useState("");
+  const router = useRouter();
+
+  const featured = useMemo(
+    () => (catalog?.items ?? []).filter((item) => item.priceEth !== null).slice(0, 3),
+    [catalog]
+  );
+
+  const listed = (catalog?.items ?? []).filter((item) => item.priceEth !== null).length;
+  const collections = catalog?.collections.length ?? 0;
+
+  function search(event: React.FormEvent) {
+    event.preventDefault();
+    const value = query.trim();
+    router.push(value ? "/explore/?q=" + encodeURIComponent(value) : "/explore/");
+  }
+
   return (
-    <section className="relative flex min-h-[86svh] items-center overflow-hidden px-6 pb-20 pt-28 sm:pb-28 sm:pt-36 lg:min-h-[820px]">
-      <div className="grid-noise absolute inset-0 opacity-80" />
-      <div className="pointer-events-none absolute right-[-15%] top-[5%] h-[420px] w-[420px] rounded-full bg-surface-2/35 blur-[120px] sm:h-[760px] sm:w-[760px]" />
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-12 lg:grid-cols-[1.08fr_.92fr] lg:gap-16">
-        <motion.div initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8 }}>
-          <p className="mb-6 text-[10px] font-semibold uppercase tracking-[.3em] text-paper sm:text-xs">
-            The NFT Ownership Network
-          </p>
-          <h1 className="text-[clamp(3rem,12vw,9.2rem)] font-semibold leading-[.86] sm:leading-[.82] lg:leading-[.79]">
-            Own what
-            <br />
-            <span className="bg-gradient-to-r from-paper to-paper bg-clip-text text-transparent">
-              matters.
+    <section className="relative overflow-hidden border-b border-line">
+      <div className="pointer-events-none absolute -left-40 -top-40 h-[520px] w-[520px] rounded-full bg-accent/25 blur-[140px]" />
+      <div className="pointer-events-none absolute -bottom-48 right-[-10%] h-[520px] w-[520px] rounded-full bg-[#7b61ff]/20 blur-[140px]" />
+      <div className="grid-noise absolute inset-0 opacity-50" />
+
+      <div className="wrap relative grid gap-12 py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center lg:py-24">
+        <div>
+          <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/70 px-3.5 py-1.5 text-[12px] text-body backdrop-blur">
+            <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            Live on Base · settles in ETH
+          </span>
+
+          <h1 className="mt-6 text-[38px] font-semibold leading-[1.05] tracking-[-0.04em] sm:text-[50px] lg:text-[54px]">
+            Discover, collect, and sell{" "}
+            <span className="bg-gradient-to-r from-accent-2 via-[#7b61ff] to-[#e879f9] bg-clip-text text-transparent">
+              extraordinary art
             </span>
           </h1>
-          <p className="mt-6 max-w-xl text-base leading-7 text-body sm:mt-8 sm:text-lg sm:leading-8">
-            Discover collections, support creators and belong to communities shaping digital culture.
+
+          <p className="mt-6 max-w-[520px] text-[15px] leading-7 text-body">
+            PLUCO is an open art marketplace on Base. Browse collections, collect pieces, or bring your own work — no application, no gatekeeper.
           </p>
-          <div className="mt-8 flex flex-wrap gap-3 sm:mt-9">
-            <Button href="/collections">Explore collections</Button>
-            <Button href="/creators" variant="secondary">
-              Become a creator
-            </Button>
+
+          <form onSubmit={search} className="mt-8 flex max-w-[560px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_12px_40px_rgba(0,0,0,.35)]" role="search">
+            <Search size={17} className="ml-3 shrink-0 text-faint" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search items, collections, and accounts"
+              aria-label="Search PLUCO"
+              className="h-11 min-w-0 flex-1 bg-transparent text-[14px] text-paper outline-none placeholder:text-faint"
+            />
+            <button type="submit" className="btn h-11 shrink-0 px-5">
+              Search <ArrowRight size={14} />
+            </button>
+          </form>
+
+          <div className="mt-8 flex flex-wrap gap-3">
+            <Link href="/explore" className="btn-secondary h-11">Explore items</Link>
+            <Link href="/mint" className="btn-secondary h-11">Create a piece</Link>
           </div>
-          <p className="mt-6 text-[10px] uppercase tracking-[.15em] text-faint sm:mt-7 sm:text-xs">
-            Curated demo content · no live sales
-          </p>
-        </motion.div>
-        <div className="relative mx-auto hidden aspect-square w-full max-w-[560px] sm:block">
-          <motion.div
-            className="absolute inset-[5%] rounded-full border border-paper/20"
-            animate={{ rotate: 360 }}
-            transition={{ duration: 34, repeat: Infinity, ease: "linear" }}
-          />
-          <motion.div
-            className="absolute inset-[17%] rounded-full border border-dashed border-paper/15"
-            animate={{ rotate: -360 }}
-            transition={{ duration: 25, repeat: Infinity, ease: "linear" }}
-          />
-          <motion.div
-            className="absolute inset-[28%] grid place-items-center rounded-[38%] border border-line bg-gradient-to-br from-surface-2 via-surface-2 to-ink font-serif text-[clamp(5rem,14vw,11rem)] text-paper shadow-[0_0_100px_rgba(255,255,255,.16)]"
-            animate={{ y: [0, -10, 0], rotate: [-2, 1, -2] }}
-            transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
-          >
-            P
-          </motion.div>
-          <div className="absolute bottom-[6%] left-[4%] rounded-full border border-line bg-ink/50 px-3 py-2 text-[10px] uppercase tracking-[.2em] text-body backdrop-blur sm:left-[12%] sm:px-4 sm:text-xs">
-            Ownership becomes culture
-          </div>
+
+          <dl className="mt-10 grid max-w-[560px] grid-cols-3 gap-3">
+            {[
+              ["Items listed", listed.toLocaleString()],
+              ["Collections", collections.toLocaleString()],
+              ["Marketplace fee", "2.5%"],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-2xl border border-line bg-surface/70 px-4 py-3 backdrop-blur">
+                <dt className="text-[11px] text-faint">{label}</dt>
+                <dd className="num mt-1 text-[20px] font-semibold text-paper">{value}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+
+        <div className="relative hidden h-[460px] sm:block">
+          {(featured.length ? featured : [null, null, null]).map((item, index) => {
+            const offsets = [
+              "left-0 top-10 -rotate-6",
+              "left-[30%] top-0 rotate-2 z-10",
+              "right-0 top-24 rotate-6",
+            ];
+            const tone = ["bg-gradient-to-br from-accent/60 to-[#1e1b4b]", "bg-gradient-to-br from-[#7b61ff]/60 to-[#1e1b4b]", "bg-gradient-to-br from-[#12b3a8]/50 to-[#0d1f1e]"][index];
+            return (
+              <Link
+                key={item?.id ?? index}
+                href={item ? "/items/view/?id=" + encodeURIComponent(item.id) : "/explore"}
+                className={"group absolute w-[46%] overflow-hidden rounded-2xl border border-white/15 bg-surface/90 p-2.5 shadow-[0_24px_70px_rgba(0,0,0,.55)] backdrop-blur transition duration-300 hover:z-20 hover:-translate-y-2 " + offsets[index]}
+              >
+                <div className={"relative aspect-square overflow-hidden rounded-xl " + tone}>
+                  {item?.image ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
+                    <img src={item.image} alt={item.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  ) : item ? (
+                    <GenerativeTile seed={item.id} label={item.name} />
+                  ) : (
+                    <div className="grid h-full place-items-center">
+                      <span className="text-[11px] uppercase tracking-[.3em] text-white/60">PLUCO</span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex items-center justify-between gap-2 px-1.5 pb-1 pt-2.5">
+                  <p className="truncate text-[12px] font-semibold text-white">{item?.name ?? "Explore PLUCO"}</p>
+                  <span className="flex shrink-0 items-center gap-1 text-[11px] font-semibold text-white">
+                    {item?.priceEth != null ? <><EthIcon size={9} className="text-accent-2" />{formatEth(item.priceEth)}</> : "→"}
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

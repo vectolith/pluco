@@ -21,14 +21,14 @@ const marketInterface = new Interface(["function buy(uint256 listingId)"]);
 
 function TraitGrid({ item, siblings }: { item: MarketItem; siblings: MarketItem[] }) {
   if (!item.traits.length) {
-    return <p className="border border-line bg-surface px-4 py-6 text-[12.5px] text-mute">This token publishes no attributes in its metadata.</p>;
+        return <p className="rounded-2xl border border-line bg-surface px-4 py-6 text-[12.5px] text-mute">This token publishes no attributes in its metadata.</p>;
   }
   return (
     <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
       {item.traits.map((trait) => {
         const share = traitShare(siblings, trait);
         return (
-          <div key={trait.type + trait.value} className="border border-line bg-surface px-3 py-2.5">
+              <div key={trait.type + trait.value} className="rounded-xl border border-line bg-surface px-4 py-3 transition hover:border-accent/50">
             <p className="text-[10px] uppercase tracking-[.16em] text-faint">{trait.type}</p>
             <p className="mt-1 truncate text-[13px] text-paper">{trait.value}</p>
             <p className="num mt-0.5 text-[11px] text-mute">{share === null ? "—" : share.toFixed(1) + "% have this"}</p>
@@ -159,9 +159,9 @@ export function ItemDetail() {
         <span className="num text-paper">#{item.tokenId}</span>
       </nav>
 
-      <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,380px)]">
-        <div>
-          <div className="relative aspect-square overflow-hidden border border-line bg-[#0f0f0f]">
+          <div className="mt-4 grid gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,400px)]">
+            <div>
+              <div className="relative aspect-square overflow-hidden rounded-3xl border border-line bg-surface-2">
             {item.image ? (
               // eslint-disable-next-line @next/next/no-img-element -- marketplace art comes from arbitrary gateways
               <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
@@ -192,7 +192,7 @@ export function ItemDetail() {
 
         <div className="lg:sticky lg:top-[80px] lg:self-start">
           <p className="text-[11px] uppercase tracking-[.2em] text-faint">{item.collectionName}</p>
-          <h1 className="mt-2 text-[28px] leading-tight">{item.name}</h1>
+              <h1 className="mt-2 text-[30px] leading-tight">{item.name}</h1>
 
           <p className="mt-2 flex items-center gap-2 text-[12px] text-mute">
             {isChain ? (
@@ -203,9 +203,9 @@ export function ItemDetail() {
             <span className="num">Token #{item.tokenId}</span>
           </p>
 
-          <div className="mt-5 border border-line bg-surface p-4">
-            <p className="text-[10px] uppercase tracking-[.18em] text-faint">Current price</p>
-            <p className="num mt-1 text-[26px] text-paper">{item.priceEth === null ? "Not listed" : formatEth(item.priceEth) + " ETH"}</p>
+              <div className="mt-5 rounded-2xl border border-line bg-surface p-5">
+                <p className="text-[11px] text-faint">Current price</p>
+                <p className="num mt-1 text-[30px] font-semibold text-paper">{item.priceEth === null ? "Not listed" : formatEth(item.priceEth) + " ETH"}</p>
             {item.seller ? <p className="mt-1 font-mono text-[11px] text-faint">seller {shortAddress(item.seller)}</p> : null}
 
             <div className="mt-4 flex flex-col gap-2">
@@ -246,21 +246,21 @@ export function ItemDetail() {
             ) : null}
           </div>
 
-              <div className="mt-4 border border-line bg-surface p-4">
-                <p className="text-[10px] uppercase tracking-[.18em] text-faint">Offers</p>
+                  <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
+                    <p className="text-[11px] text-faint">Offers</p>
                 <p className="mt-2 text-[12px] leading-5 text-mute">Onchain offers are not available yet. The V2 offer book has not been deployed, so PLUCO does not display browser-local entries as bids.</p>
               </div>
 
               {collection?.priceHistory && collection.priceHistory.length > 1 ? (
-                <div className="mt-4 border border-line bg-surface p-4">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-[10px] uppercase tracking-[.18em] text-faint">Price history · 30d</p>
+                    <div className="mt-4 rounded-2xl border border-line bg-surface p-4">
+                      <div className="flex items-center justify-between gap-3">
+                        <p className="text-[11px] text-faint">Price history · 30d</p>
                     <PriceSpark points={collection.priceHistory} width={140} height={36} />
                   </div>
                 </div>
               ) : null}
 
-              <dl className="mt-4 divide-y divide-line border border-line text-[12px]">
+                  <dl className="mt-4 divide-y divide-line rounded-2xl border border-line bg-surface text-[12px]">
             {[
               ["Contract", collection?.address ?? "Curated"],
               ["Token ID", String(item.tokenId)],

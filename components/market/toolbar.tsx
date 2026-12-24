@@ -32,24 +32,24 @@ export function Toolbar({
   filtersOpen: boolean;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-2.5 border-b border-line pb-3">
+    <div className="flex flex-wrap items-center gap-2.5 pb-3">
       <button
         type="button"
         onClick={onToggleFilters}
         aria-expanded={filtersOpen}
-        className="focus-ring flex items-center gap-2 border border-line bg-surface px-3 py-2 text-[12px] text-paper lg:hidden"
+        className="focus-ring flex items-center gap-2 rounded-full border border-line bg-surface px-4 py-2.5 text-[12px] font-medium text-paper lg:hidden"
       >
         <SlidersHorizontal size={13} /> Filters
       </button>
 
       <label className="relative flex min-w-[180px] flex-1 items-center">
-        <Search size={13} className="pointer-events-none absolute left-2.5 text-faint" />
+        <Search size={14} className="pointer-events-none absolute left-4 text-faint" />
         <input
           value={query}
           onChange={(event) => onQuery(event.target.value)}
-          placeholder="Search items, collections, #token"
+          placeholder="Search by name, collection, or token"
           aria-label="Search the marketplace"
-          className="w-full border border-line bg-surface py-2 pl-8 pr-3 text-[12.5px] text-paper placeholder:text-faint focus:border-line-strong focus:outline-none"
+          className="h-11 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-[13px] text-paper outline-none transition placeholder:text-faint focus:border-accent/60"
         />
       </label>
 
@@ -57,13 +57,13 @@ export function Toolbar({
         {resultCount.toLocaleString()} of {totalCount.toLocaleString()}
       </p>
 
-      <label className="flex items-center gap-2 border border-line bg-surface px-2.5 py-1.5">
-        <span className="text-[11px] uppercase tracking-[.14em] text-faint">Sort</span>
+      <label className="flex h-11 items-center gap-2 rounded-full border border-line bg-surface px-4">
+        <span className="text-[11px] uppercase tracking-[.12em] text-faint">Sort</span>
         <select
           value={sort}
           onChange={(event) => onSort(event.target.value as SortKey)}
           aria-label="Sort items"
-          className="bg-transparent text-[12px] text-paper focus:outline-none"
+          className="bg-transparent text-[12.5px] font-medium text-paper focus:outline-none"
         >
           {SORT_LABELS.map((option) => (
             <option key={option.key} value={option.key} className="bg-ink text-paper">
@@ -78,7 +78,7 @@ export function Toolbar({
 
 export function Segmented<T extends string>({ options, value, onChange, label }: { options: { key: T; label: string; count?: number }[]; value: T; onChange: (next: T) => void; label: string }) {
   return (
-    <div role="tablist" aria-label={label} className="flex flex-wrap gap-px border border-line bg-line">
+    <div role="tablist" aria-label={label} className="inline-flex flex-wrap gap-1 rounded-full border border-line bg-surface p-1">
       {options.map((option) => (
         <button
           key={option.key}
@@ -86,12 +86,12 @@ export function Segmented<T extends string>({ options, value, onChange, label }:
           aria-selected={value === option.key}
           onClick={() => onChange(option.key)}
           className={cn(
-            "focus-ring flex-1 whitespace-nowrap px-3.5 py-2 text-[12px] transition",
-            value === option.key ? "bg-paper text-ink" : "bg-surface text-mute hover:text-paper"
+            "focus-ring whitespace-nowrap rounded-full px-4 py-2 text-[12.5px] font-medium transition",
+            value === option.key ? "bg-accent text-white" : "text-mute hover:text-paper"
           )}
         >
           {option.label}
-          {option.count !== undefined ? <span className="num ml-1.5 opacity-60">{option.count}</span> : null}
+          {option.count !== undefined ? <span className="num ml-1.5 opacity-70">{option.count}</span> : null}
         </button>
       ))}
     </div>

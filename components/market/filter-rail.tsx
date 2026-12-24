@@ -78,9 +78,9 @@ export function FilterRail({
   }
 
   return (
-    <aside className="lg:sticky lg:top-[80px] lg:self-start">
-      <div className="flex items-center justify-between pb-2">
-        <p className="text-[13px] font-medium text-paper">Filters</p>
+        <aside className="rounded-2xl border border-line bg-surface p-4 lg:sticky lg:top-[80px] lg:self-start">
+          <div className="flex items-center justify-between pb-2">
+            <p className="text-[13px] font-semibold text-paper">Filters</p>
         {count > 0 ? (
           <button
             type="button"
@@ -113,9 +113,9 @@ export function FilterRail({
             onKeyDown={(event) => { if (event.key === "Enter") commitPrices(); }}
             placeholder="Min"
             aria-label="Minimum price in ETH"
-            className="num w-full border border-line bg-surface px-2 py-1.5 text-[12px] text-paper placeholder:text-faint focus:border-line-strong focus:outline-none"
-          />
-          <span className="text-faint">–</span>
+className="num w-full rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper placeholder:text-faint focus:border-accent/60 focus:outline-none"
+              />
+              <span className="text-faint">–</span>
           <input
             inputMode="decimal"
             value={maxPrice}
@@ -124,9 +124,9 @@ export function FilterRail({
             onKeyDown={(event) => { if (event.key === "Enter") commitPrices(); }}
             placeholder="Max"
             aria-label="Maximum price in ETH"
-            className="num w-full border border-line bg-surface px-2 py-1.5 text-[12px] text-paper placeholder:text-faint focus:border-line-strong focus:outline-none"
-          />
-        </div>
+className="num w-full rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper placeholder:text-faint focus:border-accent/60 focus:outline-none"
+              />
+            </div>
         {filters.minPrice !== null || filters.maxPrice !== null ? (
           <button
             type="button"

@@ -1,16 +1,18 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { Plus, Check } from "lucide-react";
 import { ethLabel, formatEth } from "@/lib/market/format";
 import { MarketItem } from "@/lib/market/types";
 import { cn } from "@/lib/cn";
+import { EthIcon } from "@/components/eth-icon";
+import { GenerativeTile } from "./generative-tile";
 
 const ACCENTS = [
-  "from-white/[.16] via-[#131313] to-ink",
-  "from-white/[.10] via-[#111] to-white/[.06]",
-  "from-white/[.22] via-[#161616] to-ink",
-  "from-white/[.14] via-white/[.06] to-ink",
+  "from-[#2081e2]/40 via-[#1a1a2e] to-ink",
+  "from-[#7b61ff]/35 via-[#18181b] to-ink",
+  "from-[#12b3a8]/30 via-[#141d1c] to-ink",
+  "from-[#e2b167]/30 via-[#1e1a14] to-ink",
 ];
 
 function accentFor(item: MarketItem): string {
@@ -25,8 +27,8 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
   return (
     <article
       className={cn(
-        "group relative border bg-surface transition duration-300 hover:-translate-y-0.5 hover:border-line-strong",
-        selected ? "border-paper/60" : "border-line"
+        "group relative overflow-hidden rounded-2xl border bg-surface transition duration-300 hover:-translate-y-1 hover:border-line-strong hover:shadow-[0_16px_44px_rgba(0,0,0,.4)]",
+        selected ? "border-accent ring-2 ring-accent/40" : "border-line"
       )}
     >
       {onSelect && item.priceEth !== null ? (
@@ -36,43 +38,58 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
           aria-pressed={Boolean(selected)}
           onClick={() => onSelect(item.id)}
           className={cn(
-            "focus-ring absolute right-2 top-2 z-10 grid h-7 w-7 place-items-center border text-[11px]",
-            selected ? "border-paper bg-paper text-ink" : "border-line-strong bg-ink/70 text-paper opacity-0 backdrop-blur group-hover:opacity-100 focus-visible:opacity-100"
+            "focus-ring absolute right-3 top-3 z-10 grid h-8 w-8 place-items-center rounded-full border text-[12px] backdrop-blur transition",
+            selected
+              ? "border-accent bg-accent text-white"
+              : "border-white/25 bg-black/60 text-white opacity-0 group-hover:opacity-100 focus-visible:opacity-100"
           )}
         >
-          {selected ? "✓" : "+"}
+          {selected ? <Check size={14} /> : <Plus size={14} />}
         </button>
       ) : null}
 
-      <Link href={href} className="focus-ring block">
-        <div className="relative aspect-square overflow-hidden border-b border-line bg-[#101010]">
+      <Link href={href} className="focus-ring block rounded-2xl">
+        <div className="relative aspect-square overflow-hidden bg-surface-2">
           {item.image ? (
             // Marketplace art is arbitrary user content from any gateway, so a
             // plain image element is used rather than a configured loader.
-                // eslint-disable-next-line @next/next/no-img-element
-            <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]" />
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={item.image} alt={item.name} loading="lazy" className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
           ) : (
-            <div className={cn("h-full w-full bg-gradient-to-br", accentFor(item))}>
-              <div className="grid h-full place-items-center px-4 text-center">
-                <span className="text-[10px] uppercase tracking-[.28em] text-paper/60">{item.category}</span>
-              </div>
+            <div className="h-full w-full">
+              <GenerativeTile seed={item.id} label={item.name} />
             </div>
           )}
+
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/55 to-transparent opacity-0 transition group-hover:opacity-100" />
+
           {item.rarityRank !== null ? (
-            <span className="absolute left-2 top-2 border border-line-strong bg-ink/80 px-1.5 py-0.5 text-[10px] uppercase tracking-[.12em] text-paper backdrop-blur">
-              Rank {item.rarityRank}
+            <span className="absolute left-3 top-3 rounded-full border border-white/15 bg-black/60 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[.1em] text-white backdrop-blur">
+              Rank #{item.rarityRank}
             </span>
           ) : null}
+
+          {item.priceEth === null ? (
+            <span className="absolute bottom-3 left-3 rounded-full bg-black/70 px-2.5 py-1 text-[10px] font-medium text-white/80 backdrop-blur">Not listed</span>
+          ) : null}
         </div>
-        <div className="p-3">
-          <p className="truncate text-[11px] text-faint">{item.collectionName}</p>
-          <p className="mt-0.5 truncate text-[13px] font-medium text-paper">{item.name}</p>
-          <div className="mt-2 flex items-end justify-between gap-2">
-            <div>
-              <p className="text-[10px] uppercase tracking-[.14em] text-faint">{item.priceEth === null ? "Not listed" : "Price"}</p>
-              <p className="num text-[13px] text-paper">{item.priceEth === null ? "—" : formatEth(item.priceEth) + " ETH"}</p>
-            </div>
-            <ArrowUpRight size={14} className="mb-0.5 text-faint transition group-hover:text-paper" />
+
+        <div className="p-3.5">
+          <p className="truncate text-[12px] text-mute">{item.collectionName}</p>
+          <p className="mt-0.5 truncate text-[14px] font-semibold text-paper">{item.name}</p>
+
+          <div className="mt-2.5 flex items-center justify-between gap-2 rounded-xl bg-ink/60 px-3 py-2">
+            <span className="text-[10px] uppercase tracking-[.12em] text-faint">{item.priceEth === null ? "Status" : "Price"}</span>
+            <span className="flex items-center gap-1.5 text-[13px] font-semibold text-paper">
+              {item.priceEth === null ? (
+                <span className="text-[12px] font-medium text-mute">—</span>
+              ) : (
+                <>
+                  <EthIcon size={11} className="text-accent-2" />
+                  <span className="num">{formatEth(item.priceEth)} ETH</span>
+                </>
+              )}
+            </span>
           </div>
         </div>
       </Link>
@@ -82,7 +99,7 @@ export function ItemCard({ item, selected, onSelect }: { item: MarketItem; selec
 
 export function ItemGrid({ items, selectedIds, onSelect }: { items: MarketItem[]; selectedIds?: Set<string>; onSelect?: (id: string) => void }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
       {items.map((item) => (
         <ItemCard key={item.id} item={item} selected={selectedIds?.has(item.id)} onSelect={onSelect} />
       ))}
@@ -90,4 +107,4 @@ export function ItemGrid({ items, selectedIds, onSelect }: { items: MarketItem[]
   );
 }
 
-export { ethLabel };
+export { accentFor as itemAccentFor, ethLabel };
