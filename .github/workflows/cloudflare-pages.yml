@@ -1,0 +1,47 @@
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cloudflare-pages-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ vars.CLOUDFLARE_PAGES_DEPLOY == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+
+      - name: Install
+        run: npm ci --no-audit --no-fund
+
+      - name: Build static site
+        run: npm run build
+        env:
+          NEXT_PUBLIC_BASE_PATH: ""
+          NEXT_PUBLIC_VECTOLITH_CHAIN_ID: "8453"
+          NEXT_PUBLIC_VECTOLITH_ART_CONTRACT: "0x1f49c091da217f73493a5b517f490865dbabe15d"
+          NEXT_PUBLIC_VECTOLITH_REGISTRY: "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff"
+          NEXT_PUBLIC_VECTOLITH_MARKETPLACE: "0x0bbdc74bd7144a32f29196753fd7727995df8e3c"
+          NEXT_PUBLIC_REOWN_PROJECT_ID: ${{ vars.NEXT_PUBLIC_REOWN_PROJECT_ID || '399fb0ee03b4e2afa8d1682f56a11788' }}
+
+      - name: Deploy production site
+        run: npx --yes wrangler@4 pages deploy out --project-name pluco-network-global --branch main
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
