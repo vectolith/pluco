@@ -3,6 +3,7 @@ pragma solidity 0.8.26;
 
 import {Test} from "forge-std/Test.sol";
 import {VectolithRegistryV2} from "../src/VectolithRegistryV2.sol";
+import {VectolithRegistry} from "../src/VectolithRegistry.sol";
 import {PLUCOMarketplace} from "../src/PLUCOMarketplace.sol";
 import {VectolithOriginals} from "../src/VectolithOriginals.sol";
 
@@ -170,5 +171,27 @@ contract VectolithMarketplaceOffersTest is Test {
         market.cancel(listingId);
         assertEq(art.ownerOf(1), seller);
         market.unpause();
+    }
+
+    function test_UnifiedMarketplaceReusesExistingRegistryWithoutReregistration() public {
+        VectolithRegistry existingRegistry = new VectolithRegistry(address(this));
+        VectolithOriginals existingArt = new VectolithOriginals(
+            "Existing PLUCO Collection", "OLD", 10, 0, 0, artist, artist, treasury, 0
+        );
+        vm.prank(artist);
+        existingArt.ownerMint(seller, "ipfs://existing");
+        vm.prank(artist);
+        existingRegistry.register(address(existingArt), "Existing PLUCO Collection", "Art", "");
+        PLUCOMarketplace unified = new PLUCOMarketplace(
+            address(this), address(existingRegistry), treasury, 250
+        );
+        vm.prank(seller);
+        existingArt.setApprovalForAll(address(unified), true);
+        vm.prank(seller);
+        uint256 listingId = unified.list(address(existingArt), 1, OFFER);
+        vm.deal(bidder, OFFER);
+        vm.prank(bidder);
+        unified.buy{value: OFFER}(listingId);
+        assertEq(existingArt.ownerOf(1), bidder);
     }
 }
