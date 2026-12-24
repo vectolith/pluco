@@ -1,6 +1,7 @@
 "use client";
 
-import { createAppKit, type AppKit } from "@reown/appkit";
+import { type AppKit } from "@reown/appkit";
+import { createAppKit } from "@reown/appkit/react";
 import { EthersAdapter } from "@reown/appkit-adapter-ethers";
 import { base } from "@reown/appkit/networks";
 import type { InjectedProvider } from "./injected-wallet";
@@ -17,9 +18,10 @@ export function getHostedWallet(projectId: string): AppKit {
       networks: [base],
       defaultNetwork: base,
       metadata: {
-        name: "VECTOLITH",
-        description: "Register, mint and trade digital assets on Base.",
-        url: window.location.origin + basePath,
+        name: "PLUCO",
+        description: "Discover, collect and trade digital art on Base.",
+        // Reown domain verification expects the origin, not a GitHub Pages path.
+        url: window.location.origin,
         icons: [window.location.origin + basePath + "/brand/vectolith-mark.png"],
       },
       projectId,
@@ -45,7 +47,8 @@ function hostedAdapter(app: AppKit): HostedWallet {
     subscribeAccount: (listener) => app.subscribeAccount(listener, "eip155"),
     subscribeOpen: (listener) => app.subscribeState((state) => listener(Boolean(state.open))),
     open: async () => {
-      await app.open({ view: "Connect" });
+      // Buy Crypto is an action inside the connected-account modal, not a separate OnRamp view.
+      await app.open();
     },
   };
 }
@@ -54,10 +57,8 @@ export function hostedSession(app: AppKit) {
   return currentHostedSession(hostedAdapter(app));
 }
 
-export async function openHostedOnRamp(projectId: string) {
-  // AppKit exposes on-ramp as a feature inside its supported modal flow;
-  // "OnRamp" is not a public AppKit Views enum member in the pinned SDK.
-  await getHostedWallet(projectId).open({ view: "Connect" });
+export async function openWalletModal(projectId: string) {
+  await getHostedWallet(projectId).open();
 }
 
 export function connectHostedWallet(projectId: string) {
