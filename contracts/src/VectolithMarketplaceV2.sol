@@ -75,6 +75,8 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     error NotBidder();
     error OfferExpiredError();
     error OfferNotExpired();
+    error BidderCannotAccept();
+    error OfferPageTooLarge();
 
     constructor(address owner_, VectolithRegistryV2 registry_, address treasury_, uint96 feeBps_) Ownable(owner_) {
         if (address(registry_) == address(0) || treasury_ == address(0)) revert ZeroAddress();
@@ -206,6 +208,7 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
         uint256 tokenId = offer.tokenId;
         uint256 amount = offer.amount;
         if (IERC721(collection).ownerOf(tokenId) != msg.sender) revert NotOwnerOfToken();
+        if (msg.sender == bidder) revert BidderCannotAccept();
         if (IERC721(collection).getApproved(tokenId) != address(this) &&
             !IERC721(collection).isApprovedForAll(msg.sender, address(this))) revert NotApproved();
 
@@ -229,8 +232,10 @@ contract VectolithMarketplaceV2 is Ownable, ReentrancyGuard {
     {
         uint256[] storage all = _offersByToken[collection][tokenId];
         if (offset >= all.length || limit == 0) return new uint256[](0);
-        uint256 end = offset + limit;
-        if (end > all.length) end = all.length;
+        if (limit > 100) revert OfferPageTooLarge();
+        uint256 remaining = all.length - offset;
+        uint256 count = limit < remaining ? limit : remaining;
+        uint256 end = offset + count;
         ids = new uint256[](end - offset);
         for (uint256 i; i < ids.length; ++i) ids[i] = all[offset + i];
     }
