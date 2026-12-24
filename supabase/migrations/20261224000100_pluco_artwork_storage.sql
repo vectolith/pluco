@@ -5,8 +5,8 @@ values (
   'pluco-artwork',
   'pluco-artwork',
   true,
-  15728640,
-  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'image/avif']
+  10485760,
+  array['image/jpeg', 'image/png', 'image/webp', 'image/gif', 'application/json']
 )
 on conflict (id) do update
 set public = excluded.public,
