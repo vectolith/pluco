@@ -115,6 +115,28 @@ export async function readRegistry(offset = 0, limit = 24): Promise<ReadResult<C
   }
 }
 
+/** Read every registered collection in bounded pages for complete portfolio and gallery scans. */
+export async function readAllRegistry(pageSize = 48): Promise<ReadResult<ChainCollection[]>> {
+  const config = await loadChainConfig();
+  if (!config.registry) return { data: [], error: null, configured: false };
+  try {
+    const registry = new Contract(config.registry, REGISTRY_ABI, getProvider());
+    const totalRaw = BigInt(await registry.collectionCount());
+    if (totalRaw > 10000n) {
+      return { data: [], error: "The registry exceeds the current browser indexing safety limit.", configured: true };
+    }
+    const total = Number(totalRaw);
+    const rows: ChainCollection[] = [];
+    for (let offset = 0; offset < total; offset += pageSize) {
+      const page = await registry.page(offset, Math.min(pageSize, total - offset)) as Parameters<typeof toCollection>[0][];
+      rows.push(...page.map(toCollection));
+    }
+    return { data: rows, error: null, configured: true };
+  } catch (err) {
+    return { data: [], error: explain(err), configured: true };
+  }
+}
+
 /** One collection, straight from the registry. */
 export async function readCollection(address: string): Promise<ReadResult<ChainCollection | null>> {
   const config = await loadChainConfig();
