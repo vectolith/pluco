@@ -12,7 +12,7 @@ type MintReceipt = {
 };
 
 type RpcProvider = {
-  request(args: { method: string; params: unknown[] }): Promise<unknown>;
+  request(args: { method: string; params?: readonly unknown[] | object }): Promise<unknown>;
 };
 
 export async function verifyMintReceipt({
