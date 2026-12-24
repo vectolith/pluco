@@ -48,7 +48,7 @@ contract VectolithMarketplaceV2Test is Test {
         art = new VectolithOriginals(
             "VECTOLITH Originals", "VECTOLITH", 10, 0, 0, artist, artist, treasury, 0
         );
-        market = new VectolithMarketplaceV2(admin, registry, treasury, MARKET_FEE_BPS);
+        market = new VectolithMarketplaceV2(admin, address(registry), treasury, MARKET_FEE_BPS);
 
         vm.prank(artist);
         art.ownerMint(seller, "ipfs://piece-1");
@@ -167,7 +167,7 @@ contract VectolithMarketplaceV2Test is Test {
 
     function test_RevertWhen_RegistrySetterUsesZeroAddress() public {
         vm.expectRevert(VectolithMarketplaceV2.ZeroAddress.selector);
-        market.setRegistry(VectolithRegistryV2(address(0)));
+        market.setRegistry(address(0));
     }
 
     function test_RevertWhen_TreasurySetterUsesZeroAddress() public {
