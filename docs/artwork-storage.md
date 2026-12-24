@@ -6,11 +6,11 @@ PLUCO's creator upload flow stores the original image and its ERC-721 metadata J
 
 1. Open the Supabase project configured in `lib/supabase.ts`.
 2. Open **SQL Editor**.
-3. Run the complete SQL in [`supabase/pluco-artwork-storage.sql`](../supabase/pluco-artwork-storage.sql).
+3. Either apply the versioned migration `supabase/migrations/20261224000100_pluco_artwork_storage.sql` with your Supabase migration workflow, or run the complete SQL in [`supabase/pluco-artwork-storage.sql`](../supabase/pluco-artwork-storage.sql) from the SQL Editor.
 4. Confirm that the `pluco-artwork` bucket exists and is public.
 5. Sign in to PLUCO with an email/password account, connect a Base wallet, and test an upload with a small image before minting.
 
-The SQL is idempotent: it creates or updates the bucket and recreates the three object policies. It does not expose a service-role key to the static website.
+Both setup files create or update the bucket and recreate the three object policies. The storage migration is versioned with the application; GitHub Pages deployment does not execute database migrations. Apply it to the configured Supabase project before relying on creator uploads. No service-role key is exposed to the static website.
 
 ## Storage and access model
 
