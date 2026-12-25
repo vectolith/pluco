@@ -18,6 +18,7 @@ import {
   shortAddress,
 } from "@/lib/onchain";
 import { isAddress } from "@/lib/chain-config";
+import { type CollectionMetadata, readCollectionMetadata } from "@/lib/collection-metadata";
 
 function View() {
   const params = useSearchParams();
@@ -30,6 +31,7 @@ function View() {
     data: null,
     error: null,
   });
+  const [meta, setMeta] = useState<CollectionMetadata | null>(null);
 
   useEffect(() => {
     if (!address || invalid) return;
@@ -42,6 +44,18 @@ function View() {
       live = false;
     };
   }, [address, invalid]);
+
+  useEffect(() => {
+    const uri = state.data?.metadataURI;
+    if (!uri) return;
+    let live = true;
+    readCollectionMetadata(uri).then((result) => {
+      if (live) setMeta(result);
+    });
+    return () => {
+      live = false;
+    };
+  }, [state.data]);
 
   if (invalid) {
     return <p className="text-sm leading-6 text-gold">That is not a valid contract address.</p>;
@@ -77,14 +91,34 @@ function View() {
 
   const item = state.data;
 
+  const cover = meta?.coverImage ?? null;
+  const banner = meta?.bannerImage ?? null;
+
   return (
     <article className="max-w-[880px]">
-      <p className="text-[11px] uppercase tracking-[.28em] text-faint">{item.category || "Collection"}</p>
-      <h1 className="mt-4 text-4xl font-semibold sm:text-5xl">{item.name || "Untitled"}</h1>
+      {banner ? (
+        <div className="mb-6 overflow-hidden border border-line bg-surface">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={banner} alt="" className="aspect-[3/1] w-full object-cover" />
+        </div>
+      ) : null}
+      <div className="flex items-center gap-4">
+        {cover ? (
+          <div className="size-16 shrink-0 overflow-hidden rounded-lg border border-line bg-surface sm:size-20">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={cover} alt="" className="size-full object-cover" />
+          </div>
+        ) : null}
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[.28em] text-faint">{item.category || "Collection"}</p>
+          <h1 className="mt-2 text-4xl font-semibold sm:text-5xl">{meta?.name || item.name || "Untitled"}</h1>
+        </div>
+      </div>
       <p className="mt-3 text-sm text-body">
         by <span className="font-mono text-[13px] text-paper">{shortAddress(item.artist)}</span>
         {item.symbol ? ` · ${item.symbol}` : ""}
       </p>
+      {meta?.description ? <p className="mt-4 max-w-[620px] text-sm leading-6 text-body">{meta.description}</p> : null}
       <div className="mt-5 border border-line bg-surface px-4 py-3 text-xs leading-5 text-body">Registry listing confirms that this contract is registered, not that the artist identity, ownership, artwork authenticity, or collection provenance has been independently verified. Verify contract and artist details independently before interacting.</div>
 
       <dl className="mt-8 grid gap-px overflow-hidden border border-line bg-line sm:grid-cols-2">
