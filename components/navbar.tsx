@@ -107,7 +107,7 @@ export function Navbar() {
               />
             </form>
             <Link
-              href="/wallet"
+              href="/app"
               className="glass focus-ring hidden h-9 items-center rounded-full px-3.5 text-[12px] font-semibold text-paper sm:inline-flex"
             >
               Join
@@ -208,7 +208,7 @@ export function Navbar() {
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <AccountBar />
                 <Link
-                  href="/wallet"
+                  href="/app"
                   onClick={() => setOpen(false)}
                   className="glass inline-flex h-10 items-center rounded-full px-4 text-[13px] font-semibold text-paper"
                 >
