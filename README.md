@@ -24,3 +24,4 @@ Digital art marketplace on Base. Creators launch collections and mint artwork; c
 - [Contract CI](docs/contracts-ci.md)
 - [Artwork storage](docs/artwork-storage.md)
 - [Market data](docs/market-data.md)
+- [Collections](docs/collections.md)
