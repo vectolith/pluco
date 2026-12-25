@@ -21,15 +21,7 @@ export function BottomNav() {
 
   return (
     <nav className="pointer-events-none sticky bottom-4 z-40 flex w-full justify-center px-4">
-      <div
-        style={{
-          backdropFilter: "blur(20px) saturate(160%)",
-          WebkitBackdropFilter: "blur(20px) saturate(160%)",
-          background: "rgba(255,255,255,0.07)",
-          boxShadow: "inset 0 1px 0 rgba(255,255,255,0.18), 0 8px 32px rgba(0,0,0,0.45)",
-        }}
-        className="pointer-events-auto flex items-center gap-1 rounded-full border border-white/10 px-2 py-1.5"
-      >
+      <div className="glass pointer-events-auto flex items-center gap-1 rounded-full px-2 py-1.5">
         {ITEMS.map((item) => {
           const active = item.href === "/" ? pathname === "/" : pathname.startsWith(item.href);
           const Icon = item.icon;

@@ -20,6 +20,13 @@
   --grain: rgba(255, 255, 255, 0.055);
   --edge: rgba(255, 255, 255, 0.05);
   --logo-filter: none;
+
+  /* Liquid Glass: translucent fill, blurred backdrop, specular edge and inner highlight. */
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.14), rgba(255, 255, 255, 0.055));
+  --glass-fill-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.20), rgba(255, 255, 255, 0.085));
+  --glass-edge: rgba(255, 255, 255, 0.20);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.30), inset 0 -1px 0 rgba(255, 255, 255, 0.07);
+  --glass-shadow: 0 10px 30px rgba(0, 0, 0, 0.42);
 }
 
 @theme inline {
@@ -114,6 +121,18 @@ main { display: block; padding-top: 64px; }
 .edge-fade { background: linear-gradient(to bottom, var(--edge), transparent); }
 
 @layer components {
+  /* Liquid Glass surface: used by buttons, nav pills, chips and floating bars. */
+  .glass {
+    background: var(--glass-fill);
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-sheen), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
+  }
+  .glass:hover {
+    background: var(--glass-fill-hover);
+  }
+
   .btn {
     display: inline-flex;
     align-items: center;
@@ -122,16 +141,19 @@ main { display: block; padding-top: 64px; }
     min-height: 2.65rem;
     padding-inline: 1.15rem;
     border-radius: 9999px;
-    background: var(--paper);
-    color: var(--ink);
+    background: var(--glass-fill);
+    color: var(--paper);
     font-size: 13px;
     font-weight: 650;
     letter-spacing: -0.01em;
-    border: 1px solid transparent;
+    border: 1px solid var(--glass-edge);
+    box-shadow: var(--glass-sheen), var(--glass-shadow);
+    -webkit-backdrop-filter: blur(20px) saturate(180%);
+    backdrop-filter: blur(20px) saturate(180%);
     cursor: pointer;
-    transition: background 0.2s, color 0.2s, transform 0.2s;
+    transition: background 0.2s, border-color 0.2s, transform 0.2s;
   }
-  .btn:hover { background: #dededb; }
+  .btn:hover { background: var(--glass-fill-hover); }
   .btn:active { transform: translateY(1px); }
   .btn-secondary {
     display: inline-flex;
@@ -141,16 +163,19 @@ main { display: block; padding-top: 64px; }
     min-height: 2.65rem;
     padding-inline: 1.15rem;
     border-radius: 9999px;
-    background: var(--surface-2);
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.03));
     color: var(--paper);
     font-size: 13px;
     font-weight: 600;
     letter-spacing: -0.01em;
     border: 1px solid var(--line);
+    box-shadow: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
     cursor: pointer;
     transition: background 0.2s, border-color 0.2s, transform 0.2s;
   }
-  .btn-secondary:hover { border-color: var(--line-strong); background: #1c1c1e; }
+  .btn-secondary:hover { border-color: var(--line-strong); background: var(--glass-fill-hover); }
   .btn-secondary:active { transform: translateY(1px); }
   .market-shell, .market-card { border-width: 1px; border-color: var(--line); }
   .card { background: var(--surface); border: 1px solid var(--line); border-radius: 1rem; }
