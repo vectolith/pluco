@@ -12,10 +12,12 @@ address computed at sign-up, deployed on first action).
 - The key that controls it is a passkey on the user's device (Face ID, Touch ID, security
   key). pluco never holds a key and cannot move funds on its own.
 - Transactions are signed as a user operation, approved by the passkey prompt.
-- The user funds the wallet themselves with ETH or USDC on Base and pays their own gas from it
-  (on Base that is cents). No sponsored gas: pluco pays nothing for user transactions.
-- The balance shown is the wallet's own ETH and USDC; the buy/mint button asks for the amount
-  in the currency the price is set in.
+- The user funds the wallet themselves on Base with ETH or any stablecoin on Base (USDC,
+  USDT, DAI and the rest) and pays their own gas from the wallet's ETH (on Base that is
+  cents). No sponsored gas: pluco pays nothing for user transactions.
+- The balance shows the wallet's own ETH and stablecoin balances; the buy/mint button asks
+  for the amount in the currency the price is set in, and accepts payment in ETH or any
+  stablecoin.
 - The account is controlled by its passkey plus an exportable recovery key, so the user can
   back it up whichever way they prefer (below).
 
