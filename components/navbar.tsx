@@ -106,6 +106,12 @@ export function Navbar() {
                 className="h-9 w-full rounded-full border border-line bg-surface pl-9 pr-4 text-[12px] text-paper outline-none transition placeholder:text-faint focus:border-line-strong focus:bg-surface-2"
               />
             </form>
+            <Link
+              href="/wallet"
+              className="glass focus-ring hidden h-9 items-center rounded-full px-3.5 text-[12px] font-semibold text-paper sm:inline-flex"
+            >
+              Join
+            </Link>
             <WalletButton className="h-9 px-3 text-[12px]" />
             <button
               type="button"
@@ -201,6 +207,13 @@ export function Navbar() {
 
               <div className="mt-5 flex flex-wrap items-center gap-3">
                 <AccountBar />
+                <Link
+                  href="/wallet"
+                  onClick={() => setOpen(false)}
+                  className="glass inline-flex h-10 items-center rounded-full px-4 text-[13px] font-semibold text-paper"
+                >
+                  Join
+                </Link>
                 <WalletButton className="h-10 px-4" />
               </div>
             </div>
