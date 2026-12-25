@@ -1,14 +1,21 @@
 "use client";
 
 /**
- * Tradeable tokens on Base with their live USD price. Tapping a token loads its price
- * history and draws a small chart under the row.
+ * Tradeable tokens on Base with their live market data: price, 24h change, market cap,
+ * volume. Tapping a token opens its chart, contract and chain.
  */
 
 import { useEffect, useState } from "react";
 import { TokenIcon } from "@/components/token-icon";
 
 type Token = { symbol: string; name: string; id: string; address?: string };
+
+type Market = {
+  current_price?: number;
+  price_change_percentage_24h?: number;
+  market_cap?: number;
+  total_volume?: number;
+};
 
 const TOKENS: Token[] = [
   { symbol: "ETH", name: "Ethereum", id: "ethereum" },
@@ -24,25 +31,33 @@ function usd(value: number) {
   return "$" + value.toLocaleString(undefined, { maximumFractionDigits: value < 1 ? 4 : 2 });
 }
 
+function compact(value: number) {
+  return "$" + value.toLocaleString(undefined, { notation: "compact", maximumFractionDigits: 2 });
+}
+
 export function TokenMarketList() {
-  const [prices, setPrices] = useState<Record<string, number>>({});
+  const [markets, setMarkets] = useState<Record<string, Market>>({});
   const [selected, setSelected] = useState<string | null>(null);
   const [series, setSeries] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     const ids = TOKENS.map((t) => t.id).join(",");
-    fetch("https://api.coingecko.com/api/v3/simple/price?ids=" + ids + "&vs_currencies=usd")
+    fetch(
+      "https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&ids=" +
+        ids +
+        "&price_change_percentage=24h"
+    )
       .then((res) => res.json())
-      .then((data: Record<string, { usd?: number }>) => {
-        const next: Record<string, number> = {};
+      .then((data: (Market & { id?: string })[]) => {
+        const next: Record<string, Market> = {};
         for (const token of TOKENS) {
-          const price = data[token.id]?.usd;
-          if (typeof price === "number") next[token.symbol] = price;
+          const row = data.find((d) => d.id === token.id);
+          if (row) next[token.symbol] = row;
         }
-        setPrices(next);
+        setMarkets(next);
       })
-      .catch(() => setError("Live prices are not loading right now."));
+      .catch(() => setError("Live market data is not loading right now."));
   }, []);
 
   useEffect(() => {
@@ -81,6 +96,9 @@ export function TokenMarketList() {
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {TOKENS.map((token) => {
           const open = selected === token.symbol;
+          const m = markets[token.symbol];
+          const change = m?.price_change_percentage_24h;
+          const up = (change ?? 0) >= 0;
           return (
             <li key={token.symbol}>
               <button
@@ -89,9 +107,15 @@ export function TokenMarketList() {
                 className="flex w-full items-center gap-3 py-2.5 text-left"
               >
                 <TokenIcon symbol={token.symbol} address={token.address} size={26} chain="base" />
-                <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-paper">{token.name}</span>
-                <span className="num text-[12.5px] text-body">
-                  {prices[token.symbol] === undefined ? "—" : usd(prices[token.symbol])}
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate text-[13px] font-medium text-paper">{token.name}</span>
+                  <span className="num block text-[11px] text-mute">
+                    {change === undefined ? "" : `${up ? "\u25b2" : "\u25bc"} ${Math.abs(change).toFixed(2)}% · `}
+                    {m?.market_cap ? `cap ${compact(m.market_cap)}` : ""}
+                  </span>
+                </span>
+                <span className="num shrink-0 text-[12.5px] text-body">
+                  {m?.current_price === undefined ? "—" : usd(m.current_price)}
                 </span>
               </button>
               {open ? (
@@ -103,6 +127,26 @@ export function TokenMarketList() {
                   ) : (
                     <p className="text-[12px] text-faint">Loading chart…</p>
                   )}
+                  <dl className="mt-2 grid grid-cols-2 gap-x-4 gap-y-1 text-[11.5px]">
+                    <div className="flex justify-between">
+                      <dt className="text-mute">24h volume</dt>
+                      <dd className="num text-paper">{m?.total_volume ? compact(m.total_volume) : "—"}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-mute">Market cap</dt>
+                      <dd className="num text-paper">{m?.market_cap ? compact(m.market_cap) : "—"}</dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-mute">Chain</dt>
+                      <dd className="text-paper">Base</dd>
+                    </div>
+                    {token.address ? (
+                      <div className="flex justify-between gap-2">
+                        <dt className="text-mute">Contract</dt>
+                        <dd className="truncate font-mono text-paper">{token.address.slice(0, 6)}…{token.address.slice(-4)}</dd>
+                      </div>
+                    ) : null}
+                  </dl>
                 </div>
               ) : null}
             </li>
