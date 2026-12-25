@@ -1,0 +1,13 @@
+{
+  "name": "PLUCO",
+  "short_name": "PLUCO",
+  "description": "Discover digital art, explore collections, and collect or sell artwork on Base.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f6f4",
+  "theme_color": "#0a0a0a",
+  "icons": [
+    { "src": "/brand/pluco-badge.png", "sizes": "any", "type": "image/png", "purpose": "any" },
+    { "src": "/brand/pluco-tile-dark.png", "sizes": "any", "type": "image/png", "purpose": "maskable" }
+  ]
+}
