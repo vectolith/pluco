@@ -58,9 +58,16 @@ export function WalletButton({ className = "" }: { className?: string }) {
             </p>
             <WalletButtons />
             <Link
-              href="/connect"
+              href="/wallet"
               onClick={() => setOpen(false)}
               className="mt-2 flex w-full items-center gap-2 border-t border-line px-3 py-2.5 text-[12px] text-body hover:bg-paper/[.06]"
+            >
+              <Wallet size={13} /> Get a wallet
+            </Link>
+            <Link
+              href="/connect"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-2 px-3 py-2.5 text-[12px] text-body hover:bg-paper/[.06]"
             >
               <Wallet size={13} /> About wallet connection
             </Link>
