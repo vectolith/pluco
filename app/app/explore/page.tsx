@@ -6,6 +6,7 @@ import { Search } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
 import { formatEth } from "@/lib/market/format";
 import { EthIcon } from "@/components/eth-icon";
+import { TokenMarketList } from "@/components/token-market-list";
 
 type Row = { id: string; name: string; image: string; priceEth: number | null; changePct?: number };
 
@@ -21,7 +22,7 @@ export default function AppExplore() {
 
   return (
     <main>
-      <h1 className="text-3xl font-semibold sm:text-4xl">Explore artwork</h1>
+      <h1 className="text-3xl font-semibold sm:text-4xl">Explore</h1>
 
       <div className="mt-5 flex max-w-[420px] items-center gap-2 rounded-full border border-line px-3 py-2">
         <Search size={15} className="text-mute" />
@@ -70,6 +71,10 @@ export default function AppExplore() {
       ) : (
         <p className="mt-6 text-[13px] text-body">Nothing matches that search right now.</p>
       )}
+
+      <div className="mt-12">
+        <TokenMarketList />
+      </div>
     </main>
   );
 }
