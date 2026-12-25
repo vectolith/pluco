@@ -1,9 +1,16 @@
-/* Liquid Glass applied across the site and app chrome. */
+/* Liquid Glass applied across the site and app chrome — the calmer UI-UX values. */
+
+:root {
+  --glass-fill: linear-gradient(180deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.03));
+  --glass-edge: rgba(255, 255, 255, 0.12);
+  --glass-sheen: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --glass-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
+}
 
 header {
   background: rgba(5, 5, 5, 0.72) !important;
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
 }
 
 /* Breathing room so the wordmark sits off the edge of the screen. */
@@ -18,8 +25,8 @@ header .wrap {
 
 footer {
   background: rgba(5, 5, 5, 0.6);
-  -webkit-backdrop-filter: blur(20px) saturate(160%);
-  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
 }
 
 .card {
@@ -27,8 +34,8 @@ footer {
   border: 1px solid var(--glass-edge);
   border-radius: 1rem;
   box-shadow: var(--glass-sheen), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
 }
 
 /* Inputs stay bare; the pill or panel around them carries the glass. */
@@ -72,8 +79,8 @@ form[role="search"] button {
   background: var(--glass-fill) !important;
   border-color: var(--glass-edge) !important;
   box-shadow: var(--glass-sheen), var(--glass-shadow);
-  -webkit-backdrop-filter: blur(20px) saturate(180%);
-  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+  backdrop-filter: blur(14px) saturate(150%);
 }
 
 /* Phone: keep the whole view compact instead of scaling everything up. */
@@ -93,17 +100,11 @@ form[role="search"] button {
     line-height: 1.15 !important;
   }
 
-  /* Section rhythm: half the desktop padding. */
-  section {
-    padding-block: 0;
-  }
-
   main > section > div,
   main > div {
     padding-block: 1.25rem !important;
   }
 
-  /* Wallet total stays a headline, not a billboard. */
   .wallet-total,
   [class~="text-[72px]"],
   [class~="text-[64px]"],
