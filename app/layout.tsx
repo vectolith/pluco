@@ -51,6 +51,15 @@ export const metadata: Metadata = {
     images: ["/og/pluco.png"],
   },
   alternates: { canonical: "/" },
+  icons: {
+    icon: [
+      { url: "/brand/pluco-badge.png", type: "image/png" },
+      { url: "/brand/pluco-tile-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
+      { url: "/brand/pluco-tile-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
+    ],
+    apple: [{ url: "/brand/pluco-badge.png", type: "image/png" }],
+  },
+  manifest: "/manifest.webmanifest",
 };
 
 export const viewport: Viewport = {
