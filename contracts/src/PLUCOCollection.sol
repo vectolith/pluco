@@ -11,6 +11,7 @@ import {Ownable} from "@openzeppelin/contracts/access/Ownable.sol";
  * @notice One creator's collection: a fixed-cap ERC-721 with EIP-2981 royalties.
  *
  *         - Cap: 200 tokens, stamped at deploy, never raised. Token ids are 1..200.
+ *         - A collection starts with art: token 1 is minted to the creator in the constructor.
  *         - Minting: the creator (owner) only. There is no public mint.
  *         - Metadata: one URI per token, set when the token is minted.
  *         - Royalty: EIP-2981 default royalty to the creator, fixed at deploy.
@@ -31,10 +32,17 @@ contract PLUCOCollection is ERC721, ERC721URIStorage, ERC2981, Ownable {
         string memory name_,
         string memory symbol_,
         address creator_,
-        uint96 royaltyBps_
+        uint96 royaltyBps_,
+        string memory firstTokenURI_
     ) ERC721(name_, symbol_) Ownable(creator_) {
         if (royaltyBps_ > MAX_ROYALTY_BPS) revert RoyaltyTooHigh();
+        if (bytes(firstTokenURI_).length == 0) revert EmptyTokenURI();
         _setDefaultRoyalty(creator_, royaltyBps_);
+
+        totalSupply = 1;
+        _setTokenURI(1, firstTokenURI_);
+        _safeMint(creator_, 1);
+        emit Minted(1, creator_, firstTokenURI_);
     }
 
     /// @notice Mint the next token of this collection to the creator.

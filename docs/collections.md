@@ -5,11 +5,13 @@ A collection is one ERC-721 contract per creator, deployed through the factory.
 ## Creating a collection
 
 ```bash
-PLUCOCollectionFactory.create(name, symbol, royaltyBps)
+PLUCOCollectionFactory.create(name, symbol, royaltyBps, firstTokenURI)
 ```
 
-Deploys a `PLUCOCollection` owned by the caller and records it in
+Deploys a `PLUCOCollection` owned by the caller, mints token 1 (the collection's first
+artwork, `firstTokenURI`) to the creator, and records the collection in
 `collectionsByCreator`. Anyone can call `create`; the collection belongs to whoever called.
+A collection cannot exist without art: an empty `firstTokenURI` reverts.
 
 The creator then registers it with the registry in their own call:
 
@@ -25,8 +27,9 @@ registry sets the artist to the caller.
 | Property | Value |
 | --- | --- |
 | Cap | 200 tokens, fixed at deploy (`MAX_SUPPLY`), token ids 1..200 |
+| First token | Token 1 minted to the creator at deploy with `firstTokenURI` |
 | Minting | `mint(uri)` by the owner (the creator) only; no public mint |
-| Metadata | One URI per token, set at mint |
+| Metadata | One URI per token, set at mint; collection cover and banner optional (see [collection-metadata.md](collection-metadata.md)) |
 | Royalty | EIP-2981 default royalty to the creator, set at deploy, max 20% (`MAX_ROYALTY_BPS`) |
 | Trading | Listed and sold on the shared marketplace like any registered ERC-721 |
 

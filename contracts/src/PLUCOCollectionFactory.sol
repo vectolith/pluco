@@ -5,7 +5,8 @@ import {PLUCOCollection} from "./PLUCOCollection.sol";
 
 /**
  * @title PLUCOCollectionFactory
- * @notice Deploys one PLUCOCollection per creator launch, owned by the creator.
+ * @notice Deploys one PLUCOCollection per creator launch, owned by the creator, with the
+ *         collection's first artwork (token 1) minted in the same transaction.
  *
  *         The creator registers the new collection with VectolithRegistry in their own
  *         call, so the registry records them as the artist. Anyone can call create; the
@@ -19,13 +20,15 @@ contract PLUCOCollectionFactory {
 
     error EmptyName();
 
-    function create(string calldata name_, string calldata symbol_, uint96 royaltyBps_)
-        external
-        returns (address collection)
-    {
+    function create(
+        string calldata name_,
+        string calldata symbol_,
+        uint96 royaltyBps_,
+        string calldata firstTokenURI_
+    ) external returns (address collection) {
         if (bytes(name_).length == 0) revert EmptyName();
 
-        PLUCOCollection created = new PLUCOCollection(name_, symbol_, msg.sender, royaltyBps_);
+        PLUCOCollection created = new PLUCOCollection(name_, symbol_, msg.sender, royaltyBps_, firstTokenURI_);
         collection = address(created);
 
         collections.push(collection);
