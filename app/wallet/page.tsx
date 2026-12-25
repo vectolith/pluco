@@ -1,4 +1,5 @@
 import { EmbeddedWalletSetup } from "@/components/embedded-wallet-setup";
+import { WalletPanel } from "@/components/wallet-panel";
 
 export const metadata = { title: "Wallet" };
 
@@ -11,7 +12,8 @@ export default function WalletPage() {
         Create a wallet here, or restore one from its seed phrase. You can also connect any wallet you already use
         from the Connect button.
       </p>
-      <div className="mt-8 max-w-[620px]">
+      <div className="mt-8 grid max-w-[620px] gap-8">
+        <WalletPanel />
         <EmbeddedWalletSetup />
       </div>
     </main>
