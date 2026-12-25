@@ -17,19 +17,9 @@ Digital art marketplace on Base. Creators launch collections and mint artwork; c
 | Originals collection | `0x1f49c091da217f73493a5b517f490865dbabe15d` |
 | Marketplace | `0x0bbdc74bd7144a32f29196753fd7727995df8e3c` |
 
-## Run locally
-
-```sh
-git clone https://github.com/vectolith/pluco.git
-cd pluco
-npm ci
-npm run dev
-```
-
-Checks: `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`. Contract tests: `cd contracts && forge test`.
-
 ## Docs
 
+- [Development](docs/development.md)
 - [Hosting](docs/hosting.md)
 - [Contract CI](docs/contracts-ci.md)
 - [Artwork storage](docs/artwork-storage.md)
