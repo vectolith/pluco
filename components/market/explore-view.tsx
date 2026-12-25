@@ -110,7 +110,7 @@ export function ExploreView({ initialQuery = "" }: { initialQuery?: string }) {
                     </div>
                     <Link href="/rankings" className="link-underline text-[12px] text-mute hover:text-paper">All rankings</Link>
                   </div>
-                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  <div className="grid gap-2">
                 {trending.map((collection) => (
                   <CollectionCard key={collection.key} collection={collection} />
                 ))}
