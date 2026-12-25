@@ -30,3 +30,13 @@ select {
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
 }
+
+/* Any panel or row that painted itself with the flat surface colours joins the glass. */
+[class~="bg-surface"],
+[class~="bg-surface-2"] {
+  background: var(--glass-fill) !important;
+  border-color: var(--glass-edge) !important;
+  box-shadow: var(--glass-sheen), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  backdrop-filter: blur(20px) saturate(180%);
+}
