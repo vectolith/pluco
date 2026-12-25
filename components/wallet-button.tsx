@@ -5,6 +5,8 @@ import { useEffect, useRef, useState } from "react";
 import { Wallet, ChevronDown, LogOut, ExternalLink, AlertTriangle } from "lucide-react";
 import { useWallet, shortAddress } from "./wallet-provider";
 import { WalletButtons } from "./wallet-buttons";
+import { WalletAvatar } from "./wallet-avatar";
+import { loadWallet } from "@/lib/wallet/embedded-wallet";
 import { cn } from "@/lib/cn";
 
 export function WalletButton({ className = "" }: { className?: string }) {
@@ -18,7 +20,12 @@ export function WalletButton({ className = "" }: { className?: string }) {
     error,
   } = useWallet();
   const [open, setOpen] = useState(false);
+  const [embedded, setEmbedded] = useState<string | null>(null);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    setEmbedded(loadWallet()?.address ?? null);
+  }, [open]);
 
   useEffect(() => {
     function onClick(e: MouseEvent) {
@@ -43,6 +50,44 @@ export function WalletButton({ className = "" }: { className?: string }) {
       );
     }
 
+    if (embedded) {
+      return (
+        <div className="relative" ref={ref}>
+          <button
+            type="button"
+            onClick={() => setOpen(!open)}
+            aria-label="Account menu"
+            className="focus-ring inline-flex h-11 items-center rounded-full transition hover:opacity-90"
+          >
+            <WalletAvatar address={embedded} size={36} />
+          </button>
+
+          {open && (
+            <div className="glass absolute right-0 top-[48px] z-50 w-[248px] rounded-2xl p-2">
+              <p className="px-3 pb-2 pt-1 font-mono text-[11px] text-mute">
+                {shortAddress(embedded)}
+              </p>
+              <Link
+                href="/app/wallet"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-[12px] text-body hover:bg-paper/[.06]"
+              >
+                <Wallet size={13} /> Wallet
+              </Link>
+              <a
+                href={"https://basescan.org/address/" + embedded}
+                target="_blank"
+                rel="noreferrer"
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2.5 text-[12px] text-body hover:bg-paper/[.06]"
+              >
+                <ExternalLink size={13} /> View on BaseScan
+              </a>
+            </div>
+          )}
+        </div>
+      );
+    }
+
     return (
       <div className="relative" ref={ref}>
         <button type="button" onClick={() => setOpen(!open)} className={cls}>
@@ -52,7 +97,7 @@ export function WalletButton({ className = "" }: { className?: string }) {
         </button>
 
         {open && (
-          <div className="absolute right-0 top-[52px] z-50 w-[300px] border border-line-strong bg-surface p-2 shadow-[0_24px_70px_rgba(0,0,0,.45)]">
+          <div className="glass absolute right-0 top-[52px] z-50 w-[300px] rounded-2xl p-2">
             <p className="px-2 pb-2 pt-1 text-[10px] uppercase tracking-[.2em] text-faint">
               Connect a wallet
             </p>
@@ -94,7 +139,7 @@ export function WalletButton({ className = "" }: { className?: string }) {
       </button>
 
       {open && (
-        <div className="absolute right-0 top-[52px] z-50 w-[248px] border border-line-strong bg-surface p-2 shadow-[0_24px_70px_rgba(0,0,0,.45)]">
+        <div className="glass absolute right-0 top-[52px] z-50 w-[248px] rounded-2xl p-2">
           <p className="px-3 pb-2 pt-1 text-[10px] uppercase tracking-[.2em] text-faint">
             {activeName || "Wallet"} ·{" "}
             {onBase ? "Base" : "Wrong network"}
