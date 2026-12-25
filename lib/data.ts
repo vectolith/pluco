@@ -21,7 +21,7 @@ export const creators = [
     role: "Digital artist · Base",
     works: "Creator profile",
     accent: "from-white/25 to-ink",
-    image: "/brand/pluco-white.png",
+    image: "/brand/pluco-wordmark-white.png",
     href: "https://opensea.io/pluco",
   },
 ];
