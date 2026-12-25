@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { formatEther, parseUnits } from "ethers";
-import { ArrowLeftRight, Loader2, Plus, Search, Send } from "lucide-react";
+import { ArrowLeftRight, BadgeCheck, Loader2, Plus, Search, Send } from "lucide-react";
 import {
   hasWallet,
   loadWallet,
@@ -284,8 +284,12 @@ export function WalletPanel() {
             {shownTokens.map((token) => (
               <li key={token.address} className="flex items-center justify-between text-[13px] text-paper">
                 <span className="flex items-center gap-2">
-                  <TokenIcon symbol={token.symbol} address={token.address} size={22} />
-                  {token.name} <span className="text-mute">({token.symbol})</span>
+                  <TokenIcon symbol={token.symbol} address={token.address} size={28} chain="base" />
+                  <span className="flex items-center gap-1">
+                    {token.name}
+                    <BadgeCheck size={13} className="text-sky-400" />
+                  </span>
+                  <span className="text-mute">({token.symbol})</span>
                 </span>
                 <span className="num">
                   {token.formatted}
