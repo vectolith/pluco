@@ -6,6 +6,16 @@ header {
   backdrop-filter: blur(20px) saturate(180%);
 }
 
+/* Breathing room so the wordmark sits off the edge of the screen. */
+header .wrap {
+  padding-inline: 28px;
+}
+@media (max-width: 640px) {
+  header .wrap {
+    padding-inline: 22px;
+  }
+}
+
 footer {
   background: rgba(5, 5, 5, 0.6);
   -webkit-backdrop-filter: blur(20px) saturate(160%);
@@ -29,6 +39,24 @@ textarea[data-bare] {
   box-shadow: none !important;
   -webkit-backdrop-filter: none !important;
   backdrop-filter: none !important;
+}
+
+/* Compact pills: the search bar and its round button sit at 40px. */
+form[role="search"] {
+  padding: 4px !important;
+}
+form[role="search"] input {
+  height: 40px !important;
+}
+form[role="search"] button {
+  height: 40px !important;
+  width: 40px !important;
+  padding: 0 !important;
+}
+
+.btn,
+.btn-secondary {
+  min-height: 2.45rem;
 }
 
 /* Any panel or row that painted itself with the flat surface colours joins the glass. */
