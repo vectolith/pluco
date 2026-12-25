@@ -1,30 +1,18 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { ArrowRight, Search } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
 import { formatEth } from "@/lib/market/format";
 import { EthIcon } from "./eth-icon";
 
 export function Hero() {
   const { catalog } = useCatalog();
-  const [query, setQuery] = useState("");
-  const router = useRouter();
 
   const featured = useMemo(
     () => (catalog?.items ?? []).filter((item) => item.priceEth !== null && item.image).slice(0, 3),
     [catalog]
   );
-
-  function search(event: React.FormEvent) {
-    event.preventDefault();
-    const value = query.trim();
-    router.push(value ? "/explore/?q=" + encodeURIComponent(value) : "/explore/");
-  }
-
-  const hasQuery = query.trim().length > 0;
 
   return (
     <section className="market-enter relative overflow-hidden border-b border-line">
@@ -39,32 +27,7 @@ export function Hero() {
           Discover independent art, collect what moves you, and share your work with the world.
         </p>
 
-        <form
-          onSubmit={search}
-          className="glass mt-8 flex w-full max-w-[600px] items-center gap-2 rounded-full p-1.5"
-          role="search"
-        >
-          <Search size={17} className="ml-3 shrink-0 text-mute" />
-          <input
-            data-bare
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search art and collections"
-            aria-label="Search PLUCO"
-            className="h-11 min-w-0 flex-1 bg-transparent text-left text-[14px] text-paper outline-none placeholder:text-mute"
-          />
-          {hasQuery ? (
-            <button
-              type="submit"
-              aria-label="Search"
-              className="glass grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper"
-            >
-              <ArrowRight size={17} />
-            </button>
-          ) : null}
-        </form>
-
-        <div className="mt-5 flex flex-wrap justify-center gap-3">
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
           <Link href="/explore" className="btn h-11">Explore the marketplace</Link>
           <Link href="/launch" className="btn-secondary h-11">Create a collection</Link>
         </div>
