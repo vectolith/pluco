@@ -22,7 +22,7 @@ export function getHostedWallet(projectId: string): AppKit {
         description: "Discover, collect and trade digital art on Base.",
         // Reown domain verification expects the origin, not a GitHub Pages path.
         url: window.location.origin,
-        icons: [window.location.origin + basePath + "/brand/pluco-mark.png"],
+        icons: [window.location.origin + basePath + "/brand/pluco-wordmark-white.png"],
       },
       projectId,
       allWallets: "SHOW",

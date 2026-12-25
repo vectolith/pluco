@@ -19,14 +19,14 @@ export function Logo({
   return (
     <Link
       href="/"
-          aria-label="PLUCO home"
+      aria-label="PLUCO home"
       className={`focus-ring flex items-center justify-center ${className}`}
     >
       <Image
-            src={asset("/brand/pluco-white.png")}
-            alt="PLUCO"
-        width={2946}
-        height={1474}
+        src={asset("/brand/pluco-wordmark-white.png")}
+        alt="PLUCO"
+        width={400}
+        height={200}
         priority
         style={{ filter: "var(--logo-filter)" }}
         className={
