@@ -17,10 +17,13 @@ const primary = [
 
 const groups = [
   {
-    title: "Your space",
+    title: "Marketplace",
     links: [
-      ["Portfolio", "/profile/view"],
-      ["Studio", "/studio"],
+      ["Explore artwork", "/explore"],
+      ["Token market", "/trade"],
+      ["Collections", "/collections"],
+      ["Rankings", "/rankings"],
+      ["Activity", "/activity"],
     ],
   },
   {
@@ -33,20 +36,15 @@ const groups = [
     ],
   },
   {
-    title: "Discover",
-    links: [
-      ["Rankings", "/rankings"],
-      ["Creators", "/creators"],
-      ["Community", "/community"],
-    ],
-  },
-  {
-    title: "Help & about",
+    title: "About & help",
     links: [
       ["Documentation", "/docs"],
       ["How it works", "/protocol"],
+      ["Creators", "/creators"],
+      ["Community", "/community"],
       ["Contact", "/contact"],
       ["About PLUCO", "/about"],
+      ["Terms & privacy", "/legal"],
     ],
   },
 ];
@@ -178,14 +176,13 @@ export function Navbar() {
                   ))}
                 </div>
 
-                <div className="mt-5 divide-y divide-line border-y border-line">
+                <div className="mt-5 border-t border-line">
                   {groups.map((group) => (
-                    <details key={group.title} className="group">
-                      <summary className="flex cursor-pointer list-none items-center justify-between py-3.5 text-[13px] font-medium text-paper outline-none marker:hidden">
+                    <section key={group.title} className="border-b border-line py-4">
+                      <h3 className="mb-2 px-2 text-[11px] font-semibold uppercase tracking-[.16em] text-faint">
                         {group.title}
-                        <span className="text-[18px] font-light leading-none text-faint transition-transform group-open:rotate-45">+</span>
-                      </summary>
-                      <div className="grid gap-0.5 pb-3">
+                      </h3>
+                      <div className="grid gap-0.5">
                         {group.links.map(([label, href]) => (
                           <Link
                             key={href}
@@ -197,7 +194,7 @@ export function Navbar() {
                           </Link>
                         ))}
                       </div>
-                    </details>
+                    </section>
                   ))}
                 </div>
               </nav>
