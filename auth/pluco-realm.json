@@ -18,14 +18,16 @@
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
       "redirectUris": [
+        "https://pluco.pages.dev/auth/callback/",
         "https://vectolith.github.io/pluco/auth/callback/"
       ],
       "webOrigins": [
+        "https://pluco.pages.dev",
         "https://vectolith.github.io"
       ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
-        "post.logout.redirect.uris": "https://vectolith.github.io/pluco/connect/"
+        "post.logout.redirect.uris": "https://pluco.pages.dev/connect/##https://vectolith.github.io/pluco/connect/"
       }
     }
   ]
