@@ -20,12 +20,12 @@ const LOGOS: Record<string, string> = {
   dai: "https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png",
   "0x50c5725949a6f0c72e6c4a641f24049a917db0cb": "https://assets.coingecko.com/coins/images/9956/small/Badge_Dai.png",
   cbbtc: "https://assets.coingecko.com/coins/images/40143/small/cbbtc.webp",
+  usdg: "https://424565.fs1.hubspotusercontent-na1.net/hubfs/424565/GDN_USDG_Token_32x32.png",
+  "0x5fc5360d0400a0fd4f2af552add042d716f1d168": "https://424565.fs1.hubspotusercontent-na1.net/hubfs/424565/GDN_USDG_Token_32x32.png",
 };
 
-/** Robinhood Chain tokens that have no logo mapped yet: known by address, shown as a letter. */
-const KNOWN_SYMBOLS: Record<string, string> = {
-  "0x5fc5360d0400a0fd4f2af552add042d716f1d168": "USDG",
-};
+/** Known by address, shown as a letter badge until a logo is mapped. */
+const KNOWN_SYMBOLS: Record<string, string> = {};
 
 export function TokenIcon({ symbol, address, size = 20 }: { symbol: string; address?: string; size?: number }) {
   const key = (address ?? symbol).toLowerCase();
