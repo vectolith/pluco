@@ -16,9 +16,9 @@ The Pages Git integration builds directly from `main`. No custom domain or paid 
 
 ## GitHub Pages (fallback)
 
-The existing GitHub Pages workflow builds with `NEXT_PUBLIC_BASE_PATH=/pluco-network`, publishes the static export to `gh-pages`, and smoke-tests the homepage, static assets, key routes and Supabase Auth endpoints.
+The existing GitHub Pages workflow builds with `NEXT_PUBLIC_BASE_PATH=/pluco`, publishes the static export to `gh-pages`, and smoke-tests the homepage, static assets, key routes and Supabase Auth endpoints.
 
-Public fallback: https://vectolith.github.io/pluco-network/
+Public fallback: https://vectolith.github.io/pluco/
 
 ## Runtime constraints
 

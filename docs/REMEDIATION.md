@@ -25,10 +25,10 @@ The refreshed lockfiles are committed on `main`. The dependency refresh workflow
 
 All of the following runs completed successfully on `main` revision `4469f1cfb6228d6f8789c1611c5e6f3d3d9c1688`:
 
-- [Dependency lockfile refresh](https://github.com/vectolith/pluco-network/actions/runs/51561845045) — both dependency audits, tests, lint, TypeScript, Next.js build and Solidity artifact compilation.
-- [Application build check](https://github.com/vectolith/pluco-network/actions/runs/51562063339) — dependency audit, tests, lint, TypeScript and production build.
-- [GitHub Pages deployment](https://github.com/vectolith/pluco-network/actions/runs/51562066819) — all pre-deployment gates, publication and deployment smoke test.
-- [Contract verification](https://github.com/vectolith/pluco-network/actions/runs/51562070187) — contract dependency audit, Solidity compilation and Foundry tests, verifier checks and public Base deployment/runtime verification.
+- [Dependency lockfile refresh](https://github.com/vectolith/pluco/actions/runs/51561845045) — both dependency audits, tests, lint, TypeScript, Next.js build and Solidity artifact compilation.
+- [Application build check](https://github.com/vectolith/pluco/actions/runs/51562063339) — dependency audit, tests, lint, TypeScript and production build.
+- [GitHub Pages deployment](https://github.com/vectolith/pluco/actions/runs/51562066819) — all pre-deployment gates, publication and deployment smoke test.
+- [Contract verification](https://github.com/vectolith/pluco/actions/runs/51562070187) — contract dependency audit, Solidity compilation and Foundry tests, verifier checks and public Base deployment/runtime verification.
 
 ## Remaining release limitations
 

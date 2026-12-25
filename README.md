@@ -3,7 +3,7 @@
 PLUCO is a digital art marketplace on Base. Creators launch collections and mint artwork. Collectors discover pieces, connect a wallet, and buy or sell supported items.
 
 **Live site:** [pluco.pages.dev](https://pluco.pages.dev)  
-**Repository:** [vectolith/pluco-network](https://github.com/vectolith/pluco-network)
+**Repository:** [vectolith/pluco](https://github.com/vectolith/pluco)
 
 ## What works
 
@@ -34,8 +34,8 @@ The deployed marketplace is immutable. The unified marketplace implementation, i
 Requirements: Node.js version from `.nvmrc` and npm.
 
 ```sh
-git clone https://github.com/vectolith/pluco-network.git
-cd pluco-network
+git clone https://github.com/vectolith/pluco.git
+cd pluco
 npm ci
 npm run dev
 ```
