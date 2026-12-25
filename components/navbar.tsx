@@ -17,6 +17,7 @@ import { Logo } from "./logo";
 import { WalletButton } from "./wallet-button";
 import { WalletAvatar } from "./wallet-avatar";
 import { loadWallet } from "@/lib/wallet/embedded-wallet";
+import { useWallet } from "./wallet-provider";
 
 const primary = [
   ["Explore", "/explore"],
@@ -37,12 +38,22 @@ const accountLinks = [
 export function Navbar() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [address, setAddress] = useState<string | null>(null);
+  const [embedded, setEmbedded] = useState<string | null>(null);
+  const { account } = useWallet();
   const router = useRouter();
 
   useEffect(() => {
-    setAddress(loadWallet()?.address ?? null);
-  }, []);
+    const read = () => setEmbedded(loadWallet()?.address ?? null);
+    read();
+    window.addEventListener("storage", read);
+    window.addEventListener("focus", read);
+    return () => {
+      window.removeEventListener("storage", read);
+      window.removeEventListener("focus", read);
+    };
+  }, [open]);
+
+  const address = account ?? embedded;
 
   function search(event: React.FormEvent) {
     event.preventDefault();
@@ -134,7 +145,7 @@ export function Navbar() {
           >
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
-                {address ? <WalletAvatar address={address} size={40} /> : null}
+                <WalletAvatar address={address ?? ""} size={40} />
                 <div>
                   <p className="text-[15px] font-semibold text-paper">pluco</p>
                   <p className="mt-0.5 font-mono text-[11px] text-mute">
