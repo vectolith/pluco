@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="public/brand/pluco-wordmark-white.png">
+  <img src="public/brand/pluco-wordmark-black.png" alt="PLUCO" width="300">
+</picture>
+
 # PLUCO
 
 PLUCO is a digital art marketplace on Base. Creators launch collections and mint artwork. Collectors discover pieces, connect a wallet, and buy or sell supported items.
@@ -69,4 +74,3 @@ The current production build passed the repository build workflow and its live-h
 - [Product and hosting notes](docs/hosting.md)
 - [Contract CI and verification](docs/contracts-ci.md)
 - [Artwork storage setup](docs/artwork-storage.md)
-
