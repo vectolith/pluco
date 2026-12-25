@@ -5,8 +5,6 @@
   </picture>
 </p>
 
-# PLUCO
-
 Digital art marketplace on Base. Creators launch collections and mint artwork; collectors connect a wallet and buy or sell.
 
 [pluco.pages.dev](https://pluco.pages.dev)
