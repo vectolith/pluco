@@ -75,3 +75,50 @@ form[role="search"] button {
   -webkit-backdrop-filter: blur(20px) saturate(180%);
   backdrop-filter: blur(20px) saturate(180%);
 }
+
+/* Phone: keep the whole view compact instead of scaling everything up. */
+@media (max-width: 640px) {
+  .wrap {
+    padding-inline: 18px;
+  }
+
+  h1 {
+    font-size: 30px !important;
+    line-height: 1.05 !important;
+    letter-spacing: -0.04em !important;
+  }
+
+  h2 {
+    font-size: 19px !important;
+    line-height: 1.15 !important;
+  }
+
+  /* Section rhythm: half the desktop padding. */
+  section {
+    padding-block: 0;
+  }
+
+  main > section > div,
+  main > div {
+    padding-block: 1.25rem !important;
+  }
+
+  /* Wallet total stays a headline, not a billboard. */
+  .wallet-total,
+  [class~="text-[72px]"],
+  [class~="text-[64px]"],
+  [class~="text-[56px]"] {
+    font-size: 34px !important;
+    line-height: 1 !important;
+  }
+
+  header .wrap {
+    height: 52px;
+  }
+
+  .btn,
+  .btn-secondary {
+    min-height: 2.2rem;
+    font-size: 13px;
+  }
+}
