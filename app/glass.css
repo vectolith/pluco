@@ -21,17 +21,7 @@ footer {
   backdrop-filter: blur(20px) saturate(180%);
 }
 
-input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
-textarea,
-select {
-  background: var(--glass-fill);
-  border: 1px solid var(--glass-edge);
-  box-shadow: var(--glass-sheen);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  backdrop-filter: blur(16px) saturate(160%);
-}
-
-/* Inputs that sit inside their own glass pill stay bare. */
+/* Inputs stay bare; the pill or panel around them carries the glass. */
 input[data-bare],
 textarea[data-bare] {
   background: transparent !important;
