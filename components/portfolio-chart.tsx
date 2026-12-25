@@ -13,7 +13,7 @@ export function PortfolioChart({ points }: { points: ValuePoint[] }) {
   const [range, setRange] = useState<(typeof RANGES)[number]>("1D");
   const series = pointsSince(points, range);
   const width = 340;
-  const height = 140;
+  const height = 160;
 
   let path = "";
   if (series.length > 1) {
@@ -31,9 +31,8 @@ export function PortfolioChart({ points }: { points: ValuePoint[] }) {
   }
 
   return (
-    <div className="rounded-2xl border border-line bg-surface p-4">
-      <div className="relative h-[140px] w-full">
-        <div className="grid-noise absolute inset-0 opacity-40" />
+    <div className="py-2">
+      <div className="grid-noise relative h-[160px] w-full opacity-90">
         {path ? (
           <svg viewBox={`0 0 ${width} ${height}`} preserveAspectRatio="none" className="relative h-full w-full">
             <path d={`${path} L${width},${height} L0,${height} Z`} fill="rgba(255,255,255,0.06)" stroke="none" />
