@@ -39,10 +39,16 @@ function fromBase64(text: string): Uint8Array {
   return out;
 }
 
+function bytes(value: Uint8Array): ArrayBuffer {
+  const copy = new ArrayBuffer(value.byteLength);
+  new Uint8Array(copy).set(value);
+  return copy;
+}
+
 async function deriveKey(passphrase: string, salt: Uint8Array): Promise<CryptoKey> {
-  const material = await crypto.subtle.importKey("raw", new TextEncoder().encode(passphrase), "PBKDF2", false, ["deriveKey"]);
+  const material = await crypto.subtle.importKey("raw", bytes(new TextEncoder().encode(passphrase)), "PBKDF2", false, ["deriveKey"]);
   return crypto.subtle.deriveKey(
-    { name: "PBKDF2", salt, iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
+    { name: "PBKDF2", salt: bytes(salt), iterations: PBKDF2_ITERATIONS, hash: "SHA-256" },
     material,
     { name: "AES-GCM", length: 256 },
     false,
@@ -75,7 +81,7 @@ export async function encryptWallet(mnemonic: string, passphrase: string): Promi
   const salt = crypto.getRandomValues(new Uint8Array(16));
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const key = await deriveKey(passphrase, salt);
-  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(mnemonic));
+  const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv: bytes(iv) }, key, bytes(new TextEncoder().encode(mnemonic)));
   return {
     address: getAddress(addressForMnemonic(mnemonic)),
     salt: toBase64(salt),
@@ -86,7 +92,7 @@ export async function encryptWallet(mnemonic: string, passphrase: string): Promi
 
 export async function decryptWallet(stored: StoredWallet, passphrase: string): Promise<string> {
   const key = await deriveKey(passphrase, fromBase64(stored.salt));
-  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: fromBase64(stored.iv) }, key, fromBase64(stored.ciphertext));
+  const plain = await crypto.subtle.decrypt({ name: "AES-GCM", iv: bytes(fromBase64(stored.iv)) }, key, bytes(fromBase64(stored.ciphertext)));
   return new TextDecoder().decode(plain);
 }
 

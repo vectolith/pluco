@@ -15,12 +15,18 @@ import {
 } from "@/lib/wallet/embedded-wallet";
 import { readEthBalance, readToken, sendEth, sendToken, type TokenBalance } from "@/lib/wallet/assets";
 import { quoteBest, swap, WETH_BASE, type Quote } from "@/lib/wallet/swap";
+import { readEthUsd, tokenUsdValue } from "@/lib/wallet/portfolio";
+
+function usd(value: number): string {
+  return "$" + value.toLocaleString(undefined, { maximumFractionDigits: 2 });
+}
 
 export function WalletPanel() {
   const [passphrase, setPassphrase] = useState("");
   const [address, setAddress] = useState<string | null>(null);
   const [eth, setEth] = useState<string>("—");
-  const [tokens, setTokens] = useState<TokenBalance[]>([]);
+  const [ethUsd, setEthUsd] = useState<number>(0);
+  const [tokens, setTokens] = useState<(TokenBalance & { usd: number | null })[]>([]);
   const [tokenAddress, setTokenAddress] = useState("");
   const [sendTo, setSendTo] = useState("");
   const [sendAmount, setSendAmount] = useState("");
@@ -45,6 +51,7 @@ export function WalletPanel() {
       const owner = await wallet.getAddress();
       setAddress(owner);
       setEth(formatEther(await readEthBalance(owner)));
+      setEthUsd(await readEthUsd());
       setStatus(null);
     } catch {
       setError("Wrong passphrase, or no wallet on this device.");
@@ -62,7 +69,8 @@ export function WalletPanel() {
     setError(null);
     try {
       const token = await readToken(tokenAddress.trim(), address);
-      setTokens((current) => [...current.filter((t) => t.address !== token.address), token]);
+      const value = await tokenUsdValue(token, ethUsd);
+      setTokens((current) => [...current.filter((t) => t.address !== token.address), { ...token, usd: value }]);
       setTokenAddress("");
     } catch {
       setError("That address did not answer as an ERC-20 token.");
@@ -87,7 +95,7 @@ export function WalletPanel() {
     }
   }
 
-  async function sendTokenBalance(token: TokenBalance) {
+  async function sendTokenBalance(token: TokenBalance & { usd: number | null }) {
     setBusy(true);
     setError(null);
     try {
@@ -168,18 +176,24 @@ export function WalletPanel() {
     );
   }
 
+  const totalUsd = Number(eth) * ethUsd + tokens.reduce((sum, token) => sum + (token.usd ?? 0), 0);
+
   return (
     <div className="grid gap-4">
       <section className="rounded-2xl border border-line bg-surface p-6">
         <p className="eyebrow">Balances</p>
         <p className="mt-2 break-all font-mono text-[13px] text-paper">{address}</p>
-        <p className="num mt-4 text-[22px] font-semibold text-paper">{eth} ETH</p>
+        <p className="num mt-4 text-[26px] font-semibold text-paper">{usd(totalUsd)}</p>
+        <p className="num mt-1 text-[12.5px] text-mute">{eth} ETH · ETH {usd(ethUsd)}</p>
         {tokens.length ? (
           <ul className="mt-3 grid gap-1.5">
             {tokens.map((token) => (
               <li key={token.address} className="flex items-center justify-between text-[13px] text-paper">
                 <span>{token.name} <span className="text-mute">({token.symbol})</span></span>
-                <span className="num">{token.formatted}</span>
+                <span className="num">
+                  {token.formatted}
+                  {token.usd === null ? "" : ` · ${usd(token.usd)}`}
+                </span>
               </li>
             ))}
           </ul>
