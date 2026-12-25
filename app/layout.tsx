@@ -3,7 +3,6 @@ import localFont from "next/font/local";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
 import { Footer } from "@/components/footer";
-import { BottomNav } from "@/components/bottom-nav";
 import { MotionProvider } from "@/components/motion-provider";
 import { WalletProvider } from "@/components/wallet-provider";
 import { AccountGate } from "@/components/account-gate";
@@ -83,7 +82,6 @@ export default function RootLayout({
             <AccountGate>
               <Navbar />
               <div className="flex w-full flex-1 flex-col">{children}</div>
-              <BottomNav />
               <Footer />
             </AccountGate>
           </MotionProvider>
