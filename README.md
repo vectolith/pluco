@@ -1,7 +1,9 @@
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="public/brand/pluco-tile-dark.png">
-  <img src="public/brand/pluco-tile-light.png" alt="PLUCO" width="132" height="132">
-</picture>
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="public/brand/pluco-tile-dark.png">
+    <img src="public/brand/pluco-tile-light.png" alt="PLUCO" width="132" height="132">
+  </picture>
+</p>
 
 # PLUCO
 
