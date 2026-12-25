@@ -6,7 +6,7 @@
 
 import { useState } from "react";
 import { formatEther, parseUnits } from "ethers";
-import { ArrowLeftRight, Loader2, Plus, Send } from "lucide-react";
+import { ArrowLeftRight, Loader2, Plus, Search, Send } from "lucide-react";
 import {
   hasWallet,
   loadWallet,
@@ -16,6 +16,8 @@ import { readEthBalance, readToken, sendEth, sendToken, type TokenBalance } from
 import { quoteBest, swap, WETH_BASE, type Quote } from "@/lib/wallet/swap";
 import { readEthUsd, tokenUsdValue } from "@/lib/wallet/portfolio";
 import { TokenIcon } from "@/components/token-icon";
+import { PortfolioChart } from "@/components/portfolio-chart";
+import { loadHistory, recordValue, type ValuePoint } from "@/lib/wallet/history";
 
 export function WalletPanel() {
   const [passphrase, setPassphrase] = useState("");
@@ -32,6 +34,8 @@ export function WalletPanel() {
   const [tab, setTab] = useState<"holdings" | "activity">("holdings");
   const [pane, setPane] = useState<"receive" | "send" | "swap">("receive");
   const [copied, setCopied] = useState(false);
+  const [history, setHistory] = useState<ValuePoint[]>([]);
+  const [query, setQuery] = useState("");
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -49,8 +53,11 @@ export function WalletPanel() {
       const wallet = await unlocked();
       const owner = await wallet.getAddress();
       setAddress(owner);
-      setEth(formatEther(await readEthBalance(owner)));
-      setEthUsd(await readEthUsd());
+      const balance = formatEther(await readEthBalance(owner));
+      setEth(balance);
+      const rate = await readEthUsd();
+      setEthUsd(rate);
+      setHistory(recordValue(Number(balance) * rate));
       setStatus(null);
     } catch {
       setError("Wrong passphrase, or no wallet on this device.");
@@ -179,6 +186,11 @@ export function WalletPanel() {
   const glass =
     "grid h-11 w-11 place-items-center rounded-2xl border border-white/10 text-paper " +
     "backdrop-blur-xl bg-white/[0.07] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]";
+  const shownTokens = tokens.filter((token) => {
+    const q = query.trim().toLowerCase();
+    if (!q) return true;
+    return token.name.toLowerCase().includes(q) || token.symbol.toLowerCase().includes(q);
+  });
 
   return (
     <div className="grid gap-4">
@@ -202,6 +214,8 @@ export function WalletPanel() {
         </div>
       </div>
 
+      <PortfolioChart points={history.length ? history : loadHistory()} />
+
       <div className="flex items-center gap-4 border-b border-line text-[13px]">
         {(["holdings", "activity"] as const).map((option) => (
           <button
@@ -218,6 +232,21 @@ export function WalletPanel() {
           </button>
         ))}
       </div>
+
+      {tab === "holdings" ? (
+        <div className="flex items-center gap-2">
+          <div className="flex flex-1 items-center gap-2 rounded-2xl border border-line bg-white/[0.04] px-3 py-2">
+            <Search size={15} className="text-mute" />
+            <input
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search assets"
+              className="w-full bg-transparent text-[13px] text-paper outline-none placeholder:text-mute"
+            />
+          </div>
+          <span className="rounded-2xl border border-line px-3 py-2 text-[12px] text-paper">P&L %</span>
+        </div>
+      ) : null}
 
       {tab === "activity" ? (
         <section className="rounded-2xl border border-line bg-surface p-6">
@@ -252,7 +281,7 @@ export function WalletPanel() {
         </p>
         {tokens.length ? (
           <ul className="mt-3 grid gap-1.5">
-            {tokens.map((token) => (
+            {shownTokens.map((token) => (
               <li key={token.address} className="flex items-center justify-between text-[13px] text-paper">
                 <span className="flex items-center gap-2">
                   <TokenIcon symbol={token.symbol} address={token.address} size={22} />
