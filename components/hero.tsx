@@ -24,6 +24,8 @@ export function Hero() {
     router.push(value ? "/explore/?q=" + encodeURIComponent(value) : "/explore/");
   }
 
+  const hasQuery = query.trim().length > 0;
+
   return (
     <section className="market-enter relative overflow-hidden border-b border-line">
       <div className="grid-noise absolute inset-0 opacity-25" />
@@ -37,18 +39,29 @@ export function Hero() {
           Discover independent art, collect what moves you, and share your work with the world.
         </p>
 
-        <form onSubmit={search} className="mt-8 flex w-full max-w-[600px] items-center gap-2 rounded-full border border-line bg-surface p-1.5 shadow-[0_18px_60px_rgba(0,0,0,.22)]" role="search">
-          <Search size={17} className="ml-3 shrink-0 text-faint" />
+        <form
+          onSubmit={search}
+          className="glass mt-8 flex w-full max-w-[600px] items-center gap-2 rounded-full p-1.5"
+          role="search"
+        >
+          <Search size={17} className="ml-3 shrink-0 text-mute" />
           <input
+            data-bare
             value={query}
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search art and collections"
             aria-label="Search PLUCO"
-            className="h-11 min-w-0 flex-1 bg-transparent text-left text-[14px] text-paper outline-none placeholder:text-faint"
+            className="h-11 min-w-0 flex-1 bg-transparent text-left text-[14px] text-paper outline-none placeholder:text-mute"
           />
-          <button type="submit" className="btn h-11 shrink-0 px-5">
-            Search <ArrowRight size={14} />
-          </button>
+          {hasQuery ? (
+            <button
+              type="submit"
+              aria-label="Search"
+              className="glass grid h-11 w-11 shrink-0 place-items-center rounded-full text-paper"
+            >
+              <ArrowRight size={17} />
+            </button>
+          ) : null}
         </form>
 
         <div className="mt-5 flex flex-wrap justify-center gap-3">

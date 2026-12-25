@@ -31,6 +31,16 @@ select {
   backdrop-filter: blur(16px) saturate(160%);
 }
 
+/* Inputs that sit inside their own glass pill stay bare. */
+input[data-bare],
+textarea[data-bare] {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
 /* Any panel or row that painted itself with the flat surface colours joins the glass. */
 [class~="bg-surface"],
 [class~="bg-surface-2"] {
