@@ -7,23 +7,23 @@ import { useCatalog } from "@/lib/market/use-catalog";
 import { formatEth } from "@/lib/market/format";
 import { EthIcon } from "@/components/eth-icon";
 
+type Row = { id: string; name: string; image: string; priceEth: number | null; changePct?: number };
+
 export default function AppExplore() {
   const { catalog } = useCatalog();
   const [query, setQuery] = useState("");
 
-  const items = useMemo(() => {
-    const all = (catalog?.items ?? []).filter((item) => item.image);
+  const rows = useMemo<Row[]>(() => {
+    const all = ((catalog?.items ?? []) as unknown as Row[]).filter((item) => item.image);
     const q = query.trim().toLowerCase();
-    if (!q) return all;
-    return all.filter((item) => item.name.toLowerCase().includes(q));
+    return q ? all.filter((item) => item.name.toLowerCase().includes(q)) : all;
   }, [catalog, query]);
 
   return (
     <main>
       <h1 className="text-3xl font-semibold sm:text-4xl">Explore artwork</h1>
-      <p className="mt-3 max-w-[520px] text-sm leading-6 text-body">Artwork currently available to collect.</p>
 
-      <div className="mt-6 flex max-w-[420px] items-center gap-2 rounded-full border border-line px-3 py-2">
+      <div className="mt-5 flex max-w-[420px] items-center gap-2 rounded-full border border-line px-3 py-2">
         <Search size={15} className="text-mute" />
         <input
           data-bare
@@ -35,30 +35,38 @@ export default function AppExplore() {
         />
       </div>
 
-      {items.length ? (
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-          {items.map((item) => (
-            <Link
-              key={item.id}
-              href={"/items/view/?id=" + encodeURIComponent(item.id)}
-              className="glass overflow-hidden rounded-2xl p-2 text-left transition hover:-translate-y-0.5"
-            >
-              <div className="aspect-square overflow-hidden rounded-xl bg-surface-2">
-                {/* eslint-disable-next-line @next/next/no-img-element -- artwork is served from user-selected content gateways */}
-                <img src={item.image!} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
-              </div>
-              <div className="flex items-center justify-between gap-2 px-1 pb-1 pt-2.5">
-                <p className="truncate text-[12.5px] font-medium text-paper">{item.name}</p>
-                {item.priceEth !== null ? (
-                  <span className="flex shrink-0 items-center gap-1 text-[12px] text-body">
-                    <EthIcon size={10} />
-                    {formatEth(item.priceEth)}
+      {rows.length ? (
+        <ol className="mt-5 divide-y divide-line border-y border-line">
+          {rows.map((item, index) => {
+            const up = (item.changePct ?? 0) >= 0;
+            return (
+              <li key={item.id}>
+                <Link
+                  href={"/items/view/?id=" + encodeURIComponent(item.id)}
+                  className="flex items-center gap-3 py-2.5 transition hover:opacity-90"
+                >
+                  <span className="num w-6 shrink-0 text-right text-[12px] text-faint">{index + 1}</span>
+                  <span className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-surface-2">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- artwork is served from user-selected content gateways */}
+                    <img src={item.image} alt={item.name} loading="lazy" decoding="async" className="h-full w-full object-cover" />
                   </span>
-                ) : null}
-              </div>
-            </Link>
-          ))}
-        </div>
+                  <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-paper">{item.name}</span>
+                  {item.changePct !== undefined ? (
+                    <span className="num shrink-0 text-[11.5px] text-mute">
+                      {up ? "\u25b2" : "\u25bc"} {Math.abs(item.changePct).toFixed(1)}%
+                    </span>
+                  ) : null}
+                  {item.priceEth !== null ? (
+                    <span className="num flex w-16 shrink-0 items-center justify-end gap-1 text-[12.5px] text-body">
+                      <EthIcon size={10} />
+                      {formatEth(item.priceEth)}
+                    </span>
+                  ) : null}
+                </Link>
+              </li>
+            );
+          })}
+        </ol>
       ) : (
         <p className="mt-6 text-[13px] text-body">Nothing matches that search right now.</p>
       )}
