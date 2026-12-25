@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * Wallet panel: unlock the wallet stored on this device, see balances, send and swap.
+ * Wallet panel: unlock the wallet stored on this device, see balances, receive, send and swap.
  * Used on /wallet once a wallet exists; tokens are added by contract address.
  */
 
@@ -16,10 +16,7 @@ import {
 import { readEthBalance, readToken, sendEth, sendToken, type TokenBalance } from "@/lib/wallet/assets";
 import { quoteBest, swap, WETH_BASE, type Quote } from "@/lib/wallet/swap";
 import { readEthUsd, tokenUsdValue } from "@/lib/wallet/portfolio";
-
-function usd(value: number): string {
-  return "$" + value.toLocaleString(undefined, { maximumFractionDigits: 2 });
-}
+import { TokenIcon } from "@/components/token-icon";
 
 export function WalletPanel() {
   const [passphrase, setPassphrase] = useState("");
@@ -33,6 +30,8 @@ export function WalletPanel() {
   const [swapTokenOut, setSwapTokenOut] = useState("");
   const [swapAmount, setSwapAmount] = useState("");
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [tab, setTab] = useState<"holdings" | "activity">("holdings");
+  const [copied, setCopied] = useState(false);
   const [status, setStatus] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -176,23 +175,74 @@ export function WalletPanel() {
     );
   }
 
-  const totalUsd = Number(eth) * ethUsd + tokens.reduce((sum, token) => sum + (token.usd ?? 0), 0);
-
   return (
     <div className="grid gap-4">
-      <section className="rounded-2xl border border-line bg-surface p-6">
+      <div className="flex items-center gap-4 border-b border-line text-[13px]">
+        {(["holdings", "activity"] as const).map((option) => (
+          <button
+            key={option}
+            type="button"
+            onClick={() => setTab(option)}
+            className={
+              tab === option
+                ? "-mb-px border-b-2 border-paper pb-2 capitalize text-paper"
+                : "pb-2 capitalize text-mute"
+            }
+          >
+            {option}
+          </button>
+        ))}
+      </div>
+
+      {tab === "activity" ? (
+        <section className="rounded-2xl border border-line bg-surface p-6">
+          <p className="eyebrow">Activity</p>
+          <p className="mt-2 text-[13px] leading-6 text-body">
+            Transactions from this wallet appear here once sent: each one shows the hash so you can open it on the
+            explorer.
+          </p>
+          {status ? <p className="mt-3 break-all font-mono text-[12px] text-paper">{status}</p> : null}
+        </section>
+      ) : (
+        <section className="rounded-2xl border border-line bg-surface p-6">
+          <p className="eyebrow">Receive</p>
+          <p className="mt-2 break-all font-mono text-[13px] text-paper">{address}</p>
+          <button
+            type="button"
+            onClick={() => {
+              navigator.clipboard?.writeText(address).then(() => setCopied(true)).catch(() => setCopied(false));
+            }}
+            className="btn btn-secondary mt-3 text-[12px]"
+          >
+            {copied ? "Copied" : "Copy address"}
+          </button>
+        </section>
+      )}
+
+      <section className={tab === "activity" ? "hidden" : "rounded-2xl border border-line bg-surface p-6"}>
         <p className="eyebrow">Balances</p>
         <p className="mt-2 break-all font-mono text-[13px] text-paper">{address}</p>
-        <p className="num mt-4 text-[26px] font-semibold text-paper">{usd(totalUsd)}</p>
-        <p className="num mt-1 text-[12.5px] text-mute">{eth} ETH · ETH {usd(ethUsd)}</p>
+        <p className="num mt-4 text-[22px] font-semibold text-paper">
+          $
+          {(Number(eth) * ethUsd + tokens.reduce((sum, token) => sum + (token.usd ?? 0), 0)).toLocaleString(undefined, {
+            maximumFractionDigits: 2,
+          })}
+        </p>
+        <p className="num mt-1 flex items-center gap-1.5 text-[12.5px] text-mute">
+          <TokenIcon symbol="ETH" size={16} /> {eth} ETH · ETH $
+          {ethUsd.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+        </p>
         {tokens.length ? (
           <ul className="mt-3 grid gap-1.5">
             {tokens.map((token) => (
               <li key={token.address} className="flex items-center justify-between text-[13px] text-paper">
-                <span>{token.name} <span className="text-mute">({token.symbol})</span></span>
+                <span className="flex items-center gap-2">
+                  <TokenIcon symbol={token.symbol} address={token.address} size={22} />
+                  {token.name} <span className="text-mute">({token.symbol})</span>
+                </span>
                 <span className="num">
                   {token.formatted}
-                  {token.usd === null ? "" : ` · ${usd(token.usd)}`}
+                  {token.usd === null ? "" : ` · $${token.usd.toLocaleString(undefined, { maximumFractionDigits: 2 })}`}
                 </span>
               </li>
             ))}
@@ -209,61 +259,65 @@ export function WalletPanel() {
         </div>
       </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-6">
-        <p className="eyebrow">Send</p>
-        <div className="mt-3 grid max-w-[420px] gap-2">
-          <input
-            value={sendTo}
-            onChange={(event) => setSendTo(event.target.value)}
-            placeholder="Recipient address"
-            className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
-          />
-          <input
-            value={sendAmount}
-            onChange={(event) => setSendAmount(event.target.value)}
-            placeholder="Amount"
-            className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button type="button" onClick={send} disabled={busy} className="btn text-[12px]">Send ETH</button>
-          {tokens.map((token) => (
-            <button key={token.address} type="button" onClick={() => sendTokenBalance(token)} disabled={busy} className="btn btn-secondary text-[12px]">
-              Send {token.symbol}
-            </button>
-          ))}
-        </div>
-      </section>
+      {tab === "holdings" ? (
+        <>
+          <section className="rounded-2xl border border-line bg-surface p-6">
+            <p className="eyebrow">Send</p>
+            <div className="mt-3 grid max-w-[420px] gap-2">
+              <input
+                value={sendTo}
+                onChange={(event) => setSendTo(event.target.value)}
+                placeholder="Recipient address"
+                className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
+              />
+              <input
+                value={sendAmount}
+                onChange={(event) => setSendAmount(event.target.value)}
+                placeholder="Amount"
+                className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={send} disabled={busy} className="btn text-[12px]">Send ETH</button>
+              {tokens.map((token) => (
+                <button key={token.address} type="button" onClick={() => sendTokenBalance(token)} disabled={busy} className="btn btn-secondary text-[12px]">
+                  Send {token.symbol}
+                </button>
+              ))}
+            </div>
+          </section>
 
-      <section className="rounded-2xl border border-line bg-surface p-6">
-        <p className="eyebrow">Swap</p>
-        <p className="mt-1 text-[12.5px] text-body">ETH to any token on Base through Uniswap V3.</p>
-        <div className="mt-3 grid max-w-[420px] gap-2">
-          <input
-            value={swapAmount}
-            onChange={(event) => setSwapAmount(event.target.value)}
-            placeholder="ETH amount"
-            className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
-          />
-          <input
-            value={swapTokenOut}
-            onChange={(event) => setSwapTokenOut(event.target.value)}
-            placeholder="Token to buy (contract address)"
-            className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
-          />
-        </div>
-        <div className="mt-3 flex flex-wrap items-center gap-3">
-          <button type="button" onClick={getQuote} disabled={busy} className="btn btn-secondary text-[12px]">Get quote</button>
-          {quote ? (
-            <span className="num text-[12px] text-body">
-              {formatEther(quote.amountOut)} out at fee {quote.fee / 10000}%
-            </span>
-          ) : null}
-          {quote ? (
-            <button type="button" onClick={doSwap} disabled={busy} className="btn text-[12px]">Swap</button>
-          ) : null}
-        </div>
-      </section>
+          <section className="rounded-2xl border border-line bg-surface p-6">
+            <p className="eyebrow">Swap</p>
+            <p className="mt-1 text-[12.5px] text-body">ETH to any token on Base through Uniswap V3.</p>
+            <div className="mt-3 grid max-w-[420px] gap-2">
+              <input
+                value={swapAmount}
+                onChange={(event) => setSwapAmount(event.target.value)}
+                placeholder="ETH amount"
+                className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
+              />
+              <input
+                value={swapTokenOut}
+                onChange={(event) => setSwapTokenOut(event.target.value)}
+                placeholder="Token to buy (contract address)"
+                className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
+              />
+            </div>
+            <div className="mt-3 flex flex-wrap items-center gap-3">
+              <button type="button" onClick={getQuote} disabled={busy} className="btn btn-secondary text-[12px]">Get quote</button>
+              {quote ? (
+                <span className="num text-[12px] text-body">
+                  {formatEther(quote.amountOut)} out at fee {quote.fee / 10000}%
+                </span>
+              ) : null}
+              {quote ? (
+                <button type="button" onClick={doSwap} disabled={busy} className="btn text-[12px]">Swap</button>
+              ) : null}
+            </div>
+          </section>
+        </>
+      ) : null}
 
       {status ? <p className="text-[12.5px] text-body">{status}</p> : null}
       {error ? <p className="text-[12.5px] text-gold">{error}</p> : null}
