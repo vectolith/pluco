@@ -1,0 +1,7 @@
+:HL["/pluco/_next/static/chunks/2a5qwc_p6vu57.css","style"]
+:HL["/pluco/_next/static/media/inter_latin_wght_normal-s.p.420__ss3dhcn3.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+:HL["/pluco/_next/static/media/space_grotesk_latin_wght_normal-s.p.092gko6h6levo.woff2","font",{"crossOrigin":"","type":"font/woff2"}]
+3:[["children",{"s":"__PAGE__","h":160}]]
+2:[["children",{"s":"explore","h":96,"c":"$Q3"}]]
+1:[["children",{"s":"app","h":96,"c":"$Q2"}]]
+0:{"b":"-BRPRjjwG7ehKpwkhaSIY","t":{"t":{"s":"","h":80,"c":"$Q1"}}}
