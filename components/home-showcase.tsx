@@ -8,7 +8,15 @@ import { cn } from "@/lib/cn";
 import { ItemCard } from "./market/item-card";
 
 /** Home collection of currently indexed marketplace listings. */
-export function HomeShowcase() {
+export function HomeShowcase({
+  eyebrow = "Discover",
+  title = "Find something extraordinary.",
+  body = "Explore artwork currently available to collect.",
+}: {
+  eyebrow?: string;
+  title?: string;
+  body?: string;
+} = {}) {
   const { loading, catalog, error } = useCatalog();
   const [category, setCategory] = useState("All");
   const items = useMemo(() => catalog?.items ?? [], [catalog]);
@@ -30,9 +38,9 @@ export function HomeShowcase() {
   return (
     <section className="wrap py-14 text-center lg:py-16">
       <div className="flex flex-col items-center">
-        <p className="eyebrow">Discover</p>
-        <h2 className="mt-3 text-[26px] leading-[1.1] sm:text-[34px]">Find something extraordinary.</h2>
-        <p className="mt-3 max-w-[480px] text-[13px] leading-6 text-mute">Explore artwork currently available to collect.</p>
+          <p className="eyebrow">{eyebrow}</p>
+          <h2 className="mt-3 text-balance text-[26px] leading-[1.1] sm:text-[34px]">{title}</h2>
+          <p className="mt-3 max-w-[480px] text-[13px] leading-6 text-mute">{body}</p>
         <Link href="/explore" className="mt-4 inline-flex items-center gap-1.5 text-[13px] font-semibold text-paper hover:underline">
           View all items <ArrowRight size={14} />
         </Link>

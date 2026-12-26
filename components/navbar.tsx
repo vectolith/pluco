@@ -7,6 +7,7 @@ import {
   Activity,
   CircleUser,
   Gift,
+  Menu,
   Search,
   Settings,
   Star,
@@ -26,6 +27,13 @@ const primary = [
   ["Activity", "/activity"],
 ];
 
+const siteLinks = [
+  ["For creators", "/creators"],
+  ["About", "/about"],
+  ["Protocol", "/protocol"],
+  ["Docs", "/docs"],
+];
+
 const accountLinks = [
   { label: "Profile", href: "/profile/view", icon: CircleUser },
   { label: "Wallets", href: "/app/wallet", icon: Wallet },
@@ -37,6 +45,7 @@ const accountLinks = [
 
 export function Navbar() {
   const [open, setOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [embedded, setEmbedded] = useState<string | null>(null);
   const { account } = useWallet();
@@ -76,9 +85,18 @@ export function Navbar() {
     };
   }, [open]);
 
-  return (
-    <>
-      <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
+      useEffect(() => {
+        if (!menuOpen) return;
+        function onKeyDown(event: KeyboardEvent) {
+          if (event.key === "Escape") setMenuOpen(false);
+        }
+        document.addEventListener("keydown", onKeyDown);
+        return () => document.removeEventListener("keydown", onKeyDown);
+      }, [menuOpen]);
+
+      return (
+        <>
+          <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-ink/95 backdrop-blur-xl">
         <div className="wrap relative flex h-[58px] items-center justify-between gap-3">
           <div className="flex min-w-0 items-center">
             <Logo small />
@@ -108,12 +126,21 @@ export function Navbar() {
                 className="h-9 w-full rounded-full border border-line pl-9 pr-4 text-[12px] text-paper outline-none placeholder:text-faint"
               />
             </form>
-            <Link
-              href="/app"
-              className="glass focus-ring hidden h-9 items-center rounded-full px-3.5 text-[12px] font-semibold text-paper sm:inline-flex"
-            >
-              Join
-            </Link>
+                <button
+                  type="button"
+                  aria-label={menuOpen ? "Close menu" : "Open menu"}
+                  aria-expanded={menuOpen}
+                  onClick={() => setMenuOpen((value) => !value)}
+                  className="glass focus-ring inline-flex h-9 w-9 items-center justify-center rounded-full text-paper md:hidden"
+                >
+                  {menuOpen ? <X size={16} /> : <Menu size={16} />}
+                </button>
+                <Link
+                  href="/app"
+                  className="glass focus-ring hidden h-9 items-center rounded-full px-3.5 text-[12px] font-semibold text-paper sm:inline-flex"
+                >
+                  Join
+                </Link>
             {address ? (
               <button
                 type="button"
@@ -131,8 +158,43 @@ export function Navbar() {
         </div>
       </header>
 
-      {open && (
-        <div className="fixed inset-0 z-[60]">
+          {menuOpen && (
+            <div className="fixed inset-x-0 top-[58px] z-40 border-b border-line bg-ink/95 px-6 pb-5 pt-2 backdrop-blur-xl md:hidden">
+              <nav className="grid gap-0.5" aria-label="Menu">
+                {primary.map(([label, href]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="focus-ring rounded-xl px-2 py-2.5 text-[15px] font-medium text-paper transition hover:bg-paper/[.05]"
+                  >
+                    {label}
+                  </Link>
+                ))}
+                <div className="my-2 h-px bg-line" />
+                {siteLinks.map(([label, href]) => (
+                  <Link
+                    key={href}
+                    href={href}
+                    onClick={() => setMenuOpen(false)}
+                    className="focus-ring rounded-xl px-2 py-2.5 text-[14px] text-body transition hover:bg-paper/[.05] hover:text-paper"
+                  >
+                    {label}
+                  </Link>
+                ))}
+                <Link
+                  href="/app"
+                  onClick={() => setMenuOpen(false)}
+                  className="btn btn-light mt-3 h-11 text-[13px]"
+                >
+                  Join PLUCO
+                </Link>
+              </nav>
+            </div>
+          )}
+
+          {open && (
+            <div className="fixed inset-0 z-[60]">
           <button
             type="button"
             aria-label="Close account drawer"

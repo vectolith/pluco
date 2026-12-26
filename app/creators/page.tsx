@@ -1,8 +1,19 @@
 import type { Metadata } from "next";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { PageHero } from "@/components/page-hero";
-import { Button } from "@/components/button";
+import {
+  CreatorCta,
+  CreatorFaq,
+  CreatorFeatures,
+  CreatorSteps,
+} from "@/components/creator-pitch";
 
-export const metadata: Metadata = { title: "Creators" };
+export const metadata: Metadata = {
+  title: "Creators",
+  description:
+    "Launch a collection on PLUCO, mint up to 200 pieces on Base and earn royalties on every resale.",
+};
 
 export default function CreatorsPage() {
   return (
@@ -10,30 +21,22 @@ export default function CreatorsPage() {
       <PageHero
         eyebrow="Creators"
         title="A place for work worth discovering."
-        body="Explore collections, find new artists and bring your own artwork to PLUCO. Every collection is presented with its onchain details so collectors can make informed decisions."
+        body="Launch your own collection on Base, mint up to 200 pieces and keep earning a royalty every time your work is resold. No applications, no invites — bring the work and open the door."
       />
-      <section className="wrap pb-24 pt-10">
-        <div className="grid gap-5 border-y border-line py-8 sm:grid-cols-3">
-          <div>
-            <p className="eyebrow">Explore</p>
-            <h2 className="mt-3 text-xl">Find new work.</h2>
-            <p className="mt-2 text-sm leading-6 text-mute">Browse artwork across the marketplace and discover collections worth following.</p>
-            <Button href="/explore" variant="secondary" className="mt-5">Explore artwork</Button>
-          </div>
-          <div>
-            <p className="eyebrow">Collect</p>
-            <h2 className="mt-3 text-xl">Support artists.</h2>
-            <p className="mt-2 text-sm leading-6 text-mute">Collect pieces directly through wallet-based ownership on Base.</p>
-            <Button href="/collections" variant="secondary" className="mt-5">Browse collections</Button>
-          </div>
-          <div>
-            <p className="eyebrow">Create</p>
-            <h2 className="mt-3 text-xl">Publish your work.</h2>
-            <p className="mt-2 text-sm leading-6 text-mute">Upload artwork, create a collection and manage your work from your account.</p>
-            <Button href="/mint" variant="secondary" className="mt-5">Start creating</Button>
-          </div>
+      <section className="border-b border-line">
+        <div className="wrap flex flex-wrap items-center justify-center gap-3 py-6">
+          <Link href="/mint" className="btn btn-light h-11 px-5 text-[13px]">
+            Start a collection <ArrowRight size={14} />
+          </Link>
+          <Link href="/explore" className="btn-secondary h-11 px-5 text-[13px]">
+            See what collectors are buying
+          </Link>
         </div>
       </section>
+      <CreatorSteps showMore={false} />
+      <CreatorFeatures />
+      <CreatorFaq />
+      <CreatorCta />
     </main>
   );
 }

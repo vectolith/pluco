@@ -73,13 +73,13 @@ export function LiveCollections({ limit = 12 }: { limit?: number }) {
   }
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-      {state.rows.map((row) => (
-        <Link
-          key={row.address}
-          href={`/collections/view?address=${row.address}`}
-          className="group focus-ring flex flex-col border border-line bg-surface p-5 transition hover:border-line-strong"
-        >
+        <div className={`grid gap-4 ${state.rows.length === 1 ? "mx-auto max-w-[420px]" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+          {state.rows.map((row) => (
+            <Link
+              key={row.address}
+              href={`/collections/view?address=${row.address}`}
+              className="lift card group focus-ring flex flex-col p-5"
+            >
           <div className="flex items-start justify-between gap-4">
             <div>
               <p className="text-[10px] uppercase tracking-[.22em] text-faint">

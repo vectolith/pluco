@@ -50,20 +50,22 @@ export function ProtocolStats() {
 
   const value = (n: number | null) => (n === null ? "—" : n.toLocaleString());
 
+  const items = [
+    { value: value(collections), label: "Collections registered" },
+    { value: value(listings), label: "Listings created" },
+    { value: "2.5%", label: "Marketplace fee on a sale, capped at 5%" },
+  ];
+
   return (
-    <div className="grid gap-4 sm:grid-cols-3">
-      <div className="rounded-none border border-line bg-surface p-6">
-        <p className="text-3xl font-semibold">{value(collections)}</p>
-        <p className="mt-2 text-xs uppercase tracking-[.2em] text-mute">Collections registered</p>
-      </div>
-      <div className="rounded-none border border-line bg-surface p-6">
-        <p className="text-3xl font-semibold">{value(listings)}</p>
-        <p className="mt-2 text-xs uppercase tracking-[.2em] text-mute">Listings created</p>
-      </div>
-      <div className="rounded-none border border-line bg-surface p-6">
-        <p className="text-3xl font-semibold">2.5%</p>
-        <p className="mt-2 text-xs uppercase tracking-[.2em] text-mute">Protocol fee, capped at 5%</p>
-      </div>
+    <div className="grid gap-3 sm:grid-cols-3">
+      {items.map((item) => (
+        <div key={item.label} className="lift card px-6 py-6 text-left sm:text-center">
+          <p className="num text-[34px] font-semibold leading-none tracking-[-0.04em] sm:text-[40px]">
+            {item.value}
+          </p>
+          <p className="mt-3 text-[11px] uppercase leading-5 tracking-[.18em] text-mute">{item.label}</p>
+        </div>
+      ))}
     </div>
   );
 }

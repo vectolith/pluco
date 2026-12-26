@@ -7,6 +7,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { MotionProvider } from "@/components/motion-provider";
 import { WalletProvider } from "@/components/wallet-provider";
 import { AccountGate } from "@/components/account-gate";
+import { asset } from "@/lib/asset";
 
 const body = localFont({
   src: "../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2",
@@ -37,7 +38,7 @@ export const metadata: Metadata = {
     url: "/",
     images: [
       {
-        url: "/og/pluco.png",
+            url: asset("/og/pluco.png"),
         width: 1200,
         height: 630,
         alt: "PLUCO — discover and collect art on Base",
@@ -49,18 +50,18 @@ export const metadata: Metadata = {
     title: "PLUCO | Mint, buy and sell art on Base",
     description:
       "Discover digital art, explore collections, and collect or sell artwork on Base.",
-    images: ["/og/pluco.png"],
+        images: [asset("/og/pluco.png")],
   },
   alternates: { canonical: "/" },
-  icons: {
-    icon: [
-      { url: "/brand/pluco-badge.png", type: "image/png" },
-      { url: "/brand/pluco-tile-dark.png", type: "image/png", media: "(prefers-color-scheme: dark)" },
-      { url: "/brand/pluco-tile-light.png", type: "image/png", media: "(prefers-color-scheme: light)" },
-    ],
-    apple: [{ url: "/brand/pluco-badge.png", type: "image/png" }],
-  },
-  manifest: "/manifest.webmanifest",
+      icons: {
+        icon: [
+          { url: asset("/brand/pluco-badge.png"), type: "image/png" },
+          { url: asset("/brand/pluco-tile-dark.png"), type: "image/png", media: "(prefers-color-scheme: dark)" },
+          { url: asset("/brand/pluco-tile-light.png"), type: "image/png", media: "(prefers-color-scheme: light)" },
+        ],
+        apple: [{ url: asset("/brand/pluco-badge.png"), type: "image/png" }],
+      },
+      manifest: asset("/manifest.webmanifest"),
 };
 
 export const viewport: Viewport = {

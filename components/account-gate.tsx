@@ -1,19 +1,48 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import type { Session } from "@supabase/supabase-js";
-import { Lock, Loader2 } from "lucide-react";
+import { ArrowLeft, Loader2 } from "lucide-react";
 import { Logo } from "./logo";
 import { supabaseBrowser } from "@/lib/supabase";
 
 type Mode = "signin" | "signup";
 
 /**
- * Account gate: PLUCO is only usable with an account. Visitors who are not signed
- * in see a simple email + password screen instead of the application. Sessions
- * are handled by Supabase Auth.
+ * Pages anyone can read without an account: the pitch, the creator page and the
+ * public information pages. Everything else (the marketplace, minting, the
+ * studio, wallets, profiles) requires an account.
+ */
+const PUBLIC_PATHS = [
+  "/",
+  "/about",
+  "/brand",
+  "/community",
+  "/contact",
+  "/creators",
+  "/docs",
+  "/legal",
+  "/protocol",
+  "/verification",
+];
+
+function isPublicPath(pathname: string | null): boolean {
+  if (!pathname) return false;
+  const path = pathname.replace(/\/+$/, "") || "/";
+  if (PUBLIC_PATHS.includes(path)) return true;
+  return path === "/collections/aeryn";
+}
+
+/**
+ * Account gate: the marketplace is only usable with an account. Signed-out visitors
+ * can still read the landing page and the public pages; anything behind the gate
+ * shows a simple email + password screen. Sessions are handled by Supabase Auth.
  */
 export function AccountGate({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
+  const publicPage = isPublicPath(pathname);
   const [session, setSession] = useState<Session | null>(null);
   const [ready, setReady] = useState(false);
   const [mode, setMode] = useState<Mode>("signin");
@@ -67,12 +96,15 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
   }, []);
 
   if (session) return <>{children}</>;
+  if (publicPage) return <>{children}</>;
 
   if (!ready) {
     return (
-      <div className="grid min-h-screen place-items-center bg-ink text-paper">
-        <p className="eyebrow">Checking account…</p>
-      </div>
+      <main className="grid min-h-screen place-items-center bg-ink px-5 text-paper">
+        <p className="eyebrow flex items-center gap-2">
+          <Loader2 size={13} className="animate-spin" /> Checking account…
+        </p>
+      </main>
     );
   }
 
@@ -108,23 +140,25 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <main className="grid min-h-screen place-items-center bg-ink px-5 py-16 text-paper">
-      <div className="w-full max-w-[420px]">
+    <main className="gate-shell relative grid min-h-screen place-items-center overflow-hidden bg-ink px-5 py-16 text-paper">
+      <div className="gate-glow pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="grid-noise pointer-events-none absolute inset-0 opacity-20" aria-hidden="true" />
+      <div className="relative w-full max-w-[420px]">
         <div className="flex justify-center">
           <Logo />
         </div>
-        <div className="mt-10 border border-line bg-surface p-8 sm:p-10">
-          <p className="eyebrow flex items-center gap-2">
-            <Lock size={12} strokeWidth={1.75} /> Your account
-          </p>
-          <h1 className="mt-4 text-[28px] leading-[1.15]">
+
+        <div className="glass mt-9 rounded-[1.5rem] p-7 sm:p-9">
+          <p className="eyebrow">Your account</p>
+          <h1 className="mt-3 text-[28px] leading-[1.1]">
             {mode === "signin" ? "Sign in to PLUCO." : "Create your account."}
           </h1>
           <p className="mt-3 text-[13px] leading-6 text-mute">
             {mode === "signin"
-              ? "Sign in with your email and password to enter the marketplace."
-              : "Create an account with your email and a password. It takes a second."}
+              ? "Use your email and password to enter the marketplace."
+              : "An email and a password is all it takes. Your device wallet is created right after."}
           </p>
+
           <form onSubmit={submit} className="mt-7 grid gap-3">
             <label className="grid gap-1.5 text-[12px] text-mute">
               Email
@@ -134,7 +168,7 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
                 autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="focus-ring h-12 border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none placeholder:text-faint"
+                className="focus-ring h-12 rounded-xl border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none transition placeholder:text-faint hover:border-paper/40"
                 placeholder="you@example.com"
               />
             </label>
@@ -147,19 +181,20 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
                 autoComplete={mode === "signin" ? "current-password" : "new-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="focus-ring h-12 border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none placeholder:text-faint"
+                className="focus-ring h-12 rounded-xl border border-line-strong bg-transparent px-4 text-[14px] text-paper outline-none transition placeholder:text-faint hover:border-paper/40"
                 placeholder="At least 6 characters"
               />
             </label>
             <button
               type="submit"
               disabled={busy}
-              className="focus-ring mt-2 flex h-12 items-center justify-center gap-2 bg-paper text-[13px] font-medium text-ink transition hover:bg-paper/90 disabled:opacity-60"
+              className="focus-ring mt-2 flex h-12 items-center justify-center gap-2 rounded-full bg-paper text-[13px] font-semibold text-ink transition hover:bg-white active:translate-y-px disabled:opacity-60"
             >
               {busy && <Loader2 size={14} className="animate-spin" />}
               {mode === "signin" ? "Sign in" : "Create account"}
             </button>
           </form>
+
           {message && (
             <p role="status" className="mt-4 text-[12px] leading-6 text-mute">
               {message}
@@ -170,6 +205,7 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
               {error}
             </p>
           )}
+
           <button
             type="button"
             onClick={() => {
@@ -177,12 +213,21 @@ export function AccountGate({ children }: { children: React.ReactNode }) {
               setError(null);
               setMessage(null);
             }}
-            className="focus-ring mt-6 border-t border-line pt-5 text-left text-[12px] leading-6 text-faint underline-offset-4 hover:text-paper hover:underline"
+            className="focus-ring mt-6 w-full border-t border-line pt-5 text-left text-[12px] leading-6 text-faint underline-offset-4 hover:text-paper hover:underline"
           >
             {mode === "signin"
               ? "New to PLUCO? Create an account"
               : "Already have an account? Sign in"}
           </button>
+        </div>
+
+        <div className="mt-6 flex justify-center">
+          <Link
+            href="/"
+            className="focus-ring inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-[12px] text-faint transition hover:text-paper"
+          >
+            <ArrowLeft size={13} /> Back to the site
+          </Link>
         </div>
       </div>
     </main>
