@@ -29,7 +29,7 @@ export const CHAINS: PlucoChain[] = [
     id: 8453,
     name: "Base",
     short: "Base",
-    rpcUrl: process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://mainnet.base.org",
+    rpcUrl: process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://base-rpc.publicnode.com",
     explorer: "https://basescan.org",
     nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 },
     contracts: {

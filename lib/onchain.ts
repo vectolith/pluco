@@ -11,8 +11,9 @@
 
 import { Contract, JsonRpcProvider, formatEther } from "ethers";
 import { BASE_MAINNET, loadChainConfig } from "./chain-config";
+import { BASE_RPC_URL } from "./rpc";
 
-export const BASE_RPC = process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://mainnet.base.org";
+export const BASE_RPC = BASE_RPC_URL;
 
 const REGISTRY_ABI = [
   "function page(uint256 offset, uint256 limit) view returns ((address collection, address artist, string name, string category, string metadataURI, uint64 registeredAt, bool active)[])",

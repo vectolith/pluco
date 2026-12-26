@@ -8,9 +8,10 @@
  * counts, sale history, listing timestamps) stays null and renders as a dash.
  */
 
-import { ChainCollection, readAllRegistry, readListings } from "@/lib/onchain";
+import { Contract } from "ethers";
+import { ChainCollection, getProvider, readAllRegistry, readCollection, readListings } from "@/lib/onchain";
 import { withRarity } from "./rarity";
-import { resolveUri, safeImageUri } from "./uri";
+import { isResolvableIpfs, resolveUri, safeImageUri } from "./uri";
 import { ActivityEvent, CollectionSummary, MarketItem, Offer, Trait } from "./types";
 
 type TokenMetadata = { name: string | null; image: string | null; traits: Trait[] };
@@ -19,6 +20,7 @@ async function readMetadata(uri: string): Promise<TokenMetadata> {
   const empty: TokenMetadata = { name: null, image: null, traits: [] };
   const url = resolveUri(uri);
   if (!url) return empty;
+  if (uri.trim().startsWith("ipfs://") && !isResolvableIpfs(uri)) return empty;
 
   try {
     if (url.startsWith("data:application/json;base64,")) {
@@ -175,13 +177,55 @@ export async function loadCatalog(limit = 220): Promise<Catalog> {
     );
   }
 
-  return {
-    items: chainItems,
-    collections: chainCollections,
-    activity: [],
-    offers: [],
-    chainItems: chainItems.length,
-    chainCollections: chainCollections.length,
-    error: registryResult.error ?? listingsResult.error,
-  };
-}
+    return {
+        items: chainItems,
+        collections: chainCollections,
+        activity: [],
+        offers: [],
+        chainItems: chainItems.length,
+        chainCollections: chainCollections.length,
+        error: registryResult.error ?? listingsResult.error,
+      };
+    }
+
+    const ITEM_TOKEN_ABI = [
+      "function ownerOf(uint256 tokenId) view returns (address)",
+      "function tokenURI(uint256 tokenId) view returns (string)",
+    ];
+
+    /** Read one token straight from Base, so owned and unlisted tokens have a detail page too. */
+    export async function loadItemById(id: string): Promise<MarketItem | null> {
+      const match = /^(0x[a-fA-F0-9]{40}):(\d+)$/.exec(id.trim());
+      if (!match) return null;
+      const collectionKey = match[1].toLowerCase();
+      const tokenId = Number(match[2]);
+      if (!Number.isSafeInteger(tokenId)) return null;
+      try {
+        const token = new Contract(collectionKey, ITEM_TOKEN_ABI, getProvider());
+        const owner = await token.ownerOf(tokenId);
+        if (!owner) return null;
+        const uri = String(await token.tokenURI(tokenId));
+        const meta = uri ? await readMetadata(uri) : { name: null, image: null, traits: [] };
+        const registered = (await readCollection(collectionKey)).data;
+        const baseName = registered?.name || collectionKey.slice(0, 10) + "…";
+        return {
+          id: collectionKey + ":" + tokenId,
+          collectionKey,
+          collectionName: baseName,
+          category: (registered?.category || "Uncategorized").split(" · ")[0],
+          tokenId,
+          name: meta.name ?? baseName + " #" + tokenId,
+          image: meta.image,
+          priceEth: null,
+          priceWei: null,
+          listingId: null,
+          listingMarketplace: null,
+          seller: null,
+          traits: meta.traits,
+          rarityRank: null,
+          source: "chain",
+        };
+      } catch {
+        return null;
+      }
+    }

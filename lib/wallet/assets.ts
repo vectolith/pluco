@@ -7,7 +7,7 @@
 
 import { Contract, JsonRpcProvider, formatUnits, parseUnits, type HDNodeWallet } from "ethers";
 
-const RPC_URL = process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://mainnet.base.org";
+const RPC_URL = process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://base-rpc.publicnode.com";
 
 const ERC20_ABI = [
   "function name() view returns (string)",

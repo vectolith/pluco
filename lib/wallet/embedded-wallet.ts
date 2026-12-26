@@ -96,9 +96,21 @@ export async function decryptWallet(stored: StoredWallet, passphrase: string): P
   return new TextDecoder().decode(plain);
 }
 
+/** Tell the rest of the app the device wallet changed (created, restored, removed). */
+function announceChange(): void {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new Event("pluco-wallet-changed"));
+}
+
 /** Save the encrypted wallet on this device. */
 export function saveWallet(stored: StoredWallet): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(stored));
+  try {
+    window.localStorage.removeItem("pluco.embedded.detached");
+  } catch {
+    // Detached flag is optional.
+  }
+  announceChange();
 }
 
 export function loadWallet(): StoredWallet | null {
@@ -117,6 +129,12 @@ export function hasWallet(): boolean {
 
 export function forgetWallet(): void {
   localStorage.removeItem(STORAGE_KEY);
+  try {
+    window.localStorage.removeItem("pluco.embedded.detached");
+  } catch {
+    // Detached flag is optional.
+  }
+  announceChange();
 }
 
 /** The decrypted wallet, for signing once the user has unlocked it. */

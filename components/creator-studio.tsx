@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BrowserProvider, Contract, formatEther, JsonRpcProvider } from "ethers";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
+import { BASE_RPC_URL } from "@/lib/rpc";
 import { shortAddress } from "@/lib/onchain";
 
 type StudioCollection = {
@@ -55,7 +56,7 @@ export function CreatorStudio() {
       if (config.chainId !== BASE_MAINNET || !config.registry || !config.marketplace) {
         throw new Error("PLUCO's Base registry or marketplace is not configured.");
       }
-      const read = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET, { staticNetwork: true });
+      const read = new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET, { staticNetwork: true });
       const registry = new Contract(config.registry, REGISTRY_READ, read);
       const addresses = await registry.collectionsByArtist(account) as string[];
       const rows = await Promise.all(addresses.map(async (address) => {

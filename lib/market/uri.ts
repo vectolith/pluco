@@ -1,6 +1,19 @@
 /** On-chain URI handling for token metadata and artwork. No dependencies. */
 
-export const IPFS_GATEWAY = "https://ipfs.io/ipfs/";
+export const IPFS_GATEWAY = "https://gateway.lighthouse.storage/ipfs/";
+
+/** Gateways tried in order when a CID cannot be read from the first one. */
+export const IPFS_GATEWAYS = [IPFS_GATEWAY, "https://4everland.io/ipfs/", "https://ipfs.filebase.io/ipfs/"];
+
+/**
+ * True when an ipfs:// URI carries an actual CID path (Qm… or bafy…).
+ * Placeholder paths such as ipfs://pluco/originals.json are not content-addressed
+ * and no gateway can serve them, so callers skip the request instead of failing.
+ */
+export function isResolvableIpfs(uri: string): boolean {
+  const path = uri.trim().replace(/^ipfs:\/\/(ipfs\/)?/, "");
+  return /^(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,})(\/|$)/.test(path);
+}
 
 /** Rewrite ipfs:// URIs to the public gateway; everything else is returned as-is. */
 function normalizeUri(uri: string): string {

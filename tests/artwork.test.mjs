@@ -76,8 +76,8 @@ test("public token metadata requires a name and a publicly retrievable image URL
 
 test("public token URI validation supports HTTPS and IPFS gateway resolution", () => {
   assert.equal(resolvePublicTokenUrl("https://storage.example/piece.json"), "https://storage.example/piece.json");
-  assert.equal(resolvePublicTokenUrl("ipfs://bafybeigdyrzt/piece.json"), "https://ipfs.io/ipfs/bafybeigdyrzt/piece.json");
-  assert.equal(resolvePublicTokenUrl("ipfs://ipfs/bafybeigdyrzt/piece.json"), "https://ipfs.io/ipfs/bafybeigdyrzt/piece.json");
+  assert.equal(resolvePublicTokenUrl("ipfs://bafybeigdyrzt/piece.json"), "https://gateway.lighthouse.storage/ipfs/bafybeigdyrzt/piece.json");
+  assert.equal(resolvePublicTokenUrl("ipfs://ipfs/bafybeigdyrzt/piece.json"), "https://gateway.lighthouse.storage/ipfs/bafybeigdyrzt/piece.json");
   assert.throws(() => resolvePublicTokenUrl("http://storage.example/piece.json"), /publicly accessible HTTPS/);
   assert.throws(() => resolvePublicTokenUrl("https://localhost/piece.json"), /publicly accessible HTTPS/);
 });

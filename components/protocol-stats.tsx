@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { BASE_RPC_URL } from "@/lib/rpc";
 
 const REGISTRY = process.env.NEXT_PUBLIC_VECTOLITH_REGISTRY || "";
 const MARKETPLACE = process.env.NEXT_PUBLIC_VECTOLITH_MARKETPLACE || "";
 const CHAIN_ID = 8453; // Base mainnet only
-const RPC = "https://mainnet.base.org";
+const RPC = BASE_RPC_URL;
 
 const COLLECTION_COUNT = "0xd57f966b";
 const LISTING_COUNT = "0xa9b07c26";

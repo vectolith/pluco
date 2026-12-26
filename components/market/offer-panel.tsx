@@ -5,6 +5,7 @@ import { BrowserProvider, Contract, JsonRpcProvider, formatEther, parseEther } f
 import { Loader2 } from "lucide-react";
 import { useWallet } from "@/components/wallet-provider";
 import { BASE_MAINNET, loadChainConfig } from "@/lib/chain-config";
+import { BASE_RPC_URL } from "@/lib/rpc";
 
 const ABI = [
   "function getOfferCount(address collection,uint256 tokenId) view returns(uint256)",
@@ -45,11 +46,11 @@ export function OfferPanel({ collection, tokenId }: { collection: string; tokenI
   const refresh = useCallback(async () => {
     const config = await loadChainConfig();
     setEnabled(config.marketplaceOffersEnabled === true);
-    const read = new Contract(config.marketplace, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET));
+    const read = new Contract(config.marketplace, ABI, new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET));
     const creditAddresses = [...new Set([config.marketplace, config.legacyMarketplace].filter(Boolean))] as string[];
     const balances = await Promise.all(creditAddresses.map(async (address) => ({
       address,
-      balance: account ? BigInt(await new Contract(address, ABI, new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET)).credits(account)) : 0n,
+      balance: account ? BigInt(await new Contract(address, ABI, new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET)).credits(account)) : 0n,
       legacy: Boolean(config.legacyMarketplace && address.toLowerCase() === config.legacyMarketplace.toLowerCase()),
     })));
     setCreditBalances(balances);

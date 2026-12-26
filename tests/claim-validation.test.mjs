@@ -19,8 +19,8 @@ const VALID = {
 
 test("evidence URIs resolve to a fetchable URL only for allowed schemes", () => {
   assert.equal(resolveEvidenceUri("https://example.org/a.json"), "https://example.org/a.json");
-  assert.equal(resolveEvidenceUri("ipfs://QmHash/claim.json"), "https://ipfs.io/ipfs/QmHash/claim.json");
-  assert.equal(resolveEvidenceUri("ipfs://ipfs/QmHash"), "https://ipfs.io/ipfs/QmHash");
+  assert.equal(resolveEvidenceUri("ipfs://QmHash/claim.json"), "https://gateway.lighthouse.storage/ipfs/QmHash/claim.json");
+  assert.equal(resolveEvidenceUri("ipfs://ipfs/QmHash"), "https://gateway.lighthouse.storage/ipfs/QmHash");
   assert.equal(resolveEvidenceUri("ar://abc123"), "https://arweave.net/abc123");
   assert.equal(resolveEvidenceUri("http://example.org/a.json"), "");
   assert.equal(resolveEvidenceUri("javascript:alert(1)"), "");

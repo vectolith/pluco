@@ -12,12 +12,15 @@ import {
   loadWallet,
   walletFrom,
 } from "@/lib/wallet/embedded-wallet";
+import { unlockEmbedded } from "@/lib/wallet/embedded-provider";
 import { readEthBalance, readToken, sendEth, sendToken, type TokenBalance } from "@/lib/wallet/assets";
 import { quoteBest, swap, WETH_BASE, type Quote } from "@/lib/wallet/swap";
 import { readEthUsd, tokenUsdValue } from "@/lib/wallet/portfolio";
 import { TokenIcon } from "@/components/token-icon";
 import { PortfolioChart } from "@/components/portfolio-chart";
 import { loadHistory, recordValue, type ValuePoint } from "@/lib/wallet/history";
+
+const TRADING_ENABLED = process.env.NEXT_PUBLIC_TRADING_ENABLED === "true";
 
 export function WalletPanel() {
   const [passphrase, setPassphrase] = useState("");
@@ -50,9 +53,10 @@ export function WalletPanel() {
     setBusy(true);
     setError(null);
     try {
-      const wallet = await unlocked();
-      const owner = await wallet.getAddress();
-      setAddress(owner);
+        const wallet = await unlocked();
+        const owner = await wallet.getAddress();
+        await unlockEmbedded(passphrase);
+        setAddress(owner);
       const balance = formatEther(await readEthBalance(owner));
       setEth(balance);
       const rate = await readEthUsd();
@@ -117,6 +121,10 @@ export function WalletPanel() {
   }
 
   async function getQuote() {
+    if (!TRADING_ENABLED) {
+      setError("Token trading is paused until connected-wallet approval, swap and receipt verification is complete.");
+      return;
+    }
     if (!swapTokenOut || !/^0x[a-fA-F0-9]{40}$/.test(swapTokenOut.trim())) {
       setError("Enter the token contract you want to buy.");
       return;
@@ -140,6 +148,10 @@ export function WalletPanel() {
   }
 
   async function doSwap() {
+    if (!TRADING_ENABLED) {
+      setError("Token trading is paused until connected-wallet approval, swap and receipt verification is complete.");
+      return;
+    }
     if (!quote) return;
     setBusy(true);
     setError(null);
@@ -340,11 +352,17 @@ export function WalletPanel() {
 
       {tab === "holdings" && pane === "swap" ? (
         <section className="rounded-2xl border border-line bg-surface p-6">
-          <p className="eyebrow">Swap</p>
-          <p className="mt-1 text-[12.5px] text-body">ETH to any token on Base through Uniswap V3.</p>
-          <div className="mt-3 grid max-w-[420px] gap-2">
-            <input
-              value={swapAmount}
+              <p className="eyebrow">Swap</p>
+              {!TRADING_ENABLED ? (
+                <p className="mt-2 text-[12.5px] leading-6 text-body">
+                  Token trading is paused. Swaps are hidden until connected-wallet approval, swap and receipt verification is complete.
+                </p>
+              ) : (
+              <>
+              <p className="mt-1 text-[12.5px] text-body">ETH to any token on Base through Uniswap V3.</p>
+              <div className="mt-3 grid max-w-[420px] gap-2">
+                <input
+                  value={swapAmount}
               onChange={(event) => setSwapAmount(event.target.value)}
               placeholder="ETH amount"
               className="rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
@@ -363,11 +381,13 @@ export function WalletPanel() {
                 {formatEther(quote.amountOut)} out at fee {quote.fee / 10000}%
               </span>
             ) : null}
-            {quote ? (
-              <button type="button" onClick={doSwap} disabled={busy} className="btn text-[12px]">Swap</button>
-            ) : null}
-          </div>
-        </section>
+                {quote ? (
+                  <button type="button" onClick={doSwap} disabled={busy} className="btn text-[12px]">Swap</button>
+                ) : null}
+              </div>
+              </>
+              )}
+            </section>
       ) : null}
 
       {status ? <p className="text-[12.5px] text-body">{status}</p> : null}

@@ -5,6 +5,7 @@ import { Loader2 } from "lucide-react";
 import { ActivityTable } from "./activity-table";
 import { Segmented } from "./toolbar";
 import { readMarketActivity, MarketActivityPage } from "@/lib/market/activity";
+import { explainRpcError } from "@/lib/rpc";
 import { ActivityEvent } from "@/lib/market/types";
 import { countActivityByKind, filterActivity, mergeActivity, type ActivityKindFilter } from "@/lib/market/activity-utils";
 
@@ -27,7 +28,7 @@ export function ActivityView() {
           setEvents(mergeActivity([], result.events));
       setError("");
     }).catch((cause: unknown) => {
-      if (live) setError(cause instanceof Error ? cause.message : "Could not read marketplace events from Base.");
+        if (live) setError(explainRpcError(cause));
     }).finally(() => {
       if (live) setLoading(false);
     });
@@ -46,7 +47,7 @@ export function ActivityView() {
           setEvents((current) => mergeActivity(current, older.events));
       setPage({ ...older, toBlock: page.toBlock });
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not load older marketplace events.");
+          setError(explainRpcError(cause));
     } finally {
       setOlderLoading(false);
     }

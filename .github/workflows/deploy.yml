@@ -46,6 +46,7 @@ jobs:
         env:
           NEXT_PUBLIC_BASE_PATH: /pluco
           NEXT_PUBLIC_VECTOLITH_CHAIN_ID: "8453"
+          NEXT_PUBLIC_BASE_RPC_URL: ${{ vars.NEXT_PUBLIC_BASE_RPC_URL || 'https://base-rpc.publicnode.com' }}
           NEXT_PUBLIC_TRADING_ENABLED: "false"
           NEXT_PUBLIC_VECTOLITH_ART_CONTRACT: "0x1f49c091da217f73493a5b517f490865dbabe15d"
           NEXT_PUBLIC_VECTOLITH_REGISTRY: "0x9218b355bb2e69a0f53e072c697e74e1ad63f9ff"

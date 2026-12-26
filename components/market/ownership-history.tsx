@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { Contract, getAddress, Interface, JsonRpcProvider, toBeHex, zeroPadValue, ZeroAddress } from "ethers";
 import { ExternalLink, Loader2 } from "lucide-react";
 import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
+import { BASE_RPC_URL } from "@/lib/rpc";
 
 const ABI = [
   "event Transfer(address indexed from,address indexed to,uint256 indexed tokenId)",
@@ -34,7 +35,7 @@ type OwnershipResult = {
 
 async function readOwnership(collection: string, tokenId: string, toBlock?: number): Promise<OwnershipResult> {
   const config = await loadChainConfig();
-  const provider = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
+  const provider = new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET);
   const token = new Contract(collection, ABI, provider);
   let owner: string | null = null;
   try {

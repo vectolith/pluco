@@ -1,4 +1,4 @@
-const IPFS_GATEWAY = "https://ipfs.io/ipfs/";
+const IPFS_GATEWAY = "https://gateway.lighthouse.storage/ipfs/";
 
 export type PublicTokenMetadata = {
   name: string;

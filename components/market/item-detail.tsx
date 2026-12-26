@@ -6,6 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { BrowserProvider, Contract, Interface } from "ethers";
 import { ArrowUpRight, Check, Copy, ExternalLink, Loader2 } from "lucide-react";
 import { useCatalog } from "@/lib/market/use-catalog";
+import { loadItemById } from "@/lib/market/catalog";
 import { ethLabel, formatEth, shortAddress } from "@/lib/market/format";
 import { traitShare } from "@/lib/market/rarity";
 import { ActivityEvent, MarketItem } from "@/lib/market/types";
@@ -53,15 +54,32 @@ export function ItemDetail() {
   const [purchaseComplete, setPurchaseComplete] = useState(false);
   const [copied, setCopied] = useState(false);
 
-  const item = useMemo(() => catalog?.items.find((row) => row.id === id) ?? null, [catalog, id]);
-  const siblings = useMemo(
-    () => (item && catalog ? catalog.items.filter((row) => row.collectionKey === item.collectionKey) : []),
-    [catalog, item]
-  );
-  const collection = useMemo(
-    () => (item && catalog ? catalog.collections.find((row) => row.key === item.collectionKey) ?? null : null),
-    [catalog, item]
-  );
+      const catalogItem = useMemo(() => catalog?.items.find((row) => row.id === id) ?? null, [catalog, id]);
+      const [resolvedItem, setResolvedItem] = useState<{ id: string; item: MarketItem | null } | null>(null);
+      const isTokenId = /^0x[a-fA-F0-9]{40}:\d+$/.test(id);
+
+      // Tokens that are owned but not listed are not in the listing catalog; read them from chain.
+      useEffect(() => {
+        if (loading || catalogItem || !isTokenId) return;
+        let live = true;
+        void loadItemById(id).then((row) => {
+          if (live) setResolvedItem({ id, item: row });
+        }).catch(() => {
+          if (live) setResolvedItem({ id, item: null });
+        });
+        return () => { live = false; };
+      }, [loading, catalogItem, isTokenId, id]);
+
+      const item = catalogItem ?? (resolvedItem && resolvedItem.id === id ? resolvedItem.item : null);
+      const pendingResolve = !loading && !item && isTokenId && !(resolvedItem && resolvedItem.id === id);
+      const siblings = useMemo(
+        () => (item && catalog ? catalog.items.filter((row) => row.collectionKey === item.collectionKey) : []),
+        [catalog, item]
+      );
+      const collection = useMemo(
+        () => (item && catalog ? catalog.collections.find((row) => row.key === item.collectionKey) ?? null : null),
+        [catalog, item]
+      );
   const [events, setEvents] = useState<ActivityEvent[]>([]);
   const [activityError, setActivityError] = useState("");
   const itemId = item?.id;
@@ -132,9 +150,9 @@ export function ItemDetail() {
     }
   }
 
-  if (loading) {
-    return <div className="flex items-center gap-3 text-[13px] text-faint"><Loader2 size={14} className="animate-spin" /> Reading this item…</div>;
-  }
+      if (loading || pendingResolve) {
+        return <div className="flex items-center gap-3 text-[13px] text-faint"><Loader2 size={14} className="animate-spin" /> Reading this item…</div>;
+      }
 
   if (!item) {
     return (

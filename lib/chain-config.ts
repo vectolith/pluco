@@ -31,7 +31,7 @@ export function networkFor(_chainId?: number): Network {
     short: "Base",
     currency: "ETH",
     explorer: "https://basescan.org",
-    rpc: "https://mainnet.base.org",
+        rpc: process.env.NEXT_PUBLIC_BASE_RPC_URL || "https://base-rpc.publicnode.com",
   };
 }
 

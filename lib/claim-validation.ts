@@ -19,8 +19,8 @@ export type ClaimDraft = {
 /** Resolve an evidence URI to a fetchable gateway URL; unsafe schemes return "". */
 export function resolveEvidenceUri(uri: string): string {
   if (!EVIDENCE_URI_PATTERN.test(uri)) return "";
-  if (uri.startsWith("ipfs://ipfs/")) return "https://ipfs.io/ipfs/" + uri.slice(12);
-  if (uri.startsWith("ipfs://")) return "https://ipfs.io/ipfs/" + uri.slice(7);
+  if (uri.startsWith("ipfs://ipfs/")) return "https://gateway.lighthouse.storage/ipfs/" + uri.slice(12);
+  if (uri.startsWith("ipfs://")) return "https://gateway.lighthouse.storage/ipfs/" + uri.slice(7);
   if (uri.startsWith("ar://")) return "https://arweave.net/" + uri.slice(5);
   return uri;
 }

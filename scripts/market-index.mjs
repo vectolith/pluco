@@ -3,7 +3,7 @@
 // Reads PLUCO marketplace events from a Base RPC endpoint and writes
 // listings, sales and minted tokens to Supabase. Run from the repo root:
 //
-//   BASE_RPC_URL=https://mainnet.base.org \
+//   BASE_RPC_URL=https://base-rpc.publicnode.com \
 //   MARKETPLACE=0x0bbdc74bd7144a32f29196753fd7727995df8e3c \
 //   SUPABASE_URL=... SUPABASE_SERVICE_KEY=... \
 //   node scripts/market-index.mjs
@@ -22,7 +22,7 @@ const MARKETPLACE_ABI = [
 
 const TRANSFER_ABI = ["event Transfer(address indexed from, address indexed to, uint256 indexed tokenId)"];
 
-const RPC_URL = process.env.BASE_RPC_URL ?? "https://mainnet.base.org";
+const RPC_URL = process.env.BASE_RPC_URL ?? "https://base-rpc.publicnode.com";
 const MARKETPLACE = getAddress(process.env.MARKETPLACE ?? "0x0bbdc74bd7144a32f29196753fd7727995df8e3c");
 const FROM_BLOCK = Number(process.env.FROM_BLOCK ?? 0);
 const BLOCK_WINDOW = Number(process.env.BLOCK_WINDOW ?? 5000);

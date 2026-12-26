@@ -2,6 +2,7 @@
 
 import { Contract, Interface, JsonRpcProvider, formatEther } from "ethers";
 import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
+import { BASE_RPC_URL } from "@/lib/rpc";
 import { ActivityEvent } from "./types";
 
 const ABI = [
@@ -40,7 +41,7 @@ export async function readMarketActivity(toBlock?: number): Promise<MarketActivi
     throw new Error("Marketplace deployment details are not configured. No activity is inferred from current listings.");
   }
 
-  const provider = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
+  const provider = new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET, { staticNetwork: true });
   const latestBlock = await provider.getBlockNumber();
   const end = Math.min(toBlock ?? latestBlock, latestBlock);
   const blockCache = new Map<number, Promise<number>>();

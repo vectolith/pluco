@@ -13,6 +13,13 @@ import {
   type WalletOption,
 } from "@/lib/injected-wallet";
 import { loadChainConfig } from "@/lib/chain-config";
+import {
+  embeddedAddress,
+  embeddedProvider,
+  isEmbeddedDetached,
+  lockEmbedded,
+  setEmbeddedDetached,
+} from "@/lib/wallet/embedded-provider";
 
 type WalletState = {
   account: string | null;
@@ -30,6 +37,7 @@ type WalletState = {
 };
 
 const WalletContext = createContext<WalletState | null>(null);
+const EMBEDDED_OPTION: WalletOption = { id: "embedded", name: "Device wallet", rdns: "pluco-embedded", provider: embeddedProvider };
 const STORAGE_KEY = "pluco.injected-wallet";
 
 function storedWallet(): string | null {
@@ -63,7 +71,8 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const [selected, setSelected] = useState<WalletOption | null>(null);
   const [account, setAccount] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
-  const [connecting, setConnecting] = useState(false);
+      const [connecting, setConnecting] = useState(false);
+      const [embeddedAvailable, setEmbeddedAvailable] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const generation = useRef(0);
   const restoreAttempts = useRef(new Set<InjectedProvider>());
@@ -103,9 +112,30 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    const activeGeneration = generation;
-    function announce(event: Event) {
+      // The device wallet (created in /wallet) connects like any other wallet.
+      useEffect(() => {
+        function syncEmbedded() {
+          const address = embeddedAddress();
+          setEmbeddedAvailable(Boolean(address));
+          if (!address) return;
+          if (storedWallet()) return;
+          if (isEmbeddedDetached()) return;
+          setSelected((current) => current ?? EMBEDDED_OPTION);
+          setAccount((current) => current ?? address);
+          setChainId((current) => current ?? BASE_CHAIN_ID);
+        }
+        syncEmbedded();
+        window.addEventListener("pluco-wallet-changed", syncEmbedded);
+        window.addEventListener("storage", syncEmbedded);
+        return () => {
+          window.removeEventListener("pluco-wallet-changed", syncEmbedded);
+          window.removeEventListener("storage", syncEmbedded);
+        };
+      }, []);
+
+      useEffect(() => {
+        const activeGeneration = generation;
+        function announce(event: Event) {
       const wallet = announcedWallet((event as CustomEvent<unknown>).detail);
       if (!wallet) return;
       setOptions((current) => {
@@ -158,9 +188,13 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     })();
   }, [options, selected]);
 
-  const disconnect = useCallback(() => {
-    generation.current++;
-    storeWallet(null);
+      const disconnect = useCallback(() => {
+        generation.current++;
+        storeWallet(null);
+        if (selected?.rdns === "pluco-embedded") {
+          setEmbeddedDetached(true);
+          lockEmbedded();
+        }
     clearLegacySession();
     if (selected?.rdns === "hosted") {
       void loadChainConfig().then(async ({ reownProjectId }) => {
@@ -203,8 +237,22 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
     return subscribeInjected(wallet, { accounts: accountsChanged, chain: chainChanged, disconnect: providerDisconnected });
   }, [selected, disconnect]);
 
-  const connect = useCallback(async (id?: string) => {
-    if (id === "hosted" || (!id && options.length === 0)) {
+      const connect = useCallback(async (id?: string) => {
+        if (id === "embedded") {
+          setEmbeddedDetached(false);
+          const address = embeddedAddress();
+          if (!address) {
+            setError("No wallet on this device yet. Create one in Wallets first.");
+            return;
+          }
+          generation.current++;
+          setError(null);
+          setSelected(EMBEDDED_OPTION);
+          setAccount(address);
+          setChainId(BASE_CHAIN_ID);
+          return;
+        }
+        if (id === "hosted" || (!id && options.length === 0)) {
       const currentGeneration = ++generation.current;
       setConnecting(true);
       setError(null);
@@ -276,9 +324,11 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   const switchToBase = useCallback(() => switchChain(BASE_CHAIN_ID), [switchChain]);
   const value = useMemo<WalletState>(() => ({
     account, provider: selected?.provider ?? null, chainId, connecting, error,
-    onBase: chainId === BASE_CHAIN_ID, options, activeName: selected?.name ?? null,
-    connect, disconnect, switchToBase, switchChain,
-  }), [account, selected, chainId, connecting, error, options, connect, disconnect, switchToBase, switchChain]);
+        onBase: chainId === BASE_CHAIN_ID,
+        options: embeddedAvailable ? [EMBEDDED_OPTION, ...options] : options,
+        activeName: selected?.name ?? null,
+        connect, disconnect, switchToBase, switchChain,
+      }), [account, selected, chainId, connecting, error, options, embeddedAvailable, connect, disconnect, switchToBase, switchChain]);
 
   return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

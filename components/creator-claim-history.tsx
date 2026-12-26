@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { BrowserProvider, Contract, Interface, JsonRpcProvider, keccak256, toUtf8Bytes } from "ethers";
 import { useWallet } from "@/components/wallet-provider";
 import { loadChainConfig, BASE_MAINNET } from "@/lib/chain-config";
+import { BASE_RPC_URL } from "@/lib/rpc";
 
 const ABI = [
   "event CreatorClaimed(bytes32 indexed claimId,address indexed collection,uint256 indexed tokenId,address creator,bytes32 statementHash,bytes32 contentHash,uint64 validUntil,uint256 nonce,string evidenceURI)",
@@ -79,8 +80,8 @@ async function verifyReportEvidence(uri: string, reason: string): Promise<void> 
 }
 
 async function readWindow(address: string, fromBlock: number, toBlock: number): Promise<WindowResult> {
-  const provider = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
-  const contract = new Contract(address, ABI, provider);
+    const provider = new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET);
+    const contract = new Contract(address, ABI, provider);
   const logs = await provider.getLogs({
     address,
     fromBlock,
@@ -264,8 +265,8 @@ export function CreatorClaimHistory() {
     let live = true;
     void (async () => {
       try {
-        const provider = new JsonRpcProvider("https://mainnet.base.org", BASE_MAINNET);
-        const latest = await provider.getBlockNumber();
+            const provider = new JsonRpcProvider(BASE_RPC_URL, BASE_MAINNET);
+            const latest = await provider.getBlockNumber();
         const to = latest;
         const from = Math.max(configuration.startBlock!, latest - WINDOW + 1);
         setLoading(true);
