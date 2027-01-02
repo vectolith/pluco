@@ -128,3 +128,14 @@ test("account chip shows preferred name + wallets count, avatar never letters", 
   assert.match(avatar, /mosaicCells\(seed\)/);
   assert.doesNotMatch(avatar, /slice\(0, 2\)|initials/);
 });
+
+test("collection category is platform dropdown only, never free text", () => {
+  const launch = readFileSync(new URL("../app/launch/page.tsx", import.meta.url), "utf8");
+  const studio = readFileSync(new URL("../components/creator/creator-studio.tsx", import.meta.url), "utf8");
+  const cats = readFileSync(new URL("../lib/collection-categories.ts", import.meta.url), "utf8");
+  assert.match(cats, /COLLECTION_CATEGORIES/);
+  assert.match(launch, /COLLECTION_CATEGORIES/);
+  assert.match(studio, /<select value=\{importCategory\}/);
+  assert.match(studio, /allowedCollectionCategory\(importCategory\)/);
+  assert.doesNotMatch(studio, /<input value=\{importCategory\}/);
+});

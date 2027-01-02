@@ -11,6 +11,7 @@ import Link from "next/link";
 import { ArrowRight, Compass, Flame, Inbox, LayoutGrid, Loader2, Plus, RefreshCw, Sparkles, Store, TriangleAlert, Trophy, TrendingUp } from "lucide-react";
 import { categoryIcon, EmptyState, STAT_ICONS } from "@/components/ui/market-icons";
 import { useCatalog } from "@/lib/market/use-catalog";
+import { COLLECTION_CATEGORIES } from "@/lib/collection-categories";
 import { compact, formatEth, listedPercentLabel } from "@/lib/market/format";
 import { CollectionSummary, CollectionSummaryWithCover, MarketItem } from "@/lib/market/types";
 import { GatewayImg } from "@/components/ui/gateway-img";
@@ -267,7 +268,7 @@ export function TrendingTable() {
 // Category strings exactly as stored at launch (app/launch) and therefore
 // as they appear on catalog items; the strip only shows categories with
 // active listings, never zero-listing placeholders.
-const CATEGORIES = ["Digital Art", "Photography", "Music", "Gaming", "PFPs", "Generative", "3D", "Animation", "Collectibles"];
+const CATEGORIES: readonly string[] = COLLECTION_CATEGORIES;
 
 export function CategoryStrip() {
   const { catalog, loading } = useCatalog();

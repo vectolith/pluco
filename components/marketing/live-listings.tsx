@@ -2,6 +2,7 @@
 
 /** On-chain listing explorer with purchase and seller management controls. */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { COLLECTION_CATEGORIES } from "@/lib/collection-categories";
 import Link from "next/link";
 import { Ban, ExternalLink, LayoutGrid, Loader2, Pencil, ScrollText, SearchX, ShoppingBag, Sparkles, Store, Tag, TriangleAlert } from "lucide-react";
 import { categoryIcon, EmptyState } from "@/components/ui/market-icons";
@@ -31,7 +32,7 @@ const MARKET_INTERFACE_ABI = [
   "function updatePrice(uint256 listingId,uint256 price)",
 ];
 
-const filters = ["All", "Digital Art", "Photography", "Music", "Gaming", "PFPs", "Generative", "3D", "Animation", "Collectibles"];
+const filters = ["All", ...COLLECTION_CATEGORIES];
 const NFT_PREFLIGHT_ABI = [
   "function ownerOf(uint256 tokenId) view returns (address)",
   "function getApproved(uint256 tokenId) view returns (address)",

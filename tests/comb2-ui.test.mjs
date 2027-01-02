@@ -60,10 +60,8 @@ test("collections visibleCount resets on search, sort and category change", () =
 
 test("live-listings category filters cover every launch category", () => {
   const live = read("components/marketing/live-listings.tsx");
-  const launch = read("app/launch/page.tsx");
-  const launchCats = launch.match(/const CATEGORIES = \[([^\]]+)\]/)[1];
-  assert.ok(live.includes(`const filters = ["All", ${launchCats}];`),
-    "filters = All + launch categories in stored spelling");
+  assert.ok(live.includes('const filters = ["All", ...COLLECTION_CATEGORIES];'),
+    "filters = All + platform-allowed categories");
 });
 
 test("creator-pitch carries no dead animationDelay style", () => {

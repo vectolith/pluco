@@ -43,6 +43,7 @@ import {
 import { cn } from "@/lib/cn";
 import { collectionPageUrl } from "@/lib/artwork";
 import { checklistSummary, type ChecklistStep } from "@/lib/market/structure-core";
+import { COLLECTION_CATEGORIES, allowedCollectionCategory } from "@/lib/collection-categories";
 
 type StudioCollection = {
   address: string;
@@ -759,8 +760,8 @@ export function CreatorStudio() {
         metadataURI = await publishCollectionProfile(name, importProfile, collectionPageUrl(target));
       }
       const registry = await signerContract(config.registry, REGISTRY_ABI);
-      await registry.register.staticCall(target, name, importCategory.trim() || "Digital Art", metadataURI);
-      const tx = await registry.register(target, name, importCategory.trim() || "Digital Art", metadataURI);
+      await registry.register.staticCall(target, name, allowedCollectionCategory(importCategory), metadataURI);
+      const tx = await registry.register(target, name, allowedCollectionCategory(importCategory), metadataURI);
       submittedHash = tx.hash;
       setTxHash(tx.hash);
       trackWalletActivity(account, "launch", "Register collection on Base", tx.hash);
@@ -1126,8 +1127,10 @@ export function CreatorStudio() {
           </label>
           <label className="block">
             <span className="text-xs text-body">Category</span>
-            <input value={importCategory} disabled={busy !== ""} onChange={(event) => setImportCategory(event.target.value)}
-              className="focus-ring mt-2 h-11 w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-paper disabled:opacity-50" />
+            <select value={importCategory} disabled={busy !== ""} onChange={(event) => setImportCategory(event.target.value)}
+              className="focus-ring mt-2 h-11 w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-paper disabled:opacity-50">
+              {COLLECTION_CATEGORIES.map((row) => <option key={row} value={row}>{row}</option>)}
+            </select>
           </label>
           <div className="flex items-end">
             <button type="button" disabled={busy !== "" || !importAddress.trim()} onClick={() => void importCollection()} className="btn disabled:opacity-40">

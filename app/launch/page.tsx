@@ -23,7 +23,8 @@ import {
   type CollectionProfileForm,
 } from "@/components/creator/collection-profile-fields";
 
-const CATEGORIES = ["Digital Art", "Photography", "Music", "Gaming", "PFPs", "Generative", "3D", "Animation", "Collectibles"];
+import { COLLECTION_CATEGORIES, isCollectionCategory, type CollectionCategory } from "@/lib/collection-categories";
+const CATEGORIES = COLLECTION_CATEGORIES;
 
 type Artifact = { abi: InterfaceAbi; bytecode: string };
 
@@ -184,7 +185,7 @@ export default function LaunchPage() {
   const [registryAddress, setRegistryAddress] = useState("");
   const [registrationHash, setRegistrationHash] = useState("");
   const [registrationComplete, setRegistrationComplete] = useState(false);
-  const [category, setCategory] = useState(CATEGORIES[0]);
+  const [category, setCategory] = useState<CollectionCategory>(CATEGORIES[0]);
   const [profile, setProfile] = useState<CollectionProfileForm>(EMPTY_PROFILE_FORM);
   const [metadataUri, setMetadataUri] = useState("");
   const [pendingList, setPendingList] = useState<PendingRegistration[]>([]);
@@ -249,7 +250,7 @@ export default function LaunchPage() {
           // one treasury in the (read-only) field, block deploy with
           // another in state, and warn about a change nobody made.
           setTreasury(TREASURY_DEFAULT); setFeeBps("250");
-          const cat = text("category", 40); if (cat && CATEGORIES.includes(cat)) setCategory(cat);
+          const cat = text("category", 40); if (cat && isCollectionCategory(cat)) setCategory(cat);
           setProfile((cur) => ({ ...cur,
             description: text("description", 2000) ?? cur.description,
             website: text("website", 300) ?? cur.website,
@@ -954,7 +955,7 @@ export default function LaunchPage() {
                 <span className="text-xs text-body">Category</span>
                 <select
                   value={category}
-                  onChange={(e) => { setCategory(e.target.value); setMetadataUri(""); }}
+                  onChange={(e) => { if (isCollectionCategory(e.target.value)) setCategory(e.target.value); setMetadataUri(""); }}
                   className="focus-ring mt-2 w-full rounded-lg border border-line bg-ink px-3 py-2 text-sm text-paper min-h-11"
                 >
                   {CATEGORIES.map((row) => <option key={row} value={row}>{row}</option>)}
