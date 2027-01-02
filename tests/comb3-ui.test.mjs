@@ -90,9 +90,10 @@ test("8 marquee scrolls under reduced motion and keys survive duplicates", () =>
   assert.match(marquee, /key=\{item \+ "-" \+ index\}/);
 });
 
-test("9 navbar alerts slot is always a reserved 44px", () => {
+test("9 navbar alerts slot is always reserved (40px mobile, 44px sm+)", () => {
   const nav = read("components/layout/navbar.tsx");
-  assert.match(nav, /<span className="inline-flex h-11 w-11 shrink-0 items-center justify-center">\n              \{alertsWanted \? <AlertsButton account=\{address\} \/> : <span aria-hidden="true" className="h-11 w-11" \/>\}/);
+  assert.match(nav, /inline-flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11/);
+  assert.match(nav, /alertsWanted \? <AlertsButton account=\{address\} \/> : <span aria-hidden="true" className="h-10 w-10 sm:h-11 sm:w-11" \/>/);
 });
 
 test("10 explore search input is full-height; bottom-nav search is a real 44px", () => {

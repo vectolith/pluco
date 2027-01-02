@@ -27,7 +27,7 @@ test("alerts chunk mounts only with an account or watchlist", () => {
   assert.match(navbar, /alertsWanted = Boolean\(address\) \|\| hasWatchlist/);
   assert.match(navbar, /watchlistHasItems\(\)/);
   // Same-size placeholder keeps the compact navbar slot.
-  assert.match(navbar, /inline-flex h-11 w-11/);
+  assert.match(navbar, /inline-flex h-10 w-10 sm:h-11 sm:w-11/);
 });
 
 test("catalog/ethers load dynamically, revalidation idles behind SWR paint", () => {

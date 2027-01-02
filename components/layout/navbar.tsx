@@ -33,7 +33,7 @@ import { WalletButton } from "../account/wallet-button";
 // so browse-only visitors never download its chunk.
 const AlertsButton = dynamic(() => import("./alerts-button").then((m) => m.AlertsButton), {
   ssr: false,
-  loading: () => <span aria-hidden="true" className="inline-flex h-11 w-11" />,
+  loading: () => <span aria-hidden="true" className="inline-flex h-10 w-10 sm:h-11 sm:w-11" />,
 });
 const SearchResults = dynamic(() => import("./search-results").then((m) => m.SearchResults), { ssr: false });
 import { AccountChip, WalletAvatar, usePreferredName } from "../account/wallet-avatar";
@@ -127,7 +127,7 @@ export function Navbar() {
 
   const address = account;
   // Alerts chunk gate: mount only with an account or watched items.
-  // The placeholder keeps the exact h-11 w-11 slot, so the compact
+  // The placeholder keeps the exact slot size, so the compact
   // navbar never shifts when alerts mount (connect / first heart).
   const [hasWatchlist, setHasWatchlist] = useState(false);
   useEffect(() => {
@@ -240,7 +240,7 @@ export function Navbar() {
               wallet panel inside it) above hero z-10 wrappers; the account
               drawer below sits higher still at z-[110]. */}
           <header className="fixed inset-x-0 top-0 z-[90] border-b border-line bg-ink/95 backdrop-blur-xl">
-        <div className="wrap relative flex h-[56px] items-center gap-2 px-[12px] min-[400px]:px-[18px] sm:gap-5 sm:px-6">
+        <div className="wrap relative flex h-[52px] items-center gap-2 px-3 min-[400px]:px-4 sm:h-[56px] sm:gap-5 sm:px-6">
           <div className="flex min-w-0 items-center">
             <Logo small priority />
           </div>
@@ -305,7 +305,7 @@ export function Navbar() {
             })}
           </nav>
 
-          <div className="ml-auto flex min-w-0 items-center justify-end gap-1 sm:gap-2">
+          <div className="ml-auto flex min-w-0 shrink-0 items-center justify-end gap-1 sm:gap-2">
                 <button
                   ref={menuButtonRef}
                   type="button"
@@ -314,15 +314,15 @@ export function Navbar() {
                   aria-controls="navbar-mobile-menu"
                   aria-expanded={menuOpen}
                   onClick={() => { setOpen(false); setMenuOpen((value) => !value); }}
-                  className="glass focus-ring inline-flex h-11 w-11 items-center justify-center rounded-full text-paper xl:hidden"
+                  className="glass focus-ring inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-paper sm:h-11 sm:w-11 xl:hidden"
                 >
-                  {menuOpen ? <X size={16} aria-hidden="true" /> : <Menu size={16} aria-hidden="true" />}
+                  {menuOpen ? <X size={18} aria-hidden="true" /> : <Menu size={18} aria-hidden="true" />}
                 </button>
-            {/* The 44px alerts slot is always reserved (empty until an
+            {/* The alerts slot is always reserved (empty until an
                 account/watchlist mounts the button) so the compact bar
                 never shifts when alerts appear. */}
-            <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center">
-              {alertsWanted ? <AlertsButton account={address} /> : <span aria-hidden="true" className="h-11 w-11" />}
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center sm:h-11 sm:w-11">
+              {alertsWanted ? <AlertsButton account={address} /> : <span aria-hidden="true" className="h-10 w-10 sm:h-11 sm:w-11" />}
             </span>
             {address ? (
               <button
@@ -332,9 +332,9 @@ export function Navbar() {
                 aria-controls="navbar-account-drawer"
                 aria-expanded={open}
                 onClick={() => { setMenuOpen(false); setOpen((value) => !value); }}
-                className="focus-ring inline-flex h-11 min-w-11 items-center justify-center rounded-full transition hover:opacity-90"
+                className="focus-ring inline-flex h-10 min-w-10 shrink-0 items-center justify-center rounded-full transition hover:opacity-90 sm:h-11 sm:min-w-11"
               >
-                <span className="sm:hidden"><WalletAvatar address={address} size={36} /></span>
+                <span className="inline-flex sm:hidden"><WalletAvatar address={address} size={32} /></span>
                 <span className="hidden sm:inline-flex"><AccountChip address={address} size={32} walletsCount={accountWallets.length} /></span>
               </button>
             ) : (

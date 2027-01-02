@@ -137,7 +137,7 @@
     display: block;
     width: 100%;
     margin-inline: auto;
-    padding-top: 56px;
+    padding-top: 52px;
     /* Clear the iPhone home indicator and Safari bottom toolbar. */
     padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
   }
@@ -162,6 +162,7 @@
 @media (min-width: 1440px) { .market-grid { grid-template-columns: repeat(5,minmax(0,1fr)); } }
 @media (prefers-reduced-motion: reduce) { .market-enter, .live-indicator, .animate-spin, .animate-pulse, .animate-ping, .animate-bounce { animation: none !important; } *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
 @media (max-width: 640px) { .wrap { padding-inline: 16px; } }
+@media (min-width: 640px) { main { padding-top: 56px; } }
 .eyebrow { font-size: 10px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--mute); }
 /* Straight trace tick before section eyebrows: a short line ending in a
    square node, echoing the alien glyph circuitry. */

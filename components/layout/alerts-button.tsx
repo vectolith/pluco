@@ -64,7 +64,7 @@ export function AlertsButton({ account }: { account: string | null }) {
           if (open) closePanel();
           else setOpen(true);
         }}
-        className="focus-ring relative inline-flex h-11 w-11 items-center justify-center rounded-full text-body transition hover:bg-paper/[.06] hover:text-paper"
+        className="focus-ring relative inline-flex h-10 w-10 items-center justify-center rounded-full text-body transition hover:bg-paper/[.06] hover:text-paper sm:h-11 sm:w-11"
       >
         <Bell size={18} aria-hidden="true" />
         {unseenCount > 0 ? (
@@ -75,7 +75,7 @@ export function AlertsButton({ account }: { account: string | null }) {
       </button>
 
       {open ? (
-        <div id="navbar-alerts-panel" className="fixed inset-x-3 top-[60px] z-[100] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border border-line bg-ink p-4 shadow-[0_24px_60px_rgba(0,0,0,.5)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[calc(100dvh-76px)] sm:w-[340px]" role="dialog" aria-label="Alerts">
+        <div id="navbar-alerts-panel" className="fixed inset-x-3 top-[56px] z-[100] max-h-[calc(100dvh-72px)] overflow-y-auto overscroll-contain border border-line bg-ink p-4 shadow-[0_24px_60px_rgba(0,0,0,.5)] sm:absolute sm:inset-x-auto sm:right-0 sm:top-[calc(100%+8px)] sm:max-h-[calc(100dvh-76px)] sm:w-[340px]" role="dialog" aria-label="Alerts">
           <div className="flex items-center justify-between gap-3">
             <p className="text-[14px] font-semibold text-paper">Alerts</p>
             <span className="flex items-center gap-1">
