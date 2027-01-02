@@ -87,7 +87,6 @@ async function uploadProfileImage(
   if (!artworkExtension(file.type)) throw new Error("Unsupported image format.");
   return { url: await pinFileToIpfs(supabase, file) };
 }
-}
 
 /**
  * Upload logo/banner (when provided) and the collection profile JSON, and
