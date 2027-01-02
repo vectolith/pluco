@@ -539,6 +539,20 @@ table th { letter-spacing: .01em; }
   outline: 2px solid var(--paper);
   outline-offset: -2px;
 }
+/* Bare inputs (Explore/navbar/wallet search) sit inside a rounded pill
+   or panel that carries the visible shape. The guarantee above would
+   draw a white rectangle around the inner input, breaking the pill.
+   Move the ring to the container instead: outline follows its
+   border-radius, so Explore gets a pill-shaped focus ring. */
+input[data-bare]:focus-visible,
+textarea[data-bare]:focus-visible {
+  outline: none;
+}
+:has(> input[data-bare]:focus-visible),
+:has(> textarea[data-bare]:focus-visible) {
+  outline: 2px solid var(--paper);
+  outline-offset: 2px;
+}
 .skip-link:focus-visible {
   outline: 2px solid var(--ink);
   outline-offset: 2px;
