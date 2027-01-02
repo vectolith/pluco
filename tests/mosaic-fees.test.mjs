@@ -31,9 +31,11 @@ test("mosaic cells fill 5x5 mirrored, no letters in avatar", () => {
   assert.match(avatar, /ensureMosaicSeed/);
   assert.match(avatar, /absolute inset-0 grid/);
   const settings = read("components/account/account-settings.tsx");
-  assert.match(settings, /Upload photo/);
-  assert.match(settings, /Remove photo/);
-  assert.match(settings, /photoFileToDataUrl/);
+  const profile = read("components/account/profile-info.tsx");
+  assert.match(profile, /Upload photo/);
+  assert.match(profile, /Remove photo/);
+  assert.match(profile, /photoFileToDataUrl/);
+  assert.doesNotMatch(settings, /Upload photo/);
   assert.doesNotMatch(settings, /Shuffle avatar|shuffleMosaicSeed/);
 });
 

@@ -11,14 +11,12 @@
  */
 
 import { useState, useSyncExternalStore } from "react";
-import { Fingerprint, Loader2, Mail, Plus, ImagePlus, Trash2, Wallet } from "lucide-react";
+import { Fingerprint, Loader2, Mail, Plus, Wallet } from "lucide-react";
 import { GoogleIcon, MetaMaskIcon } from "@/components/ui/brand-icons";
 import { useWallet } from "@/components/account/wallet-provider";
 import { hasLinkedKind, type LinkedAccountSummary } from "@/lib/wallet/linked-accounts";
 import { metamaskDappDeepLink } from "@/lib/wallet/link-wallet";
-import { WalletAvatar, usePreferredName } from "@/components/account/wallet-avatar";
-import { PREFERRED_NAME_MAX, setPreferredName } from "@/lib/wallet/preferred-name";
-import { getAvatarPhoto, photoFileToDataUrl, setAvatarPhoto } from "@/lib/wallet/mosaic";
+import { WalletAvatar } from "@/components/account/wallet-avatar";
 
 const KIND_LABEL: Record<LinkedAccountSummary["kind"], string> = {
   email: "Email",
@@ -33,9 +31,6 @@ export function AccountSettings() {
   const [confirmId, setConfirmId] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
-  const [, setPhotoTick] = useState(0);
-  const preferredName = usePreferredName(account ?? "");
-  const [nameDraft, setNameDraft] = useState<string | null>(null);
   // Mobile fallback: open this page inside the MetaMask app browser,
   // where its wallet is injected and linking cannot hang waiting for
   // a WalletConnect deep link that never arrives.
@@ -124,33 +119,6 @@ export function AccountSettings() {
         method never creates a new wallet.
       </p>
 
-      <h3 className="mt-6 text-[14px] font-semibold text-paper">Preferred name</h3>
-      <p className="mt-1.5 text-[12px] leading-6 text-mute">
-        Shown on your account chip with your wallet count, instead of address letters.
-        Your avatar stays your mosaic or uploaded photo.
-      </p>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <input
-          value={nameDraft ?? preferredName ?? ""}
-          onChange={(event) => setNameDraft(event.target.value)}
-          maxLength={PREFERRED_NAME_MAX}
-          placeholder="Preferred name"
-          aria-label="Preferred name"
-          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-ink px-4 text-[13px] text-paper outline-none placeholder:text-mute"
-        />
-        <button
-          type="button"
-          className="btn-secondary inline-flex min-h-11 items-center text-[12px]"
-          onClick={() => {
-            const saved = setPreferredName(account, nameDraft ?? preferredName ?? "");
-            setNameDraft(null);
-            setNotice(saved ? "Preferred name saved." : "Preferred name cleared.");
-          }}
-        >
-          Save name
-        </button>
-      </div>
-
       <h3 className="mt-6 text-[14px] font-semibold text-paper">Your wallets</h3>
       <p className="mt-1.5 text-[12px] leading-6 text-mute">
         Add more wallets to this same account: create a new one, or link/import an existing
@@ -174,26 +142,6 @@ export function AccountSettings() {
                 </span>
               </span>
               <span className="flex min-w-0 flex-wrap items-center gap-2">
-                <label className="btn-secondary inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-[12px]">
-                  <ImagePlus size={13} aria-hidden="true" /> Upload photo
-                  <input type="file" accept="image/*" className="sr-only" aria-label={"Upload profile photo for " + wallet.label}
-                    onChange={(event) => {
-                      const file = event.target.files?.[0];
-                      event.target.value = "";
-                      if (!file) return;
-                      void photoFileToDataUrl(file).then((dataUrl) => {
-                        if (setAvatarPhoto(wallet.address, dataUrl)) { setPhotoTick((n) => n + 1); setNotice("Profile photo saved. It replaces your mosaic everywhere your account shows."); }
-                        else setFailure("Photo could not be saved on this device. Nothing changed.");
-                      }).catch((cause) => setFailure(cause instanceof Error ? cause.message : "Photo could not be processed. Nothing changed."));
-                    }} />
-                </label>
-                {getAvatarPhoto(wallet.address) ? (
-                  <button type="button" aria-label={"Remove photo for " + wallet.label}
-                    onClick={() => { setAvatarPhoto(wallet.address, null); setPhotoTick((n) => n + 1); setNotice("Photo removed. Your mosaic is back."); }}
-                    className="btn-secondary inline-flex min-h-11 items-center gap-1.5 text-[12px]">
-                    <Trash2 size={13} aria-hidden="true" /> Remove photo
-                  </button>
-) : null}
                 {wallet.canSwitch && !wallet.active ? (
                   <button type="button" disabled={busyId !== null}
                     onClick={() => void switchWallet(wallet.address)}

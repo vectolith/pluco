@@ -54,9 +54,9 @@ export function Footer() {
   return (
     <footer className={"relative mt-auto overflow-hidden border-t border-line" + (path.startsWith("/app") ? " pb-24" : "")}>
       <Circuitry variant="footer" />
-      <div className="wrap relative z-10 py-10 text-[11px] text-faint">
-        <div className="mb-8 flex"><Logo small /></div>
-        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-8 sm:grid-cols-4">
+      <div className="wrap relative z-10 py-6 text-[11px] text-faint sm:py-10">
+        <div className="mb-5 flex sm:mb-8"><Logo small /></div>
+        <nav aria-label="Footer" className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 sm:gap-y-8">
           {COLUMNS.map((column) => (
             <div key={column.heading} className="min-w-0">
               <h2 className="text-[10px] font-semibold uppercase tracking-[.22em] text-faint">
@@ -71,7 +71,7 @@ export function Footer() {
                         href={href}
                         aria-current={active ? "page" : undefined}
                         className={
-                          "focus-ring flex min-h-11 items-center rounded text-[12.5px] transition hover:text-paper " +
+                          "focus-ring flex min-h-[34px] items-center sm:min-h-11 rounded text-[12.5px] transition hover:text-paper " +
                           (active ? "font-semibold text-paper" : "text-mute")
                         }
                       >
@@ -84,7 +84,7 @@ export function Footer() {
             </div>
           ))}
         </nav>
-        <div className="mt-6 flex flex-col gap-1 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
+        <div className="mt-4 flex flex-col gap-1 border-t border-line pt-4 sm:mt-6 sm:pt-5 sm:flex-row sm:items-center sm:justify-between sm:gap-3">
           <span>© {new Date().getFullYear()} VECTOLITH</span>
           <span>Built for art and the people who collect it.</span>
         </div>

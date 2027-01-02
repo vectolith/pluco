@@ -3,6 +3,7 @@ import { PageHero } from "@/components/layout/page-hero";
 import { Button } from "@/components/ui/button";
 import { WalletHub } from "@/components/account/wallet-hub";
 import { AccountSettings } from "@/components/account/account-settings";
+import { ProfileInfo } from "@/components/account/profile-info";
 
 export const metadata = pageMetadata({
   title: "Log in, sign up and wallet",
@@ -22,6 +23,9 @@ export default function ConnectPage() {
       <section className="wrap grid min-w-0 gap-12 py-12 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
         <div className="grid min-w-0 content-start gap-8">
           <WalletHub />
+          <section id="profile-info" aria-label="Update profile info" className="card w-full min-w-0 scroll-mt-24 overflow-hidden rounded-2xl p-4 sm:p-7">
+            <ProfileInfo />
+          </section>
           <section id="account-settings" aria-label="Account settings" className="card w-full min-w-0 scroll-mt-24 overflow-hidden rounded-2xl p-4 sm:p-7">
             <AccountSettings />
           </section>

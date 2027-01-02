@@ -273,6 +273,7 @@ export function ProfileView() {
           <div className="flex flex-wrap gap-2">
             <a href={"https://basescan.org/address/" + address} target="_blank" rel="noreferrer" className="btn-secondary text-[11.5px]">View on explorer <ExternalLink size={14} aria-hidden="true" /></a>
             {ownProfile ? <Link href="/connect#account-settings" className="btn-secondary text-[11.5px]"><Settings size={14} aria-hidden="true" />Account settings</Link> : null}
+            {ownProfile ? <Link href="/connect#profile-info" className="btn-secondary text-[11.5px]"><Settings size={14} aria-hidden="true" />Update profile info</Link> : null}
             {ownProfile ? <Link href="/studio" className="btn-secondary text-[11.5px]"><Brush size={14} aria-hidden="true" />Creator Studio</Link> : null}
           </div>
         </div>

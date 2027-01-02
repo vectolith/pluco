@@ -122,8 +122,10 @@ test("account chip shows preferred name + wallets count, avatar never letters", 
   assert.match(avatar, /walletsCount/);
   assert.match(avatar, /" wallets"/);
   assert.match(navbar, /walletsCount=\{accountWallets\.length\}/);
-  assert.match(settings, /Preferred name/);
-  assert.match(settings, /setPreferredName\(account,/);
+  const profile = readFileSync(new URL("../components/account/profile-info.tsx", import.meta.url), "utf8");
+  assert.match(profile, /Preferred name/);
+  assert.match(profile, /setPreferredName\(account!,/);
+  assert.doesNotMatch(settings, /Preferred name|Save name/);
   // Avatar is mosaic cells or uploaded photo only — no letter overlay.
   assert.match(avatar, /mosaicCells\(seed\)/);
   assert.doesNotMatch(avatar, /slice\(0, 2\)|initials/);
