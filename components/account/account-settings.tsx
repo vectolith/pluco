@@ -16,7 +16,8 @@ import { GoogleIcon, MetaMaskIcon } from "@/components/ui/brand-icons";
 import { useWallet } from "@/components/account/wallet-provider";
 import { hasLinkedKind, type LinkedAccountSummary } from "@/lib/wallet/linked-accounts";
 import { metamaskDappDeepLink } from "@/lib/wallet/link-wallet";
-import { WalletAvatar } from "@/components/account/wallet-avatar";
+import { WalletAvatar, usePreferredName } from "@/components/account/wallet-avatar";
+import { PREFERRED_NAME_MAX, setPreferredName } from "@/lib/wallet/preferred-name";
 import { getAvatarPhoto, photoFileToDataUrl, setAvatarPhoto } from "@/lib/wallet/mosaic";
 
 const KIND_LABEL: Record<LinkedAccountSummary["kind"], string> = {
@@ -33,6 +34,8 @@ export function AccountSettings() {
   const [notice, setNotice] = useState<string | null>(null);
   const [failure, setFailure] = useState<string | null>(null);
   const [, setPhotoTick] = useState(0);
+  const preferredName = usePreferredName(account ?? "");
+  const [nameDraft, setNameDraft] = useState<string | null>(null);
   // Mobile fallback: open this page inside the MetaMask app browser,
   // where its wallet is injected and linking cannot hang waiting for
   // a WalletConnect deep link that never arrives.
@@ -120,6 +123,33 @@ export function AccountSettings() {
         Sign-in methods linked to this account. Any of them signs you back into the same wallet; linking another
         method never creates a new wallet.
       </p>
+
+      <h3 className="mt-6 text-[14px] font-semibold text-paper">Preferred name</h3>
+      <p className="mt-1.5 text-[12px] leading-6 text-mute">
+        Shown on your account chip with your wallet count, instead of address letters.
+        Your avatar stays your mosaic or uploaded photo.
+      </p>
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <input
+          value={nameDraft ?? preferredName ?? ""}
+          onChange={(event) => setNameDraft(event.target.value)}
+          maxLength={PREFERRED_NAME_MAX}
+          placeholder="Preferred name"
+          aria-label="Preferred name"
+          className="h-11 min-w-0 flex-1 rounded-full border border-line bg-ink px-4 text-[13px] text-paper outline-none placeholder:text-mute"
+        />
+        <button
+          type="button"
+          className="btn-secondary inline-flex min-h-11 items-center text-[12px]"
+          onClick={() => {
+            const saved = setPreferredName(account, nameDraft ?? preferredName ?? "");
+            setNameDraft(null);
+            setNotice(saved ? "Preferred name saved." : "Preferred name cleared.");
+          }}
+        >
+          Save name
+        </button>
+      </div>
 
       <h3 className="mt-6 text-[14px] font-semibold text-paper">Your wallets</h3>
       <p className="mt-1.5 text-[12px] leading-6 text-mute">

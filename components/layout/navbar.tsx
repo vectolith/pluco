@@ -36,7 +36,7 @@ const AlertsButton = dynamic(() => import("./alerts-button").then((m) => m.Alert
   loading: () => <span aria-hidden="true" className="inline-flex h-11 w-11" />,
 });
 const SearchResults = dynamic(() => import("./search-results").then((m) => m.SearchResults), { ssr: false });
-import { AccountChip, WalletAvatar } from "../account/wallet-avatar";
+import { AccountChip, WalletAvatar, usePreferredName } from "../account/wallet-avatar";
 import { useWallet } from "../account/wallet-provider";
 import { searchPatternRoutes } from "@/lib/search-core";
 import { watchlistHasItems, WATCHLIST_EVENT } from "@/lib/watchlist";
@@ -116,7 +116,8 @@ export function Navbar() {
   const mobileSearchRef = useRef<HTMLInputElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const menuRef = useRef<HTMLElement>(null);
-  const { account, activeName, onBase, chainId, error: walletError, switchToBase, disconnect } = useWallet();
+  const { account, activeName, accountWallets, onBase, chainId, error: walletError, switchToBase, disconnect } = useWallet();
+  const preferredName = usePreferredName(account ?? "");
   const [copied, setCopied] = useState(false);
   const [copyFailed, setCopyFailed] = useState(false);
   const [switchError, setSwitchError] = useState<string | null>(null);
@@ -334,7 +335,7 @@ export function Navbar() {
                 className="focus-ring inline-flex h-11 min-w-11 items-center justify-center rounded-full transition hover:opacity-90"
               >
                 <span className="sm:hidden"><WalletAvatar address={address} size={36} /></span>
-                <span className="hidden sm:inline-flex"><AccountChip address={address} size={32} /></span>
+                <span className="hidden sm:inline-flex"><AccountChip address={address} size={32} walletsCount={accountWallets.length} /></span>
               </button>
             ) : (
               <WalletButton className="px-2.5 text-[11.5px] min-[400px]:px-3 min-[400px]:text-[12px]" />
@@ -442,7 +443,7 @@ export function Navbar() {
               <div className="flex items-center gap-3">
                 <WalletAvatar address={address ?? ""} size={36} />
                 <div className="min-w-0">
-                  <p className="break-words text-[15px] font-semibold text-paper">{activeName || "Wallet"}</p>
+                  <p className="break-words text-[15px] font-semibold text-paper">{preferredName || activeName || "Wallet"}</p>
                   <p className="mt-0.5 truncate font-mono text-[11px] text-mute" title={address ?? undefined}>
                     {address ? address.slice(0, 6) + "…" + address.slice(-4) : "No wallet yet"}
                   </p>

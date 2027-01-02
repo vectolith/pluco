@@ -61,7 +61,10 @@ import {
   shouldCreateEmbeddedWallet,
 } from "@/lib/wallet/account-wallet";
 import {
+  injectedWalletClientType,
+  LINK_WALLET_ALREADY_LINKED_MESSAGE,
   LINK_WALLET_APPROVE_MESSAGE,
+  LINK_WALLET_INJECTED_MESSAGE,
   LINK_WALLET_OPENING_MESSAGE,
   LINK_WALLET_SIGN_MESSAGE,
   LINK_WALLET_SUCCESS_MESSAGE,
@@ -504,7 +507,68 @@ function PrivySync({ onControls, onSession, onLoginError }: Omit<PrivyBridgeProp
           if (kind === "email") linkEmail();
           else if (kind === "google") linkGoogle();
           else if (kind === "passkey") linkPasskey();
-          else if (shouldUseMetaMaskDeepLinkLink({
+          else if ((window as Window & { ethereum?: { request?: unknown } }).ethereum?.request) {
+            // Injected wallet (MetaMask app browser, desktop extension):
+            // Privy's link modal dead-ends here on "Could not log in
+            // with wallet" because wallet is not a sign-in method.
+            // Link headlessly against the EXISTING signed-in account:
+            // request accounts from the injected provider, sign Privy's
+            // SIWE message there, linkWithSiwe as "injected". No modal,
+            // no second login, the account session never changes.
+            const injected = (window as Window & {
+              ethereum: { request: (args: { method: string; params?: unknown }) => Promise<unknown> };
+            }).ethereum;
+            linkInFlight.current = true;
+            setLinkStatus(LINK_WALLET_INJECTED_MESSAGE);
+            void (async () => {
+              try {
+                const accounts = await withTimeout(
+                  injected.request({ method: "eth_requestAccounts" }),
+                  LINK_WALLET_TIMEOUT_MS, LINK_WALLET_TIMEOUT_MESSAGE);
+                const address = Array.isArray(accounts) && typeof accounts[0] === "string"
+                  ? accounts[0] : null;
+                if (!address || !/^0x[0-9a-fA-F]{40}$/.test(address)) {
+                  throw new Error("Your wallet did not provide an account.");
+                }
+                const already = summarizeLinkedAccounts(linkedAccountsRef.current).some(
+                  (row) => row.kind === "wallet" && !row.embedded &&
+                    row.id.toLowerCase() === address.toLowerCase());
+                if (already) {
+                  setLinkStatus(LINK_WALLET_ALREADY_LINKED_MESSAGE);
+                  return;
+                }
+                // SIWE chain = the wallet's current chain when readable,
+                // so the message matches what MetaMask shows; Base else.
+                let chainId = "eip155:" + BASE_CHAIN_ID;
+                try {
+                  const current = await injected.request({ method: "eth_chainId" });
+                  const parsed = typeof current === "string" ? Number.parseInt(current, 16) : NaN;
+                  if (Number.isInteger(parsed) && parsed > 0) chainId = "eip155:" + parsed;
+                } catch { /* keep Base */ }
+                const message = await generateSiweMessage({ address, chainId });
+                const signature = await withTimeout(injected.request({
+                  method: "personal_sign",
+                  params: [personalSignMessageHex(message), address],
+                }), LINK_WALLET_TIMEOUT_MS, LINK_WALLET_TIMEOUT_MESSAGE);
+                if (typeof signature !== "string" || !signature) {
+                  throw new Error("Your wallet did not return a signature.");
+                }
+                await linkWithSiwe({
+                  message,
+                  signature,
+                  chainId,
+                  walletClientType: injectedWalletClientType(injected),
+                  connectorType: "injected",
+                });
+                setLinkStatus(LINK_WALLET_SUCCESS_MESSAGE);
+              } catch (error) {
+                setLinkStatus(null);
+                setLinkError(linkErrorMessage(error, "Linking that wallet"));
+              } finally {
+                linkInFlight.current = false;
+              }
+            })();
+          } else if (shouldUseMetaMaskDeepLinkLink({
             userAgent: window.navigator.userAgent,
             hasInjectedWallet: Boolean(
               (window as Window & { ethereum?: unknown }).ethereum),

@@ -18,6 +18,27 @@ import {
   getAvatarPhoto,
   mosaicCells,
 } from "@/lib/wallet/mosaic";
+import { PREFERRED_NAME_EVENT, getPreferredName } from "@/lib/wallet/preferred-name";
+
+/** Owner-chosen preferred name for this account, live across surfaces. */
+export function usePreferredName(address: string): string | null {
+  return useSyncExternalStore(
+    (onChange) => {
+      const onEvent = (event: Event) => {
+        const detail = (event as CustomEvent<{ address: string }>).detail;
+        if (detail && detail.address === address.trim().toLowerCase()) onChange();
+      };
+      window.addEventListener(PREFERRED_NAME_EVENT, onEvent);
+      window.addEventListener("storage", onChange);
+      return () => {
+        window.removeEventListener(PREFERRED_NAME_EVENT, onEvent);
+        window.removeEventListener("storage", onChange);
+      };
+    },
+    () => getPreferredName(address),
+    () => null,
+  );
+}
 
 function useMosaicSeed(address: string): { seed: string; photo: string | null } {
   const snapshot = useSyncExternalStore(
@@ -71,23 +92,27 @@ export function WalletAvatar({ address, size = 36 }: { address: string; size?: n
 }
 
 /**
- * Account chip: full-fill mosaic avatar + short address in one pill.
- * Used wherever the active account/wallet needs naming at a glance
- * (navbar, drawer, wallet rows). Presentational; wrap in a button
- * or link when it should act.
+ * Account chip: mosaic/photo avatar (never letters) + the owner's
+ * preferred name and wallet count in one pill. Without a preferred
+ * name it falls back to the short address. Wrap in a button or link
+ * when it should act.
  */
 export function AccountChip({
   address,
   label,
+  walletsCount,
   size = 28,
   className = "",
 }: {
   address: string;
   label?: string;
+  walletsCount?: number;
   size?: number;
   className?: string;
 }) {
+  const preferredName = usePreferredName(address);
   const short = address.length > 12 ? address.slice(0, 6) + "…" + address.slice(-4) : address;
+  const name = label || preferredName;
   return (
     <span
       className={"inline-flex min-w-0 items-center gap-2 rounded-full border border-line bg-ink py-1 pl-1 pr-3 " + className}
@@ -95,8 +120,12 @@ export function AccountChip({
     >
       <WalletAvatar address={address} size={size} />
       <span className="min-w-0 truncate text-[12px] font-medium text-paper">
-        {label ? label + " · " : ""}
-        <span className="font-mono text-[11px] text-mute">{short}</span>
+        {name ? name : <span className="font-mono text-[11px] text-mute">{short}</span>}
+        {typeof walletsCount === "number" && walletsCount > 0 ? (
+          <span className="text-[11px] text-mute">
+            {" · " + walletsCount + (walletsCount === 1 ? " wallet" : " wallets")}
+          </span>
+        ) : null}
       </span>
     </span>
   );

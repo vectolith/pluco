@@ -98,3 +98,33 @@ test("send/receive networks filtered to token availability with official logos",
 test("disconnect wallet spaced from recovery section", () => {
   assert.match(walletHub, /mt-10 border-t border-line pt-8"><WalletRecovery/);
 });
+
+test("injected MetaMask browser links headlessly to existing account, no Privy login modal", () => {
+  // Injected provider branch runs before the mobile deep-link branch
+  // and before any linkWallet() modal call.
+  const injectedAt = bridge.indexOf("eth_requestAccounts");
+  const deepLinkAt = bridge.indexOf("shouldUseMetaMaskDeepLinkLink({");
+  assert.ok(injectedAt > 0 && deepLinkAt > injectedAt);
+  assert.match(bridge, /connectorType: "injected"/);
+  assert.match(bridge, /injectedWalletClientType\(injected\)/);
+  assert.match(bridge, /LINK_WALLET_INJECTED_MESSAGE/);
+  assert.match(bridge, /LINK_WALLET_ALREADY_LINKED_MESSAGE/);
+  assert.match(helper, /export function injectedWalletClientType/);
+  assert.match(helper, /isMetaMask === true\) return "metamask"/);
+  // Sign-in methods unchanged: wallet never becomes a login method.
+  assert.match(bridge, /loginMethods: \["email", "google", "passkey"\]/);
+});
+
+test("account chip shows preferred name + wallets count, avatar never letters", () => {
+  const avatar = readFileSync(new URL("../components/account/wallet-avatar.tsx", import.meta.url), "utf8");
+  const navbar = readFileSync(new URL("../components/layout/navbar.tsx", import.meta.url), "utf8");
+  assert.match(avatar, /usePreferredName/);
+  assert.match(avatar, /walletsCount/);
+  assert.match(avatar, /" wallets"/);
+  assert.match(navbar, /walletsCount=\{accountWallets\.length\}/);
+  assert.match(settings, /Preferred name/);
+  assert.match(settings, /setPreferredName\(account,/);
+  // Avatar is mosaic cells or uploaded photo only — no letter overlay.
+  assert.match(avatar, /mosaicCells\(seed\)/);
+  assert.doesNotMatch(avatar, /slice\(0, 2\)|initials/);
+});

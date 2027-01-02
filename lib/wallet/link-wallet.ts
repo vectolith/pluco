@@ -8,7 +8,15 @@
  * WalletConnect ourselves, send the pairing URI straight to MetaMask
  * via its universal link (which pops the app open to approve), then
  * sign Privy's SIWE message in MetaMask and link with
- * `useLinkWithSiwe`. Desktop / injected wallets keep the Privy modal.
+ * `useLinkWithSiwe`.
+ *
+ * Inside the MetaMask app browser (and any injected wallet) Privy's
+ * link modal dead-ends on "Could not log in with wallet" — wallet is
+ * deliberately not a sign-in method, so the modal's login path cannot
+ * complete. Injected wallets therefore link headlessly too: request
+ * accounts from the injected provider, sign Privy's SIWE message
+ * there, and link with `useLinkWithSiwe` (connectorType "injected").
+ * The Privy modal remains only for desktop with no injected wallet.
  */
 
 /** How long to wait for a wallet link before telling the user how to escape. */
@@ -28,6 +36,27 @@ export const LINK_WALLET_SIGN_MESSAGE =
 
 export const LINK_WALLET_SUCCESS_MESSAGE =
   "Wallet linked to this account. It now appears under Your wallets.";
+
+export const LINK_WALLET_INJECTED_MESSAGE =
+  "Approve the connection and sign the link request in your wallet — this links it to the account you are already signed in to.";
+
+export const LINK_WALLET_ALREADY_LINKED_MESSAGE =
+  "That wallet is already linked to this account. It appears under Your wallets.";
+
+/**
+ * Privy walletClientType for an injected provider, from its own
+ * markers. Unknown injected wallets report "unknown", which Privy
+ * accepts; never guess a brand the provider did not claim.
+ */
+export function injectedWalletClientType(ethereum: unknown): string {
+  if (!ethereum || typeof ethereum !== "object") return "unknown";
+  const provider = ethereum as Record<string, unknown>;
+  if (provider.isMetaMask === true) return "metamask";
+  if (provider.isCoinbaseWallet === true) return "coinbase_wallet";
+  if (provider.isRainbow === true) return "rainbow";
+  if (provider.isTrust === true || provider.isTrustWallet === true) return "trust";
+  return "unknown";
+}
 
 /**
  * MetaMask dapp deep link for a page URL: opens the page in the
