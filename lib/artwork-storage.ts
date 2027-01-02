@@ -10,6 +10,7 @@ import {
   type CollectionProfileInput,
 } from "./artwork";
 import { verifyPublicTokenMetadata } from "./metadata-validation";
+import { ensureIpfsUri, pinFileToIpfs, pinJsonToIpfs } from "./ipfs-upload";
 
 /**
  * Cache lifetime for uploaded artwork/metadata: one hour, not a year.
@@ -68,117 +69,33 @@ export async function uploadArtworkAndMetadata(
   const extension = artworkExtension(file.type);
   if (!extension) throw new Error("Unsupported artwork format.");
   await assertUploadQuota(supabase, userId, { count: 2, bytes: file.size + 16 * 1024 });
-  const id = crypto.randomUUID();
-  const imagePath = userId + "/" + id + "." + extension;
-  const metadataPath = userId + "/" + id + ".json";
-  const storage = supabase.storage.from(ARTWORK_BUCKET);
-
-  const imageResult = await storage.upload(imagePath, file, {
-    cacheControl: ARTWORK_CACHE_CONTROL_SECONDS,
-    contentType: file.type,
-    upsert: false,
-  });
-  if (imageResult.error) {
-    const message = imageResult.error.message;
-    if (/bucket not found|not found/i.test(message)) {
-      throw new Error("PLUCO artwork storage is not configured yet. The pluco-artwork bucket setup must be applied in Supabase.");
-    }
-    if (/row-level security|policy|permission/i.test(message)) {
-      throw new Error("Supabase blocked this upload. Apply the PLUCO artwork storage policies and make sure you are signed in to your PLUCO account.");
-    }
-    throw new Error("Artwork upload failed: " + message);
-  }
-
-  const imageUrl = storage.getPublicUrl(imagePath).data.publicUrl;
-  let metadata: ReturnType<typeof buildArtworkMetadata>;
-  try {
-    metadata = buildArtworkMetadata(name, description, imageUrl, traits, externalUrl);
-  } catch (error) {
-    const removal = await storage.remove([imagePath]);
-    if (removal.error) {
-      const reason = error instanceof Error ? error.message : "The artwork metadata could not be built.";
-      throw new Error(
-        reason + " The uploaded image also could not be removed (" + removal.error.message +
-        "), so it may remain in storage at " + imagePath + "."
-      );
-    }
-    throw error;
-  }
-
-  const metadataResult = await storage.upload(
-    metadataPath,
-    new Blob([JSON.stringify(metadata, null, 2)], { type: "application/json" }),
-    {
-      cacheControl: ARTWORK_CACHE_CONTROL_SECONDS,
-      contentType: "application/json",
-      upsert: false,
-    },
-  );
-  if (metadataResult.error) {
-    const removal = await storage.remove([imagePath]);
-    throw new Error(
-      "The artwork uploaded, but its metadata could not be saved: " + metadataResult.error.message +
-      (removal.error
-        ? " The uploaded image also could not be removed (" + removal.error.message +
-          "), so it may remain in storage at " + imagePath + "."
-        : "")
-    );
-  }
-
-  const metadataUrl = storage.getPublicUrl(metadataPath).data.publicUrl;
-  try {
-    await verifyPublicTokenMetadata(metadataUrl);
-  } catch (error) {
-    const removal = await storage.remove([imagePath, metadataPath]);
-    const reason = error instanceof Error ? error.message : "Public metadata could not be verified.";
-    if (removal.error) {
-      throw new Error(
-        "Its public metadata check failed (" + reason + ") and the uploaded files could not be removed (" +
-        removal.error.message + "), so they may remain in storage at " + imagePath + " and " + metadataPath + "."
-      );
-    }
-    throw new Error("The upload was removed because its public metadata check failed: " + reason);
-  }
-
-  return metadataUrl;
+  // Image and metadata are pinned to IPFS; both addresses are ipfs://.
+  // No hosted fallback: if pinning is unavailable the upload fails.
+  const imageUri = await pinFileToIpfs(supabase, file);
+  const metadata = buildArtworkMetadata(name, description, imageUri, traits, externalUrl);
+  const metadataUri = await pinJsonToIpfs(supabase, metadata, name.trim() || "pluco-piece");
+  await verifyPublicTokenMetadata(metadataUri);
+  return metadataUri;
 }
 
 async function uploadProfileImage(
   supabase: SupabaseClient,
-  userId: string,
   file: File,
-  kind: "logo" | "banner"
-): Promise<{ url: string; path: string }> {
+): Promise<{ url: string }> {
   const validation = await validateArtworkFileContents(file);
   if (validation) throw new Error(validation);
-  const extension = artworkExtension(file.type);
-  if (!extension) throw new Error("Unsupported image format.");
-  const path = userId + "/collection-" + kind + "-" + crypto.randomUUID() + "." + extension;
-  const storage = supabase.storage.from(ARTWORK_BUCKET);
-  const result = await storage.upload(path, file, {
-    cacheControl: ARTWORK_CACHE_CONTROL_SECONDS,
-    contentType: file.type,
-    upsert: false,
-  });
-  if (result.error) {
-    if (/bucket not found|not found/i.test(result.error.message)) {
-      throw new Error("PLUCO artwork storage is not configured yet. The pluco-artwork bucket setup must be applied in Supabase.");
-    }
-    if (/row-level security|policy|permission/i.test(result.error.message)) {
-      throw new Error("Supabase blocked this upload. Apply the PLUCO artwork storage policies and make sure you are signed in to your PLUCO account.");
-    }
-    throw new Error("Image upload failed: " + result.error.message);
-  }
-  return { url: storage.getPublicUrl(path).data.publicUrl, path };
+  if (!artworkExtension(file.type)) throw new Error("Unsupported image format.");
+  return { url: await pinFileToIpfs(supabase, file) };
+}
 }
 
 /**
  * Upload logo/banner (when provided) and the collection profile JSON, and
- * return its public URL for the registry metadataURI. Existing image URLs
- * pass through, so editing text fields does not force a re-upload.
+ * return its ipfs:// URI for the registry metadataURI. Existing hosted
+ * image URLs are pinned to IPFS on republish, never kept hosted.
  */
 export type UploadedCollectionProfile = {
-  /** Public profile JSON URL (registry metadataURI / contractURI). */
+  /** ipfs:// profile JSON URI (registry metadataURI / contractURI). */
   uri: string;
   /** Published 1:1 artwork URL actually used in the profile, or null. */
   coverImage: string | null;
@@ -217,44 +134,25 @@ export async function uploadCollectionProfileDetailed(
     count: incomingFiles.length + 1,
     bytes: incomingFiles.reduce((sum, f) => sum + f.size, 0) + 16 * 1024,
   });
-  const uploaded: string[] = [];
-  try {
-    const logo = input.logoFile ? await uploadProfileImage(supabase, userId, input.logoFile, "logo") : null;
-    if (logo) uploaded.push(logo.path);
-    const banner = input.bannerFile ? await uploadProfileImage(supabase, userId, input.bannerFile, "banner") : null;
-    if (banner) uploaded.push(banner.path);
-    const profile = buildCollectionProfile({
-      ...input,
-      coverImage: logo?.url ?? input.coverImage ?? null,
-      bannerImage: banner?.url ?? input.bannerImage ?? null,
-    });
-    const storage = supabase.storage.from(ARTWORK_BUCKET);
-    const path = userId + "/collection-" + crypto.randomUUID() + ".json";
-    const result = await storage.upload(
-      path,
-      new Blob([JSON.stringify(profile, null, 2)], { type: "application/json" }),
-      { cacheControl: ARTWORK_CACHE_CONTROL_SECONDS, contentType: "application/json", upsert: false }
-    );
-    if (result.error) {
-      throw new Error("The collection profile could not be saved: " + result.error.message);
-    }
-    return {
-      uri: storage.getPublicUrl(path).data.publicUrl,
-      coverImage: profile.image ?? null,
-      bannerImage: profile.banner_image ?? null,
-    };
-  } catch (error) {
-    if (uploaded.length) {
-      const removal = await supabase.storage.from(ARTWORK_BUCKET).remove(uploaded)
-        .catch((cause: unknown) => ({ error: { message: cause instanceof Error ? cause.message : String(cause) } }));
-      if (removal.error) {
-        const reason = error instanceof Error ? error.message : "The collection profile could not be saved.";
-        throw new Error(
-          reason + " The uploaded profile image(s) also could not be removed (" + removal.error.message +
-          "), so they may remain in storage at " + uploaded.join(", ") + "."
-        );
-      }
-    }
-    throw error;
-  }
+  const logo = input.logoFile
+    ? await uploadProfileImage(supabase, input.logoFile)
+    : input.coverImage
+      ? { url: await ensureIpfsUri(supabase, input.coverImage) }
+      : null;
+  const banner = input.bannerFile
+    ? await uploadProfileImage(supabase, input.bannerFile)
+    : input.bannerImage
+      ? { url: await ensureIpfsUri(supabase, input.bannerImage) }
+      : null;
+  const profile = buildCollectionProfile({
+    ...input,
+    coverImage: logo?.url ?? null,
+    bannerImage: banner?.url ?? null,
+  });
+  const uri = await pinJsonToIpfs(supabase, profile, input.name.trim() || "pluco-collection");
+  return {
+    uri,
+    coverImage: profile.image ?? null,
+    bannerImage: profile.banner_image ?? null,
+  };
 }

@@ -68,11 +68,10 @@ test("manual storage SQL is deprecated and cannot re-open listing", () => {
   assert.doesNotMatch(manual, /create policy/);
 });
 
-test("artwork cache-control is one hour, not a year", () => {
+test("uploads are IPFS-pinned, never hosted with cache-control URLs", () => {
   const s = read("lib/artwork-storage.ts");
-  assert.match(s, /ARTWORK_CACHE_CONTROL_SECONDS = "3600"/);
-  assert.doesNotMatch(s, /31536000/);
-  assert.equal((s.match(/cacheControl: ARTWORK_CACHE_CONTROL_SECONDS/g) ?? []).length, 4);
+  assert.doesNotMatch(s, /getPublicUrl|storage\.upload|cacheControl/);
+  assert.match(s, /pinFileToIpfs/);
 });
 
 // --- 2. Item/collection indexability ---------------------------------------

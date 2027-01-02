@@ -16,6 +16,7 @@ import { verifyPublicTokenMetadata } from "@/lib/metadata-validation";
 import { verifyMintReceipt } from "@/lib/mint-receipt";
 import { Contract } from "ethers";
 import { getBaseProvider } from "@/lib/rpc";
+import { isResolvableIpfs } from "@/lib/market/uri";
 import { formatEthExact } from "@/lib/market/format";
 import { classifyTxError } from "@/lib/tx-errors";
 import { classifyCollection, mintFeeBlockReason, uriAlreadyMinted, verifySha256Pin, type CollectionCapabilities } from "@/components/creator/batch-c-core";
@@ -562,6 +563,10 @@ export default function MintPage() {
       setStatus("Add the metadata URI for this piece first.");
       return;
     }
+    if (!isResolvableIpfs(uri.trim())) {
+      setStatus("Metadata must be an ipfs:// address with a real content ID — hosted metadata URLs are not accepted. Upload the artwork above (it pins to IPFS) or paste an ipfs:// URI.");
+      return;
+    }
     if (soldOut) { setStatus("This collection is sold out — paid minting is disabled."); return; }
     if (feeBlock) { setStatus(feeBlock); return; }
     if (registryBlocksMint) {
@@ -695,6 +700,7 @@ export default function MintPage() {
     if (!provider || !account) { setStatus("Connect the collection owner wallet before creating a piece."); return; }
     if (!contract || !contractInterface) { setStatus(artifactError || "The collection contract is still loading."); return; }
     if (!uri.trim()) { setStatus("Add the metadata URI for this piece first."); return; }
+    if (!isResolvableIpfs(uri.trim())) { setStatus("Metadata must be an ipfs:// address with a real content ID — hosted metadata URLs are not accepted. Upload the artwork above (it pins to IPFS) or paste an ipfs:// URI."); return; }
     if (!isCollectionOwner) { setStatus("Only the collection owner wallet can use the creator reserve mint."); return; }
     if (soldOut) { setStatus("This collection is sold out."); return; }
     const duplicate = pendingMints.find((row) => row.uri === uri.trim() && row.contract.toLowerCase() === contract.toLowerCase());

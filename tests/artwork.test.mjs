@@ -137,11 +137,11 @@ test("public metadata verification fetches both the JSON document and its artwor
   }
 });
 
-test("storage verifies public metadata and removes failed uploads before returning a mint URI", () => {
+test("storage pins to IPFS and verifies metadata before returning a mint URI", () => {
   const source = readFileSync(new URL("../lib/artwork-storage.ts", import.meta.url), "utf8");
-  assert.match(source, /await verifyPublicTokenMetadata\(metadataUrl\)/);
-  assert.match(source, /storage\.remove\(\[imagePath, metadataPath\]\)/);
-  assert.ok(source.indexOf("await verifyPublicTokenMetadata(metadataUrl)") < source.indexOf("return metadataUrl"));
+  assert.match(source, /await verifyPublicTokenMetadata\(metadataUri\)/);
+  assert.doesNotMatch(source, /getPublicUrl|storage\.upload/);
+  assert.ok(source.indexOf("await verifyPublicTokenMetadata(metadataUri)") < source.indexOf("return metadataUri"));
 });
 
 

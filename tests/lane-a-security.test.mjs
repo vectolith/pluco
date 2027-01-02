@@ -275,12 +275,11 @@ test("wallet session reuse verifies the session web3 identity", () => {
   assert.match(source, /existingWallet === wallet &&\s*\n\s*walletLinkMatches/);
 });
 
-test("artwork storage checks remove errors and reports honestly", () => {
+test("artwork uploads pin to IPFS and validate contents first", () => {
   const source = read("lib/artwork-storage.ts");
-  assert.ok((source.match(/removal\.error/g) ?? []).length >= 4);
-  assert.match(source, /may remain in storage at/);
   assert.match(source, /validateArtworkFileContents/);
-  assert.doesNotMatch(source, /\.remove\(uploaded\)\.catch\(\(\) => undefined\)/);
+  assert.match(source, /pinFileToIpfs|pinJsonToIpfs/);
+  assert.doesNotMatch(source, /getPublicUrl/);
 });
 
 test("claim surfaces fetch evidence through the guarded helper", () => {

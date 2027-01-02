@@ -311,6 +311,13 @@ function profileUrl(value: string | undefined, label: string): string | undefine
   return url.toString();
 }
 
+/** Profile images: ipfs:// (uploaded, pinned) or public https (existing external). */
+function profileImageUrl(value: string, label: string): string {
+  const text = value.trim();
+  if (/^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,})(\/.*)?$/.test(text)) return text;
+  return profileUrl(text, label) as string;
+}
+
 /** Collection profile JSON registered as the registry metadataURI. */
 export function buildCollectionProfile(input: CollectionProfileInput): CollectionProfileMetadata {
   const name = input.name.trim();
@@ -324,11 +331,11 @@ export function buildCollectionProfile(input: CollectionProfileInput): Collectio
   }
   const profile: CollectionProfileMetadata = { name, description };
   if (input.coverImage) {
-    profile.coverImage = profileUrl(input.coverImage, "Collection artwork");
+    profile.coverImage = profileImageUrl(input.coverImage, "Collection artwork");
     profile.image = profile.coverImage;
   }
   if (input.bannerImage) {
-    profile.bannerImage = profileUrl(input.bannerImage, "Banner image");
+    profile.bannerImage = profileImageUrl(input.bannerImage, "Banner image");
     profile.banner_image = profile.bannerImage;
   }
   const website = profileUrl(input.website, "Website");
@@ -451,7 +458,7 @@ export function buildArtworkMetadata(
   if (!title) throw new Error("Enter a title for the piece.");
   if (title.length > 100) throw new Error("The title must be 100 characters or fewer.");
   if (description.length > 1000) throw new Error("The description must be 1,000 characters or fewer.");
-  if (!parsePublicHttpsUrl(image)) throw new Error("The uploaded artwork URL is invalid.");
+  if (!parsePublicHttpsUrl(image) && !/^ipfs:\/\/(Qm[1-9A-HJ-NP-Za-km-z]{44}|b[a-z2-7]{20,})(\/.*)?$/.test(image.trim())) throw new Error("The uploaded artwork URL is invalid.");
   const metadata: ArtworkMetadata = {
     name: title,
     description: description.trim(),
