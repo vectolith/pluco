@@ -234,15 +234,25 @@ async function getWalletConnectProvider(projectId: string): Promise<WalletConnec
   if (walletConnectProvider) return walletConnectProvider;
   walletConnectPromise ??= (async () => {
     const { UniversalProvider } = await import("@walletconnect/universal-provider");
-    const provider = await UniversalProvider.init({
-      projectId,
-      metadata: {
-        name: APP_NAME,
-        description: "Discover, collect and trade digital art on Base.",
-        url: window.location.origin,
-        icons: [appLogoUrl()],
-      },
-    });
+    // Init talks to the relay; on a phone it can hang forever, leaving
+    // the tap stuck on "Preparing…" with no pairing URI ever shown.
+    // Fail fast so the user can retry instead of waiting out 90s.
+    const provider = await Promise.race([
+      UniversalProvider.init({
+        projectId,
+        metadata: {
+          name: APP_NAME,
+          description: "Discover, collect and trade digital art on Base.",
+          url: window.location.origin,
+          icons: [appLogoUrl()],
+        },
+      }),
+      new Promise<never>((_, reject) => {
+        window.setTimeout(() => reject(new Error(
+          "WalletConnect did not start. Check your connection, then tap Link / import existing wallet again.",
+        )), 20_000);
+      }),
+    ]);
     walletConnectProvider = provider;
     return provider;
   })();
@@ -309,15 +319,27 @@ function pairWalletConnect(
       try { raw.abortPairingAttempt(); } catch { /* already gone */ }
       reject(new Error("WalletConnect pairing timed out. Tap WalletConnect to try again."));
     }, 300000);
+    let uriTimer = 0;
     const finish = (error?: unknown) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
+      window.clearTimeout(uriTimer);
       raw.removeListener("display_uri", onUri);
       if (error) reject(error);
       else resolve();
     };
+    // No pairing URI within 20s means pairing never started (stale
+    // provider/relay): abort and fail fast with a retry, never leave
+    // the user staring at "Preparing…" for the full pairing window.
+    uriTimer = window.setTimeout(() => {
+      try { raw.abortPairingAttempt(); } catch { /* already gone */ }
+      finish(new Error(
+        "WalletConnect did not start. Tap Link / import existing wallet again — or use “Open in MetaMask app” to link inside MetaMask.",
+      ));
+    }, 20_000);
     const onUri = (uri: string) => {
+      window.clearTimeout(uriTimer);
       onDisplayUri?.(uri, () => {
         try { raw.abortPairingAttempt(); } catch { /* already gone */ }
         finish(Object.assign(new Error("Wallet connection cancelled."), { code: 4001 }));
@@ -335,7 +357,13 @@ function pairWalletConnect(
 /** Drop a (possibly stale) WalletConnect provider so pairing starts clean. */
 async function resetWalletConnect(raw: WalletConnectProvider): Promise<void> {
   try {
-    await raw.disconnect();
+    try { raw.abortPairingAttempt(); } catch { /* no pairing in flight */ }
+    // Disconnect talks to the relay and can hang on a stale session;
+    // never let cleanup block the retry it exists to enable.
+    await Promise.race([
+      raw.disconnect(),
+      new Promise<void>((resolve) => { window.setTimeout(resolve, 3_000); }),
+    ]);
   } catch {
     // A stale session may already be gone on the relay; reset locally anyway.
   } finally {
@@ -346,14 +374,41 @@ async function resetWalletConnect(raw: WalletConnectProvider): Promise<void> {
   }
 }
 
+/**
+ * Drop any WalletConnect provider/pairing so the next attempt starts
+ * clean. A timed-out link attempt abandons its pairing promise; left
+ * in place, that half-open pairing poisons every retry on the device.
+ */
+export async function resetWalletConnectSession(): Promise<void> {
+  const raw = walletConnectProvider;
+  walletConnectProvider = null;
+  walletConnectPromise = null;
+  if (raw) await resetWalletConnect(raw);
+}
+
 export async function connectWalletConnect(
   projectId: string,
   restore = false,
   onDisplayUri?: DisplayUriHandler,
-  options?: { promptSwitchToBase?: boolean },
+  options?: {
+    promptSwitchToBase?: boolean;
+    /** Always pair fresh: drop any existing session first so the
+     *  pairing URI (and the wallet approval popup) actually fires.
+     *  Linking needs this — reusing a stale session sends requests
+     *  to a closed wallet app and hangs with nothing on screen. */
+    freshPairing?: boolean;
+    /** Do not read the chain over WalletConnect (that request also
+     *  hangs when the wallet app is closed); report Base, the chain
+     *  the link signature is made for. */
+    skipChainRead?: boolean;
+  },
 ): Promise<WalletAppSession | null> {
   const promptSwitchToBase = options?.promptSwitchToBase ?? true;
   let raw = await getWalletConnectProvider(projectId);
+  if (options?.freshPairing && raw.session) {
+    await resetWalletConnect(raw);
+    raw = await getWalletConnectProvider(projectId);
+  }
   const hadSession = Boolean(raw.session && walletConnectAccounts(raw).length);
 
   const buildSession = async (allowSwitchPrompt = true): Promise<WalletAppSession> => {
@@ -362,7 +417,9 @@ export async function connectWalletConnect(
     const disconnect = async () => { await resetWalletConnect(current); };
     const address = accountList(walletConnectAccounts(raw))[0];
     if (!address) throw new Error("WalletConnect did not provide an account.");
-    const chainId = await ensureBase(raw, provider, allowSwitchPrompt);
+    const chainId = options?.skipChainRead
+      ? BASE_CHAIN_ID
+      : await ensureBase(raw, provider, allowSwitchPrompt);
     return sessionFrom("walletconnect", "WalletConnect", "walletconnect", provider, disconnect,
       { address, chainId });
   };

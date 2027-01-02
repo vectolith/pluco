@@ -115,6 +115,24 @@ test("injected MetaMask browser links headlessly to existing account, no Privy l
   assert.match(bridge, /loginMethods: \["email", "google", "passkey"\]/);
 });
 
+test("mobile link never hangs on Preparing: fresh pairing, fail-fast, clean retry", () => {
+  const apps = readFileSync(new URL("../lib/wallet-apps.ts", import.meta.url), "utf8");
+  // Link flow pairs fresh and never reads the chain over WalletConnect:
+  // a stale session / closed MetaMask otherwise hangs with no popup.
+  assert.match(bridge, /freshPairing: true, skipChainRead: true/);
+  assert.match(apps, /options\?\.freshPairing && raw\.session/);
+  assert.match(apps, /options\?\.skipChainRead/);
+  // Init + pairing-URI fail fast (20s) instead of the 90s trap.
+  assert.match(apps, /WalletConnect did not start\. Check your connection/);
+  assert.match(apps, /WalletConnect did not start\. Tap Link \/ import existing wallet again/);
+  assert.match(apps, /abortPairingAttempt/);
+  // Failed/timed-out attempt drops the half-open pairing for retry.
+  assert.match(apps, /export async function resetWalletConnectSession/);
+  assert.match(bridge, /void resetWalletConnectSession\(\)/);
+  // Already-linked wallet says so instead of erroring on re-link.
+  assert.match(bridge, /alreadyLinked/);
+});
+
 test("account chip shows preferred name + wallets count, avatar never letters", () => {
   const avatar = readFileSync(new URL("../components/account/wallet-avatar.tsx", import.meta.url), "utf8");
   const navbar = readFileSync(new URL("../components/layout/navbar.tsx", import.meta.url), "utf8");

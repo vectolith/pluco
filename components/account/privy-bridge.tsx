@@ -50,7 +50,7 @@ import {
 } from "@privy-io/react-auth/extended-chains";
 import { BASE_CHAIN_ID, readChainId, type InjectedProvider } from "@/lib/injected-wallet";
 import { EVM_CHAINS, type EvmChain } from "@/lib/chains";
-import { adaptProvider, connectWalletConnect } from "@/lib/wallet-apps";
+import { adaptProvider, connectWalletConnect, resetWalletConnectSession } from "@/lib/wallet-apps";
 import {
   bitcoinWalletFromUser,
   classifyBitcoinWalletCreationError,
@@ -600,9 +600,21 @@ function PrivySync({ onControls, onSession, onLoginError }: Omit<PrivyBridgeProp
                       setLinkAction({ label: "Approve in MetaMask", href: deepLink });
                     }
                   },
-                  { promptSwitchToBase: false },
+                  // Fresh pairing every time + no chain read over
+                  // WalletConnect: reusing a stale session (or reading
+                  // the chain from a closed MetaMask) hangs forever on
+                  // "Preparing…" with no approval popup ever shown.
+                  { promptSwitchToBase: false, freshPairing: true, skipChainRead: true },
                 ), LINK_WALLET_TIMEOUT_MS, LINK_WALLET_TIMEOUT_MESSAGE);
                 if (!session) throw new Error("MetaMask did not provide an account.");
+                const alreadyLinked = summarizeLinkedAccounts(linkedAccountsRef.current).some(
+                  (row) => row.kind === "wallet" && !row.embedded &&
+                    row.id.toLowerCase() === session.address.toLowerCase());
+                if (alreadyLinked) {
+                  setLinkAction(null);
+                  setLinkStatus(LINK_WALLET_ALREADY_LINKED_MESSAGE);
+                  return;
+                }
                 const chainId = "eip155:" + BASE_CHAIN_ID;
                 const message = await generateSiweMessage({
                   address: session.address,
@@ -627,6 +639,9 @@ function PrivySync({ onControls, onSession, onLoginError }: Omit<PrivyBridgeProp
                 setLinkAction(null);
                 setLinkStatus(LINK_WALLET_SUCCESS_MESSAGE);
               } catch (error) {
+                // Drop the half-open pairing so the next tap pairs
+                // clean instead of hanging on the abandoned attempt.
+                void resetWalletConnectSession();
                 setLinkAction(null);
                 setLinkStatus(null);
                 setLinkError(linkErrorMessage(error, "Linking that wallet"));
