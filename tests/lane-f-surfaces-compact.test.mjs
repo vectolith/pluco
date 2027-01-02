@@ -70,9 +70,10 @@ test("global-error wordmark is a self-contained inline asset", () => {
 test("compact density tokens shrink spacing/type, keep 44px and 16px-input floors", () => {
   const globals = read("app/globals.css");
   const glass = read("app/glass.css");
-  assert.match(globals, /--spacing: 0\.21875rem/);
+  
   assert.match(globals, /--text-sm: 0\.8125rem/);
-  assert.match(globals, /font-size: 14px/);
+  assert.match(globals, /font-size: 13\.5px/);
+  assert.match(globals, /--spacing: 0\.2rem/);
   assert.match(globals, /padding-top: 56px/);
   assert.match(globals, /\.section-pad \{ padding-block: clamp\(2\.5rem, 6vw, 4\.5rem\)/);
   assert.match(glass, /\[class~="h-11"\][\s\S]*?min-height: 44px/);

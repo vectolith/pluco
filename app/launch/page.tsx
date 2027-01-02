@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Interface, type InterfaceAbi } from "ethers";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ExternalLink, Loader2, Pause, Play, Plus, RefreshCw, Rocket, TriangleAlert } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { GatewayImg } from "@/components/ui/gateway-img";
@@ -164,6 +165,7 @@ function storePendingRegistrations(records: PendingRegistration[]) {
 }
 
 export default function LaunchPage() {
+  const router = useRouter();
   const { account, provider, switchChain, onBase, error: walletError } = useWallet();
   const [artifact, setArtifact] = useState<Artifact | null>(null);
   const [artifactError, setArtifactError] = useState("");
@@ -482,6 +484,7 @@ export default function LaunchPage() {
         setStatus(uriSet || !record.metadataURI
           ? "This collection is already registered and active in PLUCO’s public directory — nothing was sent again."
           : "This collection is registered and active. Setting its artwork onchain (contractURI) did not complete — use the recovery button below or Creator Studio to retry; the artwork already shows on PLUCO.");
+        router.push("/collections/" + record.address + "/");
         return true;
       }
       // Registered but delisted: keep the record (marked delisted) so the
@@ -516,8 +519,9 @@ export default function LaunchPage() {
       treasury: record.summary.treasury, royaltyReceiver: record.summary.royaltyReceiver, category: record.category,
     }));
     setStatus(uriSet || !record.metadataURI
-      ? "Collection deployed and registered on Base, with its artwork set onchain. You can now create a piece from this collection."
-      : "Collection deployed and registered on Base. Setting its artwork onchain (contractURI) did not complete — use the recovery button below or Creator Studio to retry; the artwork already shows on PLUCO. You can now create a piece from this collection.");
+      ? "Collection deployed and registered on Base, with its artwork set onchain. Opening your collection…"
+      : "Collection deployed and registered on Base. Setting its artwork onchain (contractURI) did not complete — retry from Creator Studio; the artwork already shows on PLUCO. Opening your collection…");
+    router.push("/collections/" + record.address + "/");
     return true;
   }
 

@@ -18,7 +18,6 @@ import { ArrowLeftRight, Check, Copy, Download, ExternalLink, Eye, EyeOff, Histo
 import Link from "next/link";
 import { WalletPanel } from "@/components/account/wallet-panel";
 import { EmbeddedWalletSetup } from "@/components/account/embedded-wallet-setup";
-import { AccountSettings } from "@/components/account/account-settings";
 import { WalletActivity } from "@/components/account/wallet-activity";
 import { ApprovalsManager } from "@/components/account/approvals-manager";
 import { NftHoldings } from "@/components/account/nft-holdings";
@@ -114,12 +113,26 @@ export default function AppWallet() {
   const [importFailure, setImportFailure] = useState<string | null>(null);
   const [importNotice, setImportNotice] = useState<string | null>(null);
   const [tab, setTab] = useState<"assets" | "nfts" | "activity">("assets");
+  // Send/Receive live behind their buttons only — never always expanded.
+  const [openPanel, setOpenPanel] = useState<"send" | "receive" | null>(null);
   const [assetSearch, setAssetSearch] = useState("");
   const [showZero, setShowZero] = useState(false);
   const [hideBalance, setHideBalance] = useState(false);
   const priceFeed = useTokenPrices();
   const generation = useRef(0);
   const previousAccount = useRef<string | null>(account);
+
+  function togglePanel(panel: "send" | "receive") {
+    setOpenPanel((current) => {
+      const next = current === panel ? null : panel;
+      if (next) {
+        requestAnimationFrame(() => {
+          document.getElementById("wallet-" + next)?.scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+      }
+      return next;
+    });
+  }
 
   useEffect(() => {
     if (previousAccount.current !== account) {
@@ -140,6 +153,7 @@ export default function AppWallet() {
         setImportFailure(null);
         setImportNotice(null);
         setTab("assets");
+        setOpenPanel(null);
         setAssetSearch("");
         setShowZero(false);
       });
@@ -606,22 +620,33 @@ export default function AppWallet() {
             </div>
 
             <nav aria-label="Wallet actions" className="mt-5 grid grid-cols-4 gap-2">
-              {[
-                { label: "Send", href: "#wallet-send", icon: Send },
-                { label: "Receive", href: "#wallet-receive", icon: Download },
-                { label: "Swap", href: "/trade/", icon: ArrowLeftRight },
-              ].map((action) => (
-                <a
+              {([
+                { label: "Send", panel: "send" as const, icon: Send },
+                { label: "Receive", panel: "receive" as const, icon: Download },
+              ]).map((action) => (
+                <button
                   key={action.label}
-                  href={action.href}
+                  type="button"
+                  aria-expanded={openPanel === action.panel}
+                  aria-controls={"wallet-" + action.panel}
+                  onClick={() => togglePanel(action.panel)}
                   className="focus-ring flex min-h-11 flex-col items-center gap-1.5 rounded-2xl py-2 text-[12px] font-medium text-paper transition hover:bg-paper/[.06]"
                 >
                   <span className="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink">
                     <action.icon size={17} aria-hidden="true" />
                   </span>
                   {action.label}
-                </a>
+                </button>
               ))}
+              <Link
+                href="/trade/"
+                className="focus-ring flex min-h-11 flex-col items-center gap-1.5 rounded-2xl py-2 text-[12px] font-medium text-paper transition hover:bg-paper/[.06]"
+              >
+                <span className="grid h-11 w-11 place-items-center rounded-full bg-paper text-ink">
+                  <ArrowLeftRight size={17} aria-hidden="true" />
+                </span>
+                Swap
+              </Link>
               <button
                 type="button"
                 onClick={() => {
@@ -825,9 +850,9 @@ export default function AppWallet() {
                 Your wallet is ready. Receive crypto to your address, or swap into a token — balances appear here.
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                <a href="#wallet-receive" className="btn inline-flex min-h-11 items-center gap-1.5 px-4 text-[13px]">
+                <button type="button" aria-expanded={openPanel === "receive"} aria-controls="wallet-receive" onClick={() => togglePanel("receive")} className="btn inline-flex min-h-11 items-center gap-1.5 px-4 text-[13px]">
                   <Download size={14} aria-hidden="true" /> Receive
-                </a>
+                </button>
                 <Link href="/trade/" className="btn-secondary inline-flex min-h-11 items-center gap-1.5 px-4 text-[13px]">
                   <ArrowLeftRight size={14} aria-hidden="true" /> Swap
                 </Link>
@@ -1053,7 +1078,7 @@ export default function AppWallet() {
                         {btcCopied ? <Check size={13} aria-hidden="true" /> : <Copy size={13} aria-hidden="true" />}
                         {btcCopied ? "Copied" : "Copy BTC address"}
                       </button>
-                      <button type="button" onClick={() => { setReceiveToken("BTC"); setReceiveChain(BITCOIN_CHAIN_ID); setReceiveQr(true); }} className="btn-secondary inline-flex min-h-11 items-center gap-1.5 text-[12px]">
+                      <button type="button" onClick={() => { setReceiveToken("BTC"); setReceiveChain(BITCOIN_CHAIN_ID); setReceiveQr(true); setOpenPanel("receive"); requestAnimationFrame(() => document.getElementById("wallet-receive")?.scrollIntoView({ behavior: "smooth", block: "start" })); }} className="btn-secondary inline-flex min-h-11 items-center gap-1.5 text-[12px]">
                         <QrCode size={13} aria-hidden="true" /> Receive BTC
                       </button>
                       <a href={BITCOIN_EXPLORER + "/address/" + bitcoinAddress} target="_blank" rel="noreferrer" className="btn-secondary inline-flex min-h-11 items-center gap-1.5 text-[12px]">
@@ -1097,7 +1122,7 @@ export default function AppWallet() {
         </section>
       ) : null}
 
-      {account ? (
+      {account && openPanel === "receive" ? (
         <section id="wallet-receive" aria-label="Receive" className="mt-8 scroll-mt-24 rounded-2xl border border-line bg-surface p-5">
           <h2 className="text-[16px] font-semibold text-paper">Receive</h2>
           <p className="mt-1.5 text-[12px] leading-6 text-mute">
@@ -1218,13 +1243,13 @@ export default function AppWallet() {
             logo — anyone can deploy a token with a familiar symbol, so confirm the full address from a trusted
             source.
           </p>
-          <div className="mt-3 flex max-w-[560px] flex-wrap gap-2">
-            <label className="grid gap-1 text-[11px] text-mute">
+          <div className="mt-3 grid max-w-[560px] grid-cols-1 items-end gap-2 sm:grid-cols-[160px_minmax(0,1fr)_auto]">
+            <label className="grid min-w-0 gap-1 text-[11px] text-mute">
               Chain
               <select
                 value={String(importChain)}
                 onChange={(event) => setImportChain(Number(event.target.value))}
-                className="focus-ring h-11 rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
+                className="focus-ring h-11 w-full min-w-0 rounded-lg border border-line bg-ink px-3 py-2 text-[12px] text-paper"
               >
                 {EVM_CHAINS.map((chain) => (
                   <option key={chain.chainId} value={String(chain.chainId)}>{chain.name}</option>
@@ -1239,15 +1264,15 @@ export default function AppWallet() {
                 placeholder="0x…"
                 spellCheck={false}
                 autoComplete="off"
-                className="focus-ring h-11 rounded-lg border border-line bg-ink px-3 py-2 font-mono text-[12px] text-paper"
+                className="focus-ring h-11 w-full min-w-0 rounded-lg border border-line bg-ink px-3 py-2 font-mono text-[12px] text-paper"
               />
             </label>
-            <span className="flex items-end">
+            <span className="flex min-w-0 items-end">
               <button
                 type="button"
                 disabled={importBusy || !importAddress.trim()}
                 onClick={() => void importCustomToken()}
-                className="btn-secondary inline-flex min-h-11 items-center gap-1.5 text-[12px] disabled:opacity-50"
+                className="btn-secondary inline-flex min-h-11 w-full items-center justify-center gap-1.5 text-[12px] disabled:opacity-50 sm:w-auto"
               >
                 {importBusy ? <Loader2 size={13} className="animate-spin" aria-hidden="true" /> : null}
                 Import token
@@ -1265,7 +1290,7 @@ export default function AppWallet() {
         </section>
       ) : null}
 
-      {account ? (
+      {account && openPanel === "send" ? (
         <section id="wallet-send" aria-label="Send" className="mt-8 scroll-mt-24 rounded-2xl border border-line bg-surface p-5">
           <h2 className="text-[16px] font-semibold text-paper">Send</h2>
           <p className="mt-1.5 text-[12px] leading-6 text-mute">
@@ -1278,12 +1303,6 @@ export default function AppWallet() {
       {account ? (
         <section aria-label="Approvals" className="mt-8 rounded-2xl border border-line bg-surface p-5">
           <ApprovalsManager />
-        </section>
-      ) : null}
-
-      {account ? (
-        <section aria-label="Account settings" className="mt-8 rounded-2xl border border-line bg-surface p-5">
-          <AccountSettings />
         </section>
       ) : null}
 

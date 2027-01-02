@@ -30,5 +30,14 @@ test("Update profile info is separate from Account settings; Save name visibly p
 
   const view = read("components/market/profile-view.tsx");
   assert.match(view, /href="\/connect#profile-info"[\s\S]*?Update profile info/);
-  assert.match(view, /href="\/connect#account-settings"[\s\S]*?Account settings/);
+  // Single Account settings entry: drawer only, not on portfolio.
+  assert.doesNotMatch(view, /Account settings/);
+  const navbar = read("components/layout/navbar.tsx");
+  assert.equal((navbar.match(/label: "Account settings"/g) || []).length, 1);
+});
+
+test("Import token layout cannot overlap on mobile", () => {
+  const page = read("app/app/wallet/page.tsx");
+  assert.match(page, /grid max-w-\[560px\] grid-cols-1 items-end gap-2 sm:grid-cols-\[160px_minmax\(0,1fr\)_auto\]/);
+  assert.match(page, /h-11 w-full min-w-0 rounded-lg border border-line bg-ink px-3 py-2 font-mono/);
 });

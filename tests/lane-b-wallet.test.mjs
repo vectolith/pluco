@@ -296,7 +296,7 @@ test("ENS names, EIP-681/BIP21 URIs and amount helpers are exact", () => {
 // Source-level guarantees: honest copy, sections, dead code, preserved rules.
 test("wallet surfaces carry the Lane B sections and honest fund copy", () => {
   const page = read("app/app/wallet/page.tsx");
-  for (const label of ["NFT holdings", "Wallet activity", "Approvals", "Account settings", "Import a token"]) {
+  for (const label of ["NFT holdings", "Wallet activity", "Approvals", "Import a token"]) {
     assert.match(page, new RegExp(label));
   }
   assert.match(page, /NFTs are not included/);
@@ -310,6 +310,8 @@ test("wallet surfaces carry the Lane B sections and honest fund copy", () => {
   assert.match(hub, /nativeSymbol/);
   const connect = read("app/connect/page.tsx");
   assert.match(connect, /AccountSettings/);
+  // Account settings single entry: renders only on /connect, linked only from drawer.
+  assert.doesNotMatch(page, /AccountSettings|Account settings/);
   assert.doesNotMatch(connect, /use the Buy feature inside your wallet app/);
   const buttons = read("components/account/wallet-buttons.tsx");
   assert.match(buttons, /MetaMaskIcon/);

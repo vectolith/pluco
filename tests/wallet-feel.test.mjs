@@ -21,9 +21,14 @@ test("wallet hero: avatar, short-address copy, total balance, hide toggle", () =
 test("wallet action row: Send, Receive, Swap, Activity all real", () => {
   const page = read("app/app/wallet/page.tsx");
   assert.match(page, /aria-label="Wallet actions"/);
-  assert.match(page, /label: "Send", href: "#wallet-send"/);
-  assert.match(page, /label: "Receive", href: "#wallet-receive"/);
-  assert.match(page, /label: "Swap", href: "\/trade\/"/);
+  assert.match(page, /label: "Send", panel: "send" as const/);
+  assert.match(page, /label: "Receive", panel: "receive" as const/);
+  assert.match(page, /href="\/trade\/"/);
+  // Panels behind their buttons only, never always expanded.
+  assert.match(page, /useState<"send" \| "receive" \| null>\(null\)/);
+  assert.match(page, /account && openPanel === "send"/);
+  assert.match(page, /account && openPanel === "receive"/);
+  assert.match(page, /aria-expanded=\{openPanel === action\.panel\}/);
   assert.match(page, /setTab\("activity"\)/);
   assert.match(page, /id="wallet-send"/);
   assert.match(page, /id="wallet-receive"/);

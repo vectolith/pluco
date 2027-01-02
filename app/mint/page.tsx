@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Interface, type InterfaceAbi } from "ethers";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ExternalLink, Loader2, Plus, RefreshCw, Sparkles, TriangleAlert } from "lucide-react";
 import { PageHero } from "@/components/layout/page-hero";
 import { ArtworkUploader } from "@/components/ui/artwork-uploader";
@@ -162,6 +163,7 @@ const baseRpcAdapter = {
 };
 
 export default function MintPage() {
+  const router = useRouter();
   const { account, provider, switchChain, switchToBase, onBase, error } = useWallet();
   const [config, setConfig] = useState<ChainConfig | null>(null);
   const [contractInterface, setContractInterface] = useState<Interface | null>(null);
@@ -677,7 +679,8 @@ export default function MintPage() {
       setUploaderNonce((v) => v + 1);
       setOwnerPaidConfirmed(false);
       setLastCreated({ tokenId, kind: "mint" as const });
-      setStatus("Mint confirmed on Base. Token #" + tokenId + " is owned by your connected wallet and its on-chain metadata URI matches the uploaded artwork.");
+      setStatus("Mint confirmed on Base. Token #" + tokenId + " is owned by your connected wallet. Opening your piece…");
+      router.push("/items/" + encodeURIComponent(contract.toLowerCase() + ":" + tokenId) + "/");
       setRefresh((value) => value + 1);
     } catch (e) {
       setStatus(classifyTxError(e).kind === "rejected" ? "Request rejected in the wallet. Nothing was sent." : e instanceof Error ? e.message : "Mint failed.");
@@ -760,7 +763,8 @@ export default function MintPage() {
       setUri("");
       setUploaderNonce((v) => v + 1);
       setLastCreated({ tokenId, kind: "reserve" as const });
-      setStatus("Piece #" + tokenId + " created and verified on Base. Its owner and on-chain metadata URI match this wallet and artwork. The creator reserve mint does not charge the public mint price; network gas still applies.");
+      setStatus("Piece #" + tokenId + " created and verified on Base. Opening your piece…");
+      router.push("/items/" + encodeURIComponent(contract.toLowerCase() + ":" + tokenId) + "/");
       setRefresh((value) => value + 1);
     } catch (e) {
       setStatus(classifyTxError(e).kind === "rejected" ? "Request rejected in the wallet. Nothing was sent." : e instanceof Error ? e.message : "Creator mint failed.");

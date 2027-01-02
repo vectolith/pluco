@@ -3,6 +3,7 @@
 import { Contract, Interface, formatEther } from "ethers";
 import { loadChainConfig } from "@/lib/chain-config";
 import { getBaseProvider, withTimeout } from "@/lib/rpc";
+import { withRpcRetry } from "@/lib/rpc-retry";
 import { ActivityEvent } from "./types";
 import { ACTIVITY_WINDOW_BLOCKS } from "./collection-stats";
 import { marketplaceCacheKey } from "./indexer-core";
@@ -152,7 +153,7 @@ async function readMarketActivityInner(rangeFrom: number | undefined, toBlock?: 
   }
 
   const provider = getBaseProvider();
-  const latestBlock = await provider.getBlockNumber();
+  const latestBlock = await withRpcRetry(() => provider.getBlockNumber());
   const end = Math.min(toBlock ?? latestBlock, latestBlock);
   function collectionName(address: string): Promise<string> {
     const key = address.toLowerCase();
@@ -180,12 +181,12 @@ async function readMarketActivityInner(rangeFrom: number | undefined, toBlock?: 
       return { events: [] as { blockNumber: number; logIndex: number; event: ActivityEvent }[], fromBlock, deploymentBlock: deployedAt, decodeFailures: 0 };
     }
 
-    const logs = await provider.getLogs({
+    const logs = await withRpcRetry(() => provider.getLogs({
       address: deployment.address,
       fromBlock,
       toBlock: end,
       topics: [marketplaceEventTopics(deployment.kind)],
-    });
+    }));
     logs.sort((a, b) => a.blockNumber - b.blockNumber || a.index - b.index);
     // Inner reads (listing/offer rows, collection names) batch through
     // Multicall3 instead of one eth_call per event; block timestamps

@@ -30,12 +30,12 @@
 }
 
 @theme inline {
-  /* Compact density scale (~87.5%): one spacing unit is 3.5px instead of
+  /* Compact density scale (80%): one spacing unit is 3.2px instead of
      4px, so every padding/gap/size utility shrinks proportionally while
      layout, colours and identity stay identical. 44px tap targets are
      re-asserted in px below (h-11/min-h-11/w-11 guards) and inputs keep
      16px on mobile (glass.css) so iOS never auto-zooms. */
-  --spacing: 0.21875rem;
+  --spacing: 0.2rem;
   --text-xs: 0.6875rem;
   --text-xs--line-height: 0.9375rem;
   --text-sm: 0.8125rem;
@@ -103,7 +103,7 @@
     background: var(--ink);
     color: var(--paper);
     font-family: var(--font-body), system-ui, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 13.5px;
     line-height: 1.5;
     overflow-x: clip;
     max-width: 100%;

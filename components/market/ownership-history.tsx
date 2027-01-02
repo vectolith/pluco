@@ -6,6 +6,7 @@ import { ArrowRight, ExternalLink, History, Loader2, TriangleAlert, UserX, Walle
 import { ACTIVITY_KIND_ICONS } from "@/components/ui/market-icons";
 import { loadChainConfig } from "@/lib/chain-config";
 import { explainRpcError, getBaseProvider } from "@/lib/rpc";
+import { withRpcRetry } from "@/lib/rpc-retry";
 
 const ABI = [
   "event Transfer(address indexed from,address indexed to,uint256 indexed tokenId)",
@@ -14,6 +15,20 @@ const ABI = [
 const transferInterface = new Interface(ABI);
 const TRANSFER_TOPIC = transferInterface.getEvent("Transfer")!.topicHash;
 const WINDOW_SIZE = 2000;
+
+// Block timestamps dedupe + cache across events/pages: one read per
+// block, never one per log.
+const blockTimeCache = new Map<number, Promise<number>>();
+function blockTimestamp(provider: ReturnType<typeof getBaseProvider>, blockNumber: number): Promise<number> {
+  const cached = blockTimeCache.get(blockNumber);
+  if (cached) return cached;
+  const pending = withRpcRetry(() => provider.getBlock(blockNumber))
+    .then((block) => block?.timestamp ?? 0)
+    .catch(() => 0);
+  if (blockTimeCache.size > 512) blockTimeCache.clear();
+  blockTimeCache.set(blockNumber, pending);
+  return pending;
+}
 
 type TransferEvent = {
   id: string;
@@ -52,12 +67,13 @@ async function readOwnership(collection: string, tokenId: string, toBlock?: numb
     return { owner, events: [], historyAvailable: false, fromBlock: 0, toBlock: 0, deploymentBlock: 0 };
   }
 
-  const receipt = await provider.getTransactionReceipt(config.originalsDeploymentTx);
+  const deploymentTx = config.originalsDeploymentTx;
+  const receipt = await withRpcRetry(() => provider.getTransactionReceipt(deploymentTx));
   if (!receipt || receipt.status !== 1 || receipt.contractAddress?.toLowerCase() !== collection.toLowerCase()) {
     throw new Error("The PLUCO Originals deployment transaction does not match this collection address.");
   }
 
-  const latest = await provider.getBlockNumber();
+  const latest = await withRpcRetry(() => provider.getBlockNumber());
   const end = Math.min(toBlock ?? latest, latest);
   const from = Math.max(receipt.blockNumber, end - WINDOW_SIZE + 1);
   if (from > end) {
@@ -65,18 +81,18 @@ async function readOwnership(collection: string, tokenId: string, toBlock?: numb
   }
 
   const tokenTopic = zeroPadValue(toBeHex(BigInt(tokenId)), 32);
-  const logs = await provider.getLogs({
+  const logs = await withRpcRetry(() => provider.getLogs({
     address: collection,
     fromBlock: from,
     toBlock: end,
     topics: [TRANSFER_TOPIC, null, null, tokenTopic],
-  });
+  }));
   const events = await Promise.all(logs.map(async (log): Promise<TransferEvent> => {
     const parsed = transferInterface.parseLog({ topics: [...log.topics], data: log.data });
     if (!parsed) throw new Error("Could not decode an ERC-721 Transfer event.");
     const sender = getAddress("0x" + String(log.topics[1]).slice(-40));
     const recipient = getAddress("0x" + String(log.topics[2]).slice(-40));
-    const timestamp = (await provider.getBlock(log.blockNumber))?.timestamp ?? 0;
+    const timestamp = await blockTimestamp(provider, log.blockNumber);
     return {
       id: log.transactionHash + ":" + log.index,
       kind: sender === ZeroAddress ? "Minted" : recipient === ZeroAddress ? "Burned" : "Transferred",

@@ -25,6 +25,7 @@ export const BASE_RPC_URLS: string[] = [
   process.env.NEXT_PUBLIC_BASE_RPC_URL,
   "https://mainnet.base.org",
   "https://base.drpc.org",
+  "https://base.meowrpc.com",
 ].filter(
   (url, index, all): url is string =>
     Boolean(url) && isValidBaseRpcUrl(url) && all.indexOf(url) === index

@@ -2,6 +2,7 @@
 
 import { useEffect, useSyncExternalStore } from "react";
 import { formatUsdValue } from "./market/format.ts";
+import { withRpcRetry } from "./rpc-retry.ts";
 
 /**
  * Live ETH/USD rate for approximate USD price labels.
@@ -97,17 +98,23 @@ function setState(next: EthUsdState) {
 }
 
 async function fetchRate(): Promise<void> {
-  const controller = new AbortController();
-  const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
-    const response = await fetch(ETH_USD_ENDPOINT, {
-      headers: { accept: "application/json" },
-      credentials: "omit",
-      referrerPolicy: "no-referrer",
-      signal: controller.signal,
-    });
-    if (!response.ok) throw new Error("CoinGecko responded " + response.status);
-    const rate = parseEthUsdResponse(await response.json());
+    const rate = await withRpcRetry(async () => {
+      const controller = new AbortController();
+      const timer = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
+      try {
+        const response = await fetch(ETH_USD_ENDPOINT, {
+          headers: { accept: "application/json" },
+          credentials: "omit",
+          referrerPolicy: "no-referrer",
+          signal: controller.signal,
+        });
+        if (!response.ok) throw new Error("CoinGecko responded " + response.status + (response.status === 429 ? " rate limit" : ""));
+        return parseEthUsdResponse(await response.json());
+      } finally {
+        window.clearTimeout(timer);
+      }
+    }, { attempts: 3, baseDelayMs: 800 });
     if (rate === null) throw new Error("CoinGecko payload had no usable ETH/USD rate");
     setState({ rate, available: true });
   } catch {
@@ -115,7 +122,6 @@ async function fetchRate(): Promise<void> {
     // A previously shown rate is dropped rather than left to go stale.
     setState(UNAVAILABLE);
   } finally {
-    window.clearTimeout(timer);
     settledAt = Date.now();
     inFlight = null;
   }
